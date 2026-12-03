@@ -1,5 +1,7 @@
 import json
 import re
+import shutil
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -9,12 +11,14 @@ from pointbreak.families.pipenet.answer import reachable as real_reachable
 from pointbreak.families.pipenet.scene import sample_scene
 from pointbreak.families.pipenet.schema import Scene
 
+ROOT = Path(__file__).resolve().parents[1]
 PIPE_COUNTS = [8, 12, 16, 25, 48]
 SEEDS = range(10)
 
 
 @pytest.fixture(autouse=True)
 def isolated_run(monkeypatch, tmp_path):
+    shutil.copy(ROOT / "config.yaml", tmp_path)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(scene_module, "add_overpasses", lambda scene, count, rng: scene)
 
