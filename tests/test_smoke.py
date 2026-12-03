@@ -18,9 +18,7 @@ def cfg():
     return load_config(ROOT / "config.yaml")
 
 
-def install(
-    monkeypatch, reply=lambda alias, text: "OK", bad_providers=(), seen=None, caches=None
-):
+def install(monkeypatch, reply=lambda alias, text: "OK", bad_providers=(), seen=None, caches=None):
     class FakeBackend:
         def __init__(self, provider):
             self.provider = provider
