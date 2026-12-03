@@ -139,6 +139,34 @@ def attribute(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> 
 
 
 @app.command()
+def mutation(config: ConfigOpt = Path("config.yaml")) -> None:
+    from .checks.mutation import run_mutation
+
+    result = run_mutation(_cfg(config))
+    typer.echo(result)
+    if not result["ok"]:
+        raise typer.Exit(1)
+
+
+@app.command()
+def metrics(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> None:
+    from .checks.metrics import run_metrics
+
+    typer.echo(run_metrics(_cfg(config), run))
+
+
+@app.command()
+def laya(
+    run: RunOpt = "main",
+    mode: ModeOpt = Mode.replay,
+    config: ConfigOpt = Path("config.yaml"),
+) -> None:
+    from .attribution.laya import run_laya
+
+    typer.echo(run_laya(_cfg(config), run, mode))
+
+
+@app.command()
 def summarize(
     run: RunOpt = "main",
     mode: ModeOpt = Mode.replay,

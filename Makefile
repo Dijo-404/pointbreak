@@ -3,9 +3,9 @@ MODELS ?= haiku luna
 REFERENCE ?= haiku
 PB = uv run pointbreak
 
-.PHONY: all generate pilot evaluate fit emit validate attribute summarize ablation phrasing report test lint
+.PHONY: all generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report test lint
 
-all: generate pilot evaluate fit emit validate attribute summarize ablation phrasing report
+all: generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report
 
 generate:
 	$(PB) rebuild-check --n 20
@@ -25,6 +25,9 @@ emit:
 validate:
 	$(PB) validate --run $(RUN)
 
+mutation:
+	$(PB) mutation
+
 attribute:
 	$(PB) attribute --run $(RUN)
 
@@ -36,6 +39,12 @@ ablation:
 
 phrasing:
 	$(PB) phrasing run --run $(RUN)
+
+metrics:
+	$(PB) metrics --run $(RUN)
+
+evidence:
+	uv run pytest -v > reports/test_log.txt
 
 report:
 	$(PB) report --run $(RUN)

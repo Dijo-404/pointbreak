@@ -21,13 +21,16 @@ Every command takes `--config` (default `config.yaml`). Commands that call a mod
 | `rebuild-check` | `checks.rebuild.rebuild_check` |
 | `attribute` | `attribution.run.run_attribution` |
 | `summarize` | `attribution.summarize.run_summaries` |
+| `mutation` | `checks.mutation.run_mutation`, exits 1 when a mutant survives |
+| `metrics` | `checks.metrics.run_metrics` |
+| `laya` | `attribution.laya.run_laya` (optional, not part of `make all`) |
 | `handcheck` | `checks.handcheck.handcheck_sheet`, written to `reports/hand_check.md` |
 | `ablation` | `ablation.run.run_ablation` |
 | `phrasing crawl\|extract\|run` | `phrasing.crawl.crawl`, `phrasing.extract.extract_patterns`, `phrasing.run.run_phrasing` |
 | `interaction`, `irt` | `search.interact.run`, `search.irt.run` |
 | `demo` | `demo.script.render_script`, `demo.narrate.narrate`, `demo.mux.mux` |
 
-`make all` runs `generate pilot evaluate fit emit validate attribute summarize ablation phrasing report`. `validate` follows `emit` because the answer check reads the written benchmark, and it needs run data for the blind baseline and calibration checks. `handcheck` is manual and not part of `make all`.
+`make all` runs `generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report`. `evidence` writes the pytest log to `reports/test_log.txt`. `validate` follows `emit` because the answer check reads the written benchmark, and it needs run data for the blind baseline and calibration checks. `handcheck` is manual and not part of `make all`.
 
 ## Already implemented
 
@@ -221,6 +224,10 @@ All under `reports/`, written as JSON with the determinism rules above.
 | `interaction.json` | `search.interact` | `{alias: {lr_stat, p_value, keep}}` |
 | `irt.json` | `search.irt` | `{task_id: difficulty}` |
 | `hand_check.md` | `checks.handcheck` | table of tasks for a teammate to fill |
+| `mutation.json` | `checks.mutation` | `{ok, killed, total, mutants: [{name, killed, detected_by}]}` |
+| `metrics.json` | `checks.metrics` | `{alias: {calls, cached_calls, prompt_tokens, completion_tokens, usd, parse_fail}}` from the response cache and `calls.parquet` |
+| `laya_checks.json` | `attribution.laya` | `{checks: [{kind, task_id, answer, probability}], agreement, calibration}` |
+| `test_log.txt` | `make evidence` | pytest output |
 
 ## Run layout
 

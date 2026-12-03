@@ -341,8 +341,8 @@ The Claude and Codex APIs strengthen the science. Firecrawl and Claude together 
 | --- | --- | --- | --- |
 | Claude API | Direct backend for Claude models; writes plain-English summaries of each failure class | Validity, communication | MVP |
 | Codex API | Code arm of the perception-vs-reasoning ablation | Original approach, validity | MVP |
-| ElevenLabs | Voiceover for the 2–3 min demo video | Communication | Sat |
-| Firecrawl | Crawls real plumbing questions so Claude can extract how people actually phrase them | Impact, variation | Fri |
+| ElevenLabs | Voiceover for the 2–3 min demo video | Communication | Sun |
+| Firecrawl | Crawls real plumbing questions so Claude can extract how people actually phrase them | Impact, variation | Sat |
 
 ### Perception vs reasoning ablation (Claude API + Codex API)
 
@@ -377,7 +377,7 @@ A wrong answer that matches exactly one alternative gets that class; anything el
 
 ### Demo voiceover (ElevenLabs)
 
-Write the 2–3 minute script on Saturday morning, generate the narration with ElevenLabs text-to-speech, and lay it over the screen recording with `ffmpeg`. Re-recording a line costs seconds instead of a retake. Keep the script's numbers in sync with `reports/` by generating it from a template that reads them.
+Write the 2–3 minute script on Sunday morning, generate the narration with ElevenLabs text-to-speech, and lay it over the screen recording with `ffmpeg`. Re-recording a line costs seconds instead of a retake. Keep the script's numbers in sync with `reports/` by generating it from a template that reads them.
 
 ### Real-user phrasing test (Firecrawl + Claude API)
 
@@ -603,14 +603,14 @@ You have about three and a half days, so the plan front-loads the end-to-end pat
 | Harness | OpenRouter client, cache, Docker, CI | 5, 7, 9, 10 |
 | Story | README, deck, demo video, hand check | 7, 9, 12 |
 
-### Wed 3 Dec, evening: skeleton
+### Thu 3 Dec, evening: skeleton
 
 - [ ] Repo, `uv` project, Typer CLI stub, `config.yaml` (Harness)
 - [ ] `task_seed()` and `test_seeds.py` (ML lead)
 - [ ] Spanning-tree scene, valves, answer engine and `test_answer.py` (Generator)
 - [ ] One test call to each model ID through OpenRouter (Harness)
 
-### Thu 4 Dec: one task end to end
+### Fri 4 Dec: one task end to end
 
 - [ ] Clean renderer with the drawing conventions, then overpasses (Generator)
 - [ ] Degradation pipeline driven by `rng` (Generator)
@@ -619,7 +619,7 @@ You have about three and a half days, so the plan front-loads the end-to-end pat
 - [ ] Pilot: 10 calls per model at the cube corners; adjust ranges if flat (ML lead)
 - [ ] Logit fit, bootstrap and pointbreak on pilot data, even if noisy (ML lead)
 
-### Fri 5 Dec: the search
+### Sat 5 Dec: the search
 
 - [ ] Round 0 + rounds 1–4 + holdout for both models, about 340 calls (ML lead)
 - [ ] Validators and the rejection log; label legibility via Tesseract (Generator)
@@ -628,7 +628,7 @@ You have about three and a half days, so the plan front-loads the end-to-end pat
 - [ ] `emit`: tiers, twins, manifest (ML lead + Generator)
 - [ ] Hand check of 10 tasks (Story)
 
-### Sat 6 Dec: ship
+### Sun 6 Dec: ship
 
 - [ ] Dockerfile, `make all` in replay mode on a clean machine (Harness)
 - [ ] `rebuild-check` passes on 20 tasks (Harness)
@@ -639,13 +639,13 @@ You have about three and a half days, so the plan front-loads the end-to-end pat
 
 ### Partner-tool tasks (section 7)
 
-- [ ] Fri: deterministic failure attribution in `report.py` (ML lead)
-- [ ] Fri: text arm and Codex code arm on 30 Frontier tasks, with the sandbox runner (Harness)
-- [ ] Sat morning: Claude-written failure-class summaries, 10 hand-checked (Story)
-- [ ] Sat: demo script from a template, ElevenLabs narration, `ffmpeg` mux (Story)
-- [ ] Fri: Firecrawl crawl, Claude pattern extraction, phrasing test on 30 Frontier tasks (Generator + Harness)
+- [ ] Sat: deterministic failure attribution in `report.py` (ML lead)
+- [ ] Sat: text arm and Codex code arm on 30 Frontier tasks, with the sandbox runner (Harness)
+- [ ] Sun morning: Claude-written failure-class summaries, 10 hand-checked (Story)
+- [ ] Sun: demo script from a template, ElevenLabs narration, `ffmpeg` mux (Story)
+- [ ] Sat: Firecrawl crawl, Claude pattern extraction, phrasing test on 30 Frontier tasks (Generator + Harness)
 
-**Cut list**, in order, if Friday slips: the interaction test, the second figure, the Claude summaries, the phrasing test, twins (keep 5 instead of 20), then the second model. Keep the text and code arms: they carry the key finding.
+**Cut list**, in order, if Saturday slips: the interaction test, the second figure, the Claude summaries, the phrasing test, twins (keep 5 instead of 20), then the second model. Keep the text and code arms: they carry the key finding.
 
 ## Budget, risks and open questions
 
@@ -667,12 +667,12 @@ The full run needs about 420 model calls. The biggest risk is a flat accuracy cu
 
 | Risk | Likelihood | Mitigation |
 | --- | --- | --- |
-| Accuracy is flat across the cube (always high or always low) | Medium | Pilot at the corners on Thu; widen `n_pipes` up to 80 or lower the easy end |
-| Model IDs or API access differ for the India edition | Medium | Test call on Wed night; the harness takes any OpenRouter model ID from config |
+| Accuracy is flat across the cube (always high or always low) | Medium | Pilot at the corners on Fri; widen `n_pipes` up to 80 or lower the easy end |
+| Model IDs or API access differ for the India edition | Medium | Test call on Thu night; the harness takes any OpenRouter model ID from config |
 | The crossing failure mode doesn't show up | Medium | Report what the data shows; the frontier on `n_pipes` and `degradation` still stands |
 | Rendering is not hash-identical across machines | Medium | Bundled fonts, no system fonts, PNG metadata stripped, rebuild check inside Docker |
 | Logistic fit is poor (curve not sigmoid-shaped) | Low | Holdout Brier score exposes it; add the interaction term or fit per degradation bin |
-| Rate limits slow the search on Friday | Medium | Concurrency 4, backoff, start the search by Friday noon |
+| Rate limits slow the search on Saturday | Medium | Concurrency 4, backoff, start the search by Saturday noon |
 | Overpass routing eats the schedule | Medium | Ship with crossing\_rate fixed at 0 first; add overpasses only after end-to-end works |
 
 ### Open questions
