@@ -171,6 +171,20 @@ def phrasing(
 
 
 @app.command()
+def demo(
+    video: Path,
+    template: Path = Path("demo/script.md"),
+    out: Path = Path("demo/out/final.mp4"),
+) -> None:
+    from .demo.mux import mux
+    from .demo.narrate import narrate
+    from .demo.script import render_script
+
+    audio = narrate(render_script(template), out.with_suffix(".mp3"))
+    typer.echo(mux(video, audio, out))
+
+
+@app.command()
 def interaction(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> None:
     from .search.interact import run as run_interaction
 

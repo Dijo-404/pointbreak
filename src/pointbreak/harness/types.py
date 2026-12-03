@@ -12,6 +12,14 @@ class Mode(StrEnum):
     live = "live"
 
 
+class CacheMiss(RuntimeError):
+    pass
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
 @dataclass(frozen=True)
 class Completion:
     text: str
