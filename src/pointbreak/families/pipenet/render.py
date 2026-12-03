@@ -15,6 +15,7 @@ TANK_HALF = (0.4, 0.275)
 BOWTIE_LENGTH = 0.15
 BOWTIE_HALF = 0.12
 LABEL_GAPS = (6, 18, 30)
+VALVE_SPOTS = (0.5, 0.4, 0.6, 0.3, 0.7, 0.25, 0.75)
 
 Box = tuple[int, int, int, int]
 Point = tuple[float, float]
@@ -114,22 +115,25 @@ def _plan(scene: dict) -> Plan:
             if v.edge in o.crosses or v.edge[::-1] in o.crosses:
                 t = _meet(nodes[v.edge[0]], nodes[v.edge[1]], nodes[o.from_], nodes[o.to])
                 mid = t / 2 if t >= 0.5 else (1 + t) / 2
-        cx, cy = ax + mid * (bx - ax), ay + mid * (by - ay)
         along, across = BOWTIE_LENGTH * unit, BOWTIE_HALF * unit
-        left = [
-            (cx, cy),
-            (cx - along * dx + across * px, cy - along * dy + across * py),
-            (cx - along * dx - across * px, cy - along * dy - across * py),
-        ]
-        right = [
-            (cx, cy),
-            (cx + along * dx + across * px, cy + along * dy + across * py),
-            (cx + along * dx - across * px, cy + along * dy - across * py),
-        ]
-        box = _box(left + right)
         lw = s.style.line_width
-        grown = (box[0] - lw, box[1] - lw, box[2] + lw, box[3] + lw)
-        if any(_hits((nodes[o.from_], nodes[o.to]), grown) for o in s.overpasses):
+        for t in [mid, *VALVE_SPOTS]:
+            cx, cy = ax + t * (bx - ax), ay + t * (by - ay)
+            left = [
+                (cx, cy),
+                (cx - along * dx + across * px, cy - along * dy + across * py),
+                (cx - along * dx - across * px, cy - along * dy - across * py),
+            ]
+            right = [
+                (cx, cy),
+                (cx + along * dx + across * px, cy + along * dy + across * py),
+                (cx + along * dx - across * px, cy + along * dy - across * py),
+            ]
+            box = _box(left + right)
+            grown = (box[0] - lw, box[1] - lw, box[2] + lw, box[3] + lw)
+            if not any(_hits((nodes[o.from_], nodes[o.to]), grown) for o in s.overpasses):
+                break
+        else:
             raise ValueError(f"valve {v.label} cannot clear an overpass")
         bowties.append((v.closed, [left, right]))
         obstacles.append(box)

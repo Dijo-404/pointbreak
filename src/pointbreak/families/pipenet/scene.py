@@ -3,6 +3,7 @@ import math
 import networkx as nx
 import numpy as np
 
+from pointbreak.families.pipenet import render
 from pointbreak.families.pipenet.answer import reachable
 from pointbreak.families.pipenet.overpass import add_overpasses
 from pointbreak.families.pipenet.schema import Scene
@@ -21,6 +22,11 @@ def sample_scene(params: dict, rng: np.random.Generator) -> dict:
         share = len(reachable(scene)) / len(scene["fixtures"])
         if 0.2 <= share <= 0.8:
             Scene.model_validate(scene)
+            try:
+                render.label_boxes(scene)
+            except ValueError as err:
+                log_rejection("render_clash", None, f"attempt={attempt} {err}")
+                continue
             return scene
         log_rejection(
             "trivial_answer",
