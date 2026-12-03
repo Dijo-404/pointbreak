@@ -18,7 +18,9 @@ def cfg():
     return load_config(ROOT / "config.yaml")
 
 
-def install(monkeypatch, reply=lambda alias, text: "OK", bad_providers=(), seen=None):
+def install(
+    monkeypatch, reply=lambda alias, text: "OK", bad_providers=(), seen=None, caches=None
+):
     class FakeBackend:
         def __init__(self, provider):
             self.provider = provider
@@ -26,6 +28,8 @@ def install(monkeypatch, reply=lambda alias, text: "OK", bad_providers=(), seen=
     class FakeClient:
         def __init__(self, cfg, backend, cache, mode):
             self.mode = mode
+            if caches is not None:
+                caches.append(type(cache))
 
         async def ask(self, alias, task_id, image_png, question, system):
             if seen is not None:
@@ -142,7 +146,14 @@ def test_request_is_blank_png_with_mode(monkeypatch, cfg):
 
 
 def test_no_cache_directory_created(monkeypatch, cfg, tmp_path):
-    install(monkeypatch)
+    caches = []
+    install(monkeypatch, caches=caches)
     monkeypatch.chdir(tmp_path)
-    smoke.run_smoke(cfg, ALIASES, Mode.live)
+    out = smoke.run_smoke(cfg, ALIASES, Mode.live)
+    assert all(result["ok"] for result in out.values())
+    assert caches == [smoke.MemoryCache] * len(ALIASES)
     assert not (tmp_path / "cache").exists()
+
+
+def test_sqlite_cache_never_imported():
+    assert "SqliteCache" not in vars(smoke)
