@@ -13,3 +13,4 @@ build/
 .vscode/
 samples/
 demo/out/
+.claude/
