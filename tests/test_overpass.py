@@ -168,4 +168,32 @@ def test_fixture_scene_is_accepted_and_keeps_existing_overpass():
     scene = json.loads(FIXTURE.read_text())
     out = add_overpasses(scene, 2, np.random.default_rng(11))
     assert out["overpasses"][0] == scene["overpasses"][0]
+    earlier = [scene["overpasses"][0]]
+    for overpass in out["overpasses"][1:]:
+        _check_overpass(out, overpass, earlier)
+        earlier.append(overpass)
+    assert out["overpasses"] == scene["overpasses"]
     Scene.model_validate(out)
+
+
+def test_collinear_candidate_is_rejected():
+    # n2-n3 lies on the line of the long n0-n1 pipe and is the only candidate crossing n4-n5.
+    scene = {
+        "grid": [8, 3],
+        "nodes": {
+            "n0": [0, 1],
+            "n1": [4, 1],
+            "n2": [5, 1],
+            "n3": [7, 1],
+            "n4": [6, 0],
+            "n5": [6, 2],
+        },
+        "edges": [["n0", "n1"], ["n4", "n5"]],
+        "overpasses": [],
+        "source": "n0",
+        "fixtures": {},
+        "valves": [],
+    }
+    for seed in range(5):
+        out = add_overpasses(scene, 3, np.random.default_rng(seed))
+        assert out["overpasses"] == []
