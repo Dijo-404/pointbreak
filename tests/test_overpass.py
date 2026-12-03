@@ -6,6 +6,7 @@ from pathlib import Path
 
 import networkx as nx
 import numpy as np
+import pytest
 
 from pointbreak.families.pipenet.overpass import add_overpasses
 from pointbreak.families.pipenet.schema import Scene
@@ -21,6 +22,11 @@ HAND = {
     "fixtures": {"F1": "n3"},
     "valves": [],
 }
+
+
+@pytest.fixture(autouse=True)
+def _log_in_tmp(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
 
 
 def _point(scene, node):
