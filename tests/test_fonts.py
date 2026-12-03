@@ -55,8 +55,11 @@ def test_font_directory_holds_exactly_the_bundled_files():
 
 
 @pytest.mark.parametrize("index", [0, 1, 2])
-def test_each_label_glyph_has_a_bounding_box(index):
+def test_each_label_glyph_is_drawn_by_the_font(index):
     font = load_font(index, 16)
+    # A private-use codepoint renders .notdef, which Pillow also uses for any missing glyph.
+    notdef = bytes(font.getmask("\U000F0000"))
     for char in GLYPHS:
         left, top, right, bottom = font.getbbox(char)
         assert right > left and bottom > top, (index, char)
+        assert bytes(font.getmask(char)) != notdef, (index, char)
