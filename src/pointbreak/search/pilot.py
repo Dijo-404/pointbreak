@@ -5,7 +5,8 @@ from .. import build, families
 from ..config import Config
 from ..harness.types import Evaluator
 
-PILOT_INDEX = 2000
+EASY_INDEX = 2000
+HARD_INDEX = 2005
 MAX_TASKS_PER_CORNER = 5
 MAX_N_PIPES = 80
 EASY_X = (0.0, 0.0, 0.0)
@@ -17,10 +18,8 @@ def run_pilot(cfg: Config, alias: str, evaluate: Evaluator) -> dict:
     if not 1 <= k <= MAX_TASKS_PER_CORNER:
         raise ValueError(f"pilot.tasks_per_corner must be 1 to {MAX_TASKS_PER_CORNER}, got {k}")
     family = families.load_family(cfg)
-    easy = [build.build_task(family, EASY_X, PILOT_INDEX + i, cfg.global_seed) for i in range(k)]
-    hard = [
-        build.build_task(family, HARD_X, PILOT_INDEX + k + i, cfg.global_seed) for i in range(k)
-    ]
+    easy = [build.build_task(family, EASY_X, EASY_INDEX + i, cfg.global_seed) for i in range(k)]
+    hard = [build.build_task(family, HARD_X, HARD_INDEX + i, cfg.global_seed) for i in range(k)]
     correct = {r.task_id: r.correct for r in evaluate(easy + hard)}
 
     stats = {}

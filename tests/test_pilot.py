@@ -5,10 +5,10 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from pointbreak import families
+from pointbreak import build, families
 from pointbreak.config import load_config
 from pointbreak.harness.types import Result
-from pointbreak.search.pilot import run_pilot
+from pointbreak.search.pilot import EASY_X, HARD_X, run_pilot
 
 
 class FakeFamily:
@@ -117,6 +117,34 @@ def test_two_aliases_both_survive(cfg, tmp_path):
     assert report["haiku"]["flat"] is False
     assert report["claude"]["flat"] is True
     assert set(report["claude"]) == {"easy", "hard", "flat"}
+
+
+@pytest.fixture
+def built(monkeypatch):
+    seen = []
+    real = build.build_task
+
+    def spy(family, x, index, seed):
+        seen.append((x, index))
+        return real(family, x, index, seed)
+
+    monkeypatch.setattr(build, "build_task", spy)
+    return seen
+
+
+def test_corners_use_pilot_indices(cfg, built):
+    run_pilot(cfg, "haiku", fake_evaluator(easy_ok=True, hard_ok=False)[0])
+    assert built == [(EASY_X, i) for i in range(2000, 2005)] + [
+        (HARD_X, i) for i in range(2005, 2010)
+    ]
+
+
+def test_hard_indices_start_at_2005_for_fewer_tasks(cfg, built):
+    cfg.pilot.tasks_per_corner = 3
+    run_pilot(cfg, "haiku", fake_evaluator(easy_ok=True, hard_ok=False)[0])
+    assert built == [(EASY_X, i) for i in range(2000, 2003)] + [
+        (HARD_X, i) for i in range(2005, 2008)
+    ]
 
 
 def test_one_summary_line_per_corner(cfg, capsys):
