@@ -72,9 +72,16 @@ def test_true_pointbreak_lies_inside_reported_ci(sim_frame, cfg):
     spec = cfg.params["crossing_rate"]
     cross = (cfg.search.stop_crossing - spec.low) / (spec.high - spec.low)
     for degradation, entry in zip((0.0, 1.0), result["pointbreaks"], strict=True):
+        assert set(entry) == {"dial", "at", "x_star", "natural", "ci95", "natural_ci95", "status"}
+        assert entry["at"] == {
+            "crossing_rate": cfg.search.stop_crossing,
+            "degradation": degradation,
+        }
         true_x = fit.pointbreak(np.array(TRUE), 0, {1: cross, 2: degradation})
         lo, hi = entry["ci95"]
         assert lo <= true_x <= hi
+        assert entry["natural"] == pytest.approx(8 + 40 * entry["x_star"])
+        assert entry["natural_ci95"] == pytest.approx([8 + 40 * lo, 8 + 40 * hi])
 
 
 def test_separated_calls_give_a_result(sim_frame, cfg):
@@ -98,18 +105,16 @@ def test_no_frontier_when_interval_includes_zero(sim_frame, cfg):
 
 def test_fit_dir_writes_fits_only_for_aliases_with_calls(sim_frame, cfg, tmp_path, monkeypatch):
     monkeypatch.setattr(cfg.search, "bootstrap", 20)
-    for alias in ("haiku", "luna"):
+    for alias in ("haiku", "codex"):
         folder = tmp_path / "run1" / alias
         folder.mkdir(parents=True)
         sim_frame.assign(model=alias).to_parquet(folder / "calls.parquet")
     fit.fit_dir(cfg, "run1", tmp_path)
 
-    for alias in ("haiku", "luna"):
-        text = (tmp_path / "run1" / alias / "fits.json").read_text()
-        data = json.loads(text)
-        assert set(data) == {"model", "n", "coef", "se", "ci95", "pointbreaks"}
-        assert data["model"] == alias
-        assert text.endswith("\n")
-        assert text == json.dumps(data, indent=2, sort_keys=True) + "\n"
-    assert not (tmp_path / "run1" / "codex").exists()
-    assert not (tmp_path / "run1" / "claude").exists()
+    text = (tmp_path / "run1" / "haiku" / "fits.json").read_text()
+    data = json.loads(text)
+    assert set(data) == {"model", "n", "coef", "se", "ci95", "pointbreaks"}
+    assert data["model"] == "haiku"
+    assert text == json.dumps(data, indent=2, sort_keys=True) + "\n"
+    assert not (tmp_path / "run1" / "luna" / "fits.json").exists()
+    assert not (tmp_path / "run1" / "codex" / "fits.json").exists()
