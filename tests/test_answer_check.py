@@ -38,7 +38,7 @@ def write_task(folder: Path, task_id: str, scene: dict, answer: list[str]) -> No
 def test_passes_and_counts_twin_files(cfg, in_tmp, load_scene):
     scene = load_scene("scene_basic")
     bench = in_tmp / "benchmark" / "v1"
-    write_task(bench / "easy" / "a", "a", scene, ["F3", "F1"])
+    write_task(bench / "easy" / "a", "a", scene, ["F1", "F3"])
     write_task(bench / "frontier" / "b", "b", scene, ["F1", "F3"])
     write_task(bench / "frontier" / "b" / "twin", "b-twin", scene, ["F1", "F3"])
     result = answer_check(cfg, bench)
@@ -55,3 +55,13 @@ def test_mismatch_writes_report_and_raises(cfg, in_tmp, load_scene):
         answer_check(cfg, bench)
     report = json.loads((in_tmp / "reports" / "answer_check.json").read_text())
     assert report == {"ok": False, "checked": 2, "mismatches": ["bad"]}
+
+
+def test_unsorted_stored_answer_is_mismatch(cfg, in_tmp, load_scene):
+    scene = load_scene("scene_basic")
+    bench = in_tmp / "benchmark" / "v1"
+    write_task(bench / "easy" / "a", "a", scene, ["F3", "F1"])
+    with pytest.raises(RuntimeError, match="1 answer mismatches, first a"):
+        answer_check(cfg, bench)
+    report = json.loads((in_tmp / "reports" / "answer_check.json").read_text())
+    assert report == {"ok": False, "checked": 1, "mismatches": ["a"]}

@@ -14,7 +14,7 @@ def answer_check(cfg: Config, benchmark: Path) -> dict:
     for path in sorted(benchmark.glob("**/task.json")):
         record = json.loads(path.read_text())
         checked += 1
-        if sorted(family.answer(record["scene"], record["question"])) != sorted(record["answer"]):
+        if sorted(family.answer(record["scene"], record["question"])) != record["answer"]:
             mismatches.append(record["task_id"])
     result = {"ok": not mismatches, "checked": checked, "mismatches": mismatches}
     REPORT.parent.mkdir(parents=True, exist_ok=True)
