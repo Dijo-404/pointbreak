@@ -76,6 +76,13 @@ def test_find_flip_none_without_valves(cfg, load_scene):
     assert find_flip(family, X, 3000, cfg.global_seed) is None
 
 
+def test_find_flip_none_when_no_valve_matters(cfg, load_scene):
+    scene = load_scene("scene_overpass")
+    scene["valves"] = [v for v in scene["valves"] if v["label"] == "V2"]
+    family = FakeFamily(cfg.params, scene)
+    assert find_flip(family, X, 3000, cfg.global_seed) is None
+
+
 def test_run_emit_writes_once_with_aliases_and_twins(cfg, load_scene, in_tmp, monkeypatch):
     for alias, coef in (("haiku", [-4.0, 8.0, 0.0, 0.0]), ("luna", [0.0, 0.0, 0.0, 0.0])):
         folder = in_tmp / "runs" / "main" / alias
