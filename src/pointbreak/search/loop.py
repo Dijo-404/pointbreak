@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -42,7 +43,7 @@ def run_search(
     for rnd in range(1, search.rounds + 1):
         if not _has(frame, "adaptive", rnd):
             frame = _extend(frame, _adaptive_round(family, cfg, alias, evaluate, frame, rnd), path)
-        if _stop_reached(frame, cfg, rnd):
+        if not _has(frame, "adaptive", rnd + 1) and _stop_reached(frame, cfg, rnd):
             break
 
     if not _has(frame, "holdout", 0):
@@ -59,14 +60,15 @@ def _has(frame: pd.DataFrame, phase: str, rnd: int) -> bool:
     return bool(((frame["phase"] == phase) & (frame["round"] == rnd)).any())
 
 
-def _fit_rows(frame: pd.DataFrame) -> pd.DataFrame:
-    return frame[frame["phase"] != "holdout"]
+def _fit_rows(frame: pd.DataFrame, rnd: int) -> pd.DataFrame:
+    adaptive = (frame["phase"] == "adaptive") & (frame["round"] <= rnd)
+    return frame[(frame["phase"] == "sobol") | adaptive]
 
 
 def _adaptive_round(
     family, cfg: Config, alias: str, evaluate: Evaluator, frame: pd.DataFrame, rnd: int
 ) -> pd.DataFrame:
-    fitted = _fit_rows(frame)
+    fitted = _fit_rows(frame, rnd - 1)
     boots = fit.bootstrap_fits(
         fitted[X_COLS].to_numpy(float),
         fitted["correct"].to_numpy(float),
@@ -87,7 +89,7 @@ def _adaptive_round(
 
 
 def _stop_reached(frame: pd.DataFrame, cfg: Config, rnd: int) -> bool:
-    fitted = _fit_rows(frame)
+    fitted = _fit_rows(frame, rnd)
     boots = fit.bootstrap_fits(
         fitted[X_COLS].to_numpy(float),
         fitted["correct"].to_numpy(float),
@@ -136,5 +138,7 @@ def _score(
 def _extend(frame: pd.DataFrame, new: pd.DataFrame, path: Path) -> pd.DataFrame:
     frame = new if frame.empty else pd.concat([frame, new], ignore_index=True)
     path.parent.mkdir(parents=True, exist_ok=True)
-    frame.to_parquet(path, index=False)
+    tmp = path.with_suffix(".parquet.tmp")
+    frame.to_parquet(tmp, index=False)
+    os.replace(tmp, path)
     return frame

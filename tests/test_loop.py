@@ -38,14 +38,6 @@ def fake_points(n, seed):
     return np.random.default_rng(seed).random((n, 3))
 
 
-def fake_next(boot_coefs, k, min_dist, seed, candidates=4096, lam=1.0):
-    return np.random.default_rng(seed).random((k, 3))
-
-
-def fake_bootstrap(x, y, n, seed):
-    return [fit.Fit(coef=np.zeros(4), se=np.zeros(4), ci=np.zeros((4, 2)), n=len(y))]
-
-
 def no_interval(boots, dial, others):
     return None
 
@@ -80,13 +72,36 @@ def evaluator(seen):
 
 
 @pytest.fixture
-def cfg(monkeypatch):
+def log():
+    return {"initial": [], "holdout": [], "next": [], "bootstrap": []}
+
+
+@pytest.fixture
+def cfg(monkeypatch, log):
     config = load_config(CONFIG)
+
+    def initial(n, seed):
+        log["initial"].append((n, seed))
+        return fake_points(n, seed)
+
+    def holdout(n, seed):
+        log["holdout"].append((n, seed))
+        return fake_points(n, seed)
+
+    def next_batch(boot_coefs, k, min_dist, seed, candidates=4096, lam=1.0):
+        log["next"].append((boot_coefs.shape, k, min_dist, seed, candidates, lam))
+        return np.random.default_rng(seed).random((k, 3))
+
+    def bootstrap(x, y, n, seed):
+        log["bootstrap"].append((n, seed, len(y)))
+        coef = np.full(4, float(seed))
+        return [fit.Fit(coef=coef, se=np.zeros(4), ci=np.zeros((4, 2)), n=len(y))] * 2
+
     monkeypatch.setattr(families, "load_family", lambda cfg: FakeFamily(cfg.params))
-    monkeypatch.setattr(acquire, "initial_points", fake_points)
-    monkeypatch.setattr(acquire, "holdout_points", fake_points)
-    monkeypatch.setattr(acquire, "next_batch", fake_next)
-    monkeypatch.setattr(fit, "bootstrap_fits", fake_bootstrap)
+    monkeypatch.setattr(acquire, "initial_points", initial)
+    monkeypatch.setattr(acquire, "holdout_points", holdout)
+    monkeypatch.setattr(acquire, "next_batch", next_batch)
+    monkeypatch.setattr(fit, "bootstrap_fits", bootstrap)
     monkeypatch.setattr(fit, "pointbreak_ci", no_interval)
     return config
 
@@ -97,6 +112,7 @@ def test_writes_every_round(cfg, tmp_path):
     frame = pd.read_parquet(path)
 
     assert list(frame.columns) == COLUMNS
+    assert [p.name for p in path.parent.iterdir()] == ["calls.parquet"]
     assert len(frame) == 48 + 4 * 24 + 24
     assert frame["index"].tolist() == list(range(144)) + list(range(1000, 1024))
     phases = frame.groupby(["phase", "round"]).size().to_dict()
@@ -112,6 +128,23 @@ def test_writes_every_round(cfg, tmp_path):
     assert frame["parsed"].isna().sum() == (~frame["correct"]).sum()
 
 
+def test_passes_contract_seeds_and_counts(cfg, tmp_path, log):
+    run_search(cfg, "fake", "main", evaluator([]), root=tmp_path)
+    s = cfg.global_seed
+    search = cfg.search
+
+    assert log["initial"] == [(48, s)]
+    assert log["holdout"] == [(24, s + 1000)]
+    assert log["next"] == [
+        ((2, 4), 24, search.min_dist, s + r, search.candidates, search.lambda_) for r in range(1, 5)
+    ]
+    assert log["bootstrap"] == [
+        call
+        for r in range(1, 5)
+        for call in ((200, s + r, 24 + 24 * r), (1000, s + r, 48 + 24 * r))
+    ]
+
+
 def test_rewrites_file_after_each_round(cfg, tmp_path):
     sizes = []
 
@@ -125,6 +158,7 @@ def test_rewrites_file_after_each_round(cfg, tmp_path):
 
 
 def test_resume_after_crash_skips_finished_rounds(cfg, tmp_path):
+    whole = pd.read_parquet(run_search(cfg, "fake", "main", evaluator([]), root=tmp_path / "whole"))
     first_seen = []
     calls = {"n": 0}
     crash_evaluate = evaluator(first_seen)
@@ -148,8 +182,41 @@ def test_resume_after_crash_skips_finished_rounds(cfg, tmp_path):
     evaluated = [task_id for batch in resume_seen for task_id in batch]
     assert len(evaluated) == 24 + 24 + 24
     assert set(evaluated).isdisjoint(done["task_id"])
-    assert len(frame) == 168
-    assert frame["task_id"].is_unique
+    pd.testing.assert_frame_equal(frame, whole)
+
+
+def narrow_for(seed_offset, min_rows):
+    def interval(boots, dial, others):
+        seed, rows = boots[0].coef[0], boots[0].n
+        return (0.4, 0.45) if seed == SEED + seed_offset and rows >= min_rows else None
+
+    return interval
+
+
+SEED = load_config(CONFIG).global_seed
+
+
+@pytest.mark.parametrize(
+    ("seed_offset", "crash_call", "rounds"),
+    [(1, 4, [1, 2, 3, 4]), (2, 4, [1, 2])],
+)
+def test_resume_stops_at_same_round(cfg, tmp_path, monkeypatch, seed_offset, crash_call, rounds):
+    monkeypatch.setattr(fit, "pointbreak_ci", narrow_for(seed_offset, 96))
+    whole = pd.read_parquet(run_search(cfg, "fake", "main", evaluator([]), root=tmp_path / "whole"))
+    assert sorted(set(whole["round"][whole["phase"] == "adaptive"])) == rounds
+
+    calls = {"n": 0}
+
+    def crashing(tasks):
+        calls["n"] += 1
+        if calls["n"] == crash_call:
+            raise RuntimeError("simulated crash")
+        return evaluator([])(tasks)
+
+    with pytest.raises(RuntimeError, match="simulated crash"):
+        run_search(cfg, "fake", "main", crashing, root=tmp_path)
+    resumed = pd.read_parquet(run_search(cfg, "fake", "main", evaluator([]), root=tmp_path))
+    pd.testing.assert_frame_equal(resumed, whole)
 
 
 def test_narrow_interval_stops_early_and_runs_holdout(cfg, tmp_path, monkeypatch):
