@@ -40,13 +40,13 @@ Use these as they are. They are the shared base.
 | --- | --- |
 | `families/base.py` | `ParamSpec`, `Task`, `TaskFamily` protocol (with `system_prompt`) |
 | `seeds.py` | `task_seed()` |
-| `build.py` | `decode`, `encode`, `task_id`, `build_task(family, x, index, global_seed, flip=None)` |
+| `build.py` | `decode`, `encode`, `task_id`, `build_task(family, x, index, global_seed, flip=None, name_fixtures=None)` |
 | `config.py` | `load_config()`, the typed `Config`, and `Config.vision_models()` |
 | `io.py` | `png_bytes` (deterministic), `sha256`, `task_record`, `save_task` |
 | `stats.py` | `wilson`, `brier`, `reliability_bins`, `mcnemar` |
 | `harness/parse.py` | `parse`, `score` |
 | `search/fit.py` | `Fit` dataclass and `predict` only. The rest of the module is a stub |
-| `rejections.py` | `log_rejection(kind, task_id, detail)` appends to `reports/rejections.jsonl` and skips a row identical to one already written, so rebuilding a task never grows the log |
+| `rejections.py` | `log_rejection(kind, task_id, detail, path=LOG)` appends to `reports/rejections.jsonl` and skips a row identical to one already written, so rebuilding a task never grows the log |
 | `families/pipenet/schema.py` | `Scene`, `Valve`, `Overpass`, `Style` pydantic models |
 | `families/pipenet/answer.py` | `graph_from_scene`, `reachable`, `answer` |
 | `families/pipenet/prompt.py` | `SYSTEM_PROMPT`, `ANSWER_FORMAT_LINE`, `FORMAL_QUESTION` |
@@ -59,10 +59,11 @@ Use these as they are. They are the shared base.
 ## Determinism rules
 
 - All randomness comes from the `numpy.random.Generator` handed to the function. Never use `random` or NumPy global state.
-- `build_task` consumes the generator in this order: `sample_scene`, `make_question`, then `render`. A flip (twin) changes a valve after `make_question`, so the render generator state is identical to the original task.
+- `build_task` consumes the generator in this order: `sample_scene`, `make_question`, then `render`. A flip (twin) changes a valve after `make_question`, so the render generator state is identical to the original task. `name_fixtures(scene)` sets `scene["names"]` after `make_question` and must draw nothing from the task generator, so naming fixtures never changes the layout.
 - Generated files hold no timestamps and no absolute paths. JSON is written with `indent=2`, `sort_keys=True` and a trailing newline.
 - PNGs are written only through `io.png_bytes`.
-- Fonts come from `assets/fonts/` only.
+- Fonts for task images come from `assets/fonts/` only. Report figures may use the DejaVu Sans that ships inside matplotlib.
+- Exceptions: `phrasing/raw/*.json` holds a `crawl_date`, `*.jsonl` files are one JSON object per line, and `reports/test_log.txt` and `cache/responses.db` hold timings and timestamps. Reproducibility diffs skip those files. Text-to-speech and other calls that are not model API calls do not go through the response cache, and local models such as Laya write their own report instead.
 
 ## Model roles
 
@@ -94,8 +95,8 @@ The blind baseline rebuilds tasks `i` in 0 to 29 from `initial_points(cfg.search
 | --- | --- |
 | Search rounds, per model | 0 to 143 in order (round 0 is 0 to 47, round r is the next 24) |
 | Holdout | 1000 to 1023 |
-| Pilot | 2000 to 2009 (5 per corner) |
-| Emit candidates | 3000 and up, candidate `k` uses `3000 + k` and the index is used up even when the candidate is rejected |
+| Pilot | 2000 to 2009 (5 per corner, so `pilot.tasks_per_corner` is at most 5) |
+| Emit candidates | 3000 to 3999, candidate `k` uses `3000 + k`, the index is used up even when the candidate is rejected, and emit stops with an error after 1000 candidates |
 | Rebuild check | 5000 to 5019, point `i` uses `5000 + i` |
 
 The blind baseline reuses the tasks with index 0 to 29 of each model's search. The ablation and phrasing tests use `emit.load.frontier_set`, which takes the Frontier tasks and then twins, so they need no index of their own.
@@ -109,7 +110,7 @@ Validated by `families/pipenet/schema.py`. Nodes sit on integer grid coordinates
   "grid": [4, 3],
   "nodes": {"n0": [0, 0], "n1": [1, 0]},
   "edges": [["n0", "n1"]],
-  "overpasses": [{"from": "n6", "to": "n3", "crosses": [["n2", "n4"]]}],
+  "overpasses": [{"from": "n3", "to": "n6", "crosses": [["n2", "n4"]]}],
   "source": "n0",
   "fixtures": {"F1": "n3"},
   "valves": [{"label": "V1", "edge": ["n2", "n4"], "closed": true}],
@@ -135,6 +136,7 @@ Written by `io.task_record` plus emit extras.
   "tier": "frontier",
   "seed": 1844674407370955161,
   "x": [0.42, 0.30, 0.75],
+  "index": 3017,
   "params": {"n_pipes": 25, "crossing_rate": 0.18, "degradation": 0.75},
   "question": "...",
   "answer": ["F2", "F5"],
@@ -144,7 +146,7 @@ Written by `io.task_record` plus emit extras.
 }
 ```
 
-A twin adds `"twin_of": "<task_id>"` and `"flip": "V2"`. `p_hat` is keyed by model alias.
+A twin adds `"twin_of": "<task_id>"` and `"flip": "V2"`, and `emit.types.Entry.flip` carries that label to the writer. Every Frontier entry has a twin: emit only accepts a Frontier candidate when `find_flip` returns a valve, so the tier still fills to `per_tier`. `p_hat` is keyed by model alias.
 
 ## calls.parquet
 
@@ -226,8 +228,17 @@ All under `reports/`, written as JSON with the determinism rules above.
 | `hand_check.md` | `checks.handcheck` | table of tasks for a teammate to fill |
 | `mutation.json` | `checks.mutation` | `{ok, killed, total, mutants: [{name, killed, detected_by}]}` |
 | `metrics.json` | `checks.metrics` | `{alias: {calls, cached_calls, prompt_tokens, completion_tokens, usd, parse_fail}}` from the response cache and `calls.parquet` |
-| `laya_checks.json` | `attribution.laya` | `{checks: [{kind, task_id, answer, probability}], agreement, calibration}` |
+| `laya_checks.json` | `attribution.laya` | `{model: {id, revision}, checks: [{kind, task_id, answer, probability}], agreement, calibration}` |
+| `summary_check.md` | `attribution.summarize` | checklist for the teammate who checks the Claude summaries |
 | `test_log.txt` | `make evidence` | pytest output |
+
+## Shared files and output ownership
+
+A generated file is owned by the issue whose code writes it. The run issues only run commands and commit the results: `run-search`, `benchmark-artifacts` and `run-partner`. Where a run issue lists a generated path in its Owns section, it means "commits", not "writes".
+
+`cache/responses.db` is committed in sequence: `run-search` first, then `benchmark-artifacts`, then `run-partner`. Each rebases on the previous commit, appends rows by running its commands in `record` mode and never merges the binary by hand. `pyproject.toml` and `uv.lock` are touched by `irt-difficulty` and `laya-checks`: whichever merges second rebases and runs `uv lock` again.
+
+Pointbreak values quoted in the README, the deck and the demo script come from `runs/<run>/<alias>/fits.json` (`natural`, `natural_ci95`, `status`), never from `ci95`.
 
 ## Run layout
 
@@ -261,7 +272,8 @@ The default run id is `main`. Run directories hold no timestamps.
 - `ci95` in `fits.json` is unit-cube and `natural_ci95` is added.
 - The 30 Frontier-tier tasks for the ablation and phrasing tests are the 20 Frontier tasks plus 10 twins.
 - `make all` runs `emit` before `validate`, and `pilot` runs in replay mode before `evaluate`.
-- `pointbreak summarize` and `pointbreak handcheck` are commands.
+- `pointbreak summarize` and `pointbreak handcheck` are commands, and `handcheck` takes its task count from `validators.hand_check_tasks`.
+- The form deadline is 11:55 PM IST, and the weekday labels follow the 2026 calendar.
 - `TaskFamily` has a `system_prompt` attribute.
 - `build_task` accepts `flip` so a twin differs from its original by exactly one valve.
 - `emit.py` is the package `emit/` and `report.py` is the package `report/`, so several issues can work without sharing a file.

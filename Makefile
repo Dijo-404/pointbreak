@@ -3,7 +3,7 @@ MODELS ?= haiku luna
 REFERENCE ?= haiku
 PB = uv run pointbreak
 
-.PHONY: all generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report test lint
+.PHONY: sandbox all generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report test lint
 
 all: generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report
 
@@ -48,6 +48,9 @@ evidence:
 
 report:
 	$(PB) report --run $(RUN)
+
+sandbox:
+	docker build -t pointbreak-sandbox:v1 -f docker/sandbox.Dockerfile .
 
 test:
 	uv run pytest

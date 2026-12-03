@@ -180,14 +180,16 @@ def summarize(
 @app.command()
 def handcheck(
     benchmark: Path = Path("benchmark/v1"),
-    n: int = 10,
+    n: int | None = None,
     seed: int = 0,
     out: Path = Path("reports/hand_check.md"),
+    config: ConfigOpt = Path("config.yaml"),
 ) -> None:
     from .checks.handcheck import handcheck_sheet
 
+    count = n or _cfg(config).validators.hand_check_tasks
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(handcheck_sheet(benchmark, n, seed))
+    out.write_text(handcheck_sheet(benchmark, count, seed))
     typer.echo(out)
 
 

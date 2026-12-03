@@ -11,3 +11,4 @@ class Entry:
     index: int
     p_hat: dict[str, float]
     twin: Task | None = None
+    flip: str | None = None

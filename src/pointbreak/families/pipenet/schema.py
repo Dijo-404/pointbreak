@@ -16,8 +16,8 @@ class Overpass(BaseModel):
 
 
 class Style(BaseModel):
-    font: int = 0
-    line_width: int = 3
+    font: int = Field(0, ge=0, le=2)
+    line_width: int = Field(3, ge=2, le=4)
     tint: tuple[int, int, int] = (250, 246, 238)
     closed_share: float = 0.3
 

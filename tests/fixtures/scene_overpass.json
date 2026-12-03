@@ -69,8 +69,8 @@
   ],
   "overpasses": [
     {
-      "from": "n6",
-      "to": "n3",
+      "from": "n3",
+      "to": "n6",
       "crosses": [
         [
           "n2",

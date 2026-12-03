@@ -6,7 +6,7 @@ Dec 3, 2026 · @VerixAI
 
 ## Overview
 
-Pointbreak finds the difficulty setting where each multimodal model's accuracy falls to 50%, then ships a benchmark calibrated around that point. It is a Track 2 (Visual Task Factory) entry; submissions close 6 Dec 2026, 11:59 PM IST.
+Pointbreak finds the difficulty setting where each multimodal model's accuracy falls to 50%, then ships a benchmark calibrated around that point. It is a Track 2 (Visual Task Factory) entry; submissions close 6 Dec 2026, 11:55 PM IST (per the submission form).
 
 **The problem.** Most Track 2 entries set difficulty by hand and report one accuracy number. That number depends on dial settings the team picked, so it says little about where capability actually ends. Pointbreak replaces hand-tuned dials with a search and reports a curve and a threshold, each with a confidence interval.
 
@@ -495,7 +495,7 @@ ENV POINTBREAK_MODE=replay
 CMD ["uv", "run", "make", "all"]
 ```
 
-`make all` runs generate → validate → evaluate (replay) → fit → emit → report. The response cache ships with the repo (or as a release asset if it is large), so judges reproduce every number without an API key.
+`make all` runs generate → pilot → evaluate (replay) → fit → emit → validate → mutation → attribute → summarize → ablation → phrasing → metrics → evidence → report. `validate` follows `emit` because the answer check reads the written benchmark. The response cache ships with the repo (or as a release asset if it is large), so judges reproduce every number without an API key.
 
 ### README headings
 
@@ -592,7 +592,7 @@ harness:
 
 ## Build plan to 6 Dec
 
-You have about three and a half days, so the plan front-loads the end-to-end path and submits by 8 PM on 6 Dec, leaving four hours of buffer before 11:59 PM IST.
+You have about three and a half days, so the plan front-loads the end-to-end path and submits by 8 PM on 6 Dec, leaving about four hours of buffer before the 11:55 PM IST deadline.
 
 **Roles** (put names in; one person can hold two):
 
@@ -677,8 +677,14 @@ The full run needs about 420 model calls. The biggest risk is a flat accuracy cu
 
 ### Open questions
 
-- Does the India edition provide OpenRouter credits, or do you pay for calls?
-- Are `anthropic/claude-haiku-5.5` and `openai/gpt-6-luna` the required models here, as reported for the NYC edition?
-- Is the Track 2 format checker mandatory, and how many reported tasks does it expect (10 is assumed)?
-- Confirm the team-size rule on the dashboard (sources say 1–4 or 3–4).
-- Does the submission need a deck and video, or only the repo and dashboard fields?
+Answered on 3 Dec 2026 from the submission form and organiser guide (details in [decisions.md](decisions.md)):
+
+- Team size: 1 to 4, solo allowed.
+- Deck and video: both required. The deck is a PDF up to 5 MB, built from the organiser's 11-slide template.
+- Model IDs: not mandated for Track 2. Every model and tool used must be declared in the technical explanation.
+- Credits: model access is "within event usage limits". Whether it comes through OpenRouter is still open.
+
+Still open:
+
+- Are `anthropic/claude-haiku-5.5` and `openai/gpt-6-luna` available to us, and what is the Codex model ID?
+- Is a Track 2 format checker mandatory, and how many reported tasks does it expect (10 is assumed)?

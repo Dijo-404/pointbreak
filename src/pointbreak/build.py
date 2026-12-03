@@ -1,5 +1,6 @@
 import hashlib
 import json
+from collections.abc import Callable
 
 import numpy as np
 
@@ -30,12 +31,15 @@ def build_task(
     index: int,
     global_seed: int,
     flip: str | None = None,
+    name_fixtures: Callable[[dict], dict[str, str]] | None = None,
 ) -> Task:
     params = decode(x, family.params)
     seed = task_seed(family.name, x, index, global_seed)
     rng = np.random.default_rng(seed)
     scene = family.sample_scene(params, rng)
     question = family.make_question(scene, rng)
+    if name_fixtures is not None:
+        scene["names"] = name_fixtures(scene)
     if flip is not None:
         for valve in scene["valves"]:
             if valve["label"] == flip:
