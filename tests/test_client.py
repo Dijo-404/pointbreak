@@ -20,9 +20,11 @@ class FakeBackend:
         self.calls = 0
         self.in_flight = 0
         self.peak = 0
+        self.last_args = None
 
     async def complete(self, model, system, question, image_png, settings):
         self.calls += 1
+        self.last_args = (model, system, question, image_png, settings)
         self.in_flight += 1
         self.peak = max(self.peak, self.in_flight)
         try:
@@ -92,6 +94,13 @@ def test_record_miss_stores_then_hit_is_served():
     assert (first.text, first.cached) == ("A", False)
     assert first.key == expected_key(cfg, "haiku", b"img", "q")
     assert (backend.calls, cache.puts) == (1, 1)
+    assert backend.last_args == (
+        cfg.models["haiku"].id,
+        "sys",
+        "q",
+        b"img",
+        cfg.settings.model_dump(),
+    )
 
     second = ask(Client(cfg, backend, cache, Mode.record))
     assert (second.text, second.cached, second.key) == ("A", True, first.key)
@@ -212,7 +221,7 @@ def test_budget_stops_after_max_calls():
 
 def test_budget_stops_when_cost_reaches_max_usd():
     cfg = make_cfg(max_usd=1.0)
-    backend = FakeBackend(cost=0.6)
+    backend = FakeBackend(cost=0.5)
     client = Client(cfg, backend, FakeCache(), Mode.live)
 
     async def run_three():
