@@ -4,7 +4,12 @@ import pytest
 
 from pointbreak import build, io
 from pointbreak.emit.load import frontier_set, load_benchmark
-from test_write import build_benchmark
+from test_write import ROOT, build_benchmark
+
+
+@pytest.fixture(autouse=True)
+def repo_cwd(monkeypatch):
+    monkeypatch.chdir(ROOT)
 
 
 def reseal(out):

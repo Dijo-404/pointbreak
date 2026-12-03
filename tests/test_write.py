@@ -1,8 +1,10 @@
 import json
+import re
 import subprocess
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from pointbreak import io
@@ -17,6 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = Path(__file__).parent / "fixtures"
 PARAMS = {"n_pipes": 8, "crossing_rate": 0.0, "degradation": 0.0}
 X = (0.1, 0.2, 0.3)
+
+
+@pytest.fixture(autouse=True)
+def repo_cwd(monkeypatch):
+    monkeypatch.chdir(ROOT)
 
 
 def make_task(cfg: Config, family: TaskFamily, index: int, flip: str | None = None) -> Task:
@@ -166,4 +173,7 @@ def test_two_writes_are_identical(tmp_path):
 def test_no_timestamps_or_absolute_paths(tmp_path):
     _, _, _, out = build_benchmark(tmp_path / "bench")
     for path in out.rglob("*.json"):
-        assert str(tmp_path) not in path.read_text()
+        text = path.read_text()
+        for absolute in (tmp_path, ROOT, Path.home()):
+            assert str(absolute) not in text
+        assert not re.search(r"\d{4}-\d{2}-\d{2}T\d{2}:", text)
