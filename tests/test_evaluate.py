@@ -29,17 +29,21 @@ def make_task(task_id: str, answer: list[str], color=(200, 30, 30)) -> Task:
 
 
 class FakeClient:
-    def __init__(self, replies: dict[str, str]):
+    def __init__(self, replies: dict[str, str], delays: dict[str, float] | None = None):
         self.replies = replies
+        self.delays = delays or {}
         self.calls = []
+        self.done = []
 
     async def ask(self, alias, task_id, image_png, question, system):
         self.calls.append((alias, task_id, image_png, question, system))
+        await asyncio.sleep(self.delays.get(task_id, 0))
+        self.done.append(task_id)
         return Response(text=self.replies[task_id], usage={}, cached=False, key=task_id)
 
 
-def run(tasks, replies, blind=False):
-    client = FakeClient(replies)
+def run(tasks, replies, blind=False, delays=None):
+    client = FakeClient(replies, delays)
     results = asyncio.run(ev.evaluate_tasks(client, CFG, "haiku", tasks, "SYS", blind))
     return results, client
 
@@ -47,7 +51,9 @@ def run(tasks, replies, blind=False):
 def test_results_keep_input_order_and_score_answers():
     tasks = [make_task("t1", ["F1", "F2"]), make_task("t2", ["F3"]), make_task("t3", [])]
     replies = {"t1": "reasoning\nANSWER: F2, F1", "t2": "ANSWER: F1", "t3": "ANSWER: NONE"}
-    results, _ = run(tasks, replies)
+    delays = {"t1": 0.03, "t2": 0.02, "t3": 0.01}
+    results, client = run(tasks, replies, delays=delays)
+    assert client.done == ["t3", "t2", "t1"]
     assert [r.task_id for r in results] == ["t1", "t2", "t3"]
     assert results[0].correct and results[0].jaccard == 1.0
     assert results[0].parsed == ["F1", "F2"]
