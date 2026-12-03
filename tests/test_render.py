@@ -157,6 +157,21 @@ def test_valve_that_cannot_clear_an_overpass_is_rejected(load_scene):
         draw(scene)
 
 
+def test_valve_slides_along_edge_to_clear_shallow_overpass(load_scene):
+    scene = copy.deepcopy(load_scene("scene_overpass"))
+    scene["nodes"]["n8"] = [0, 1]
+    scene["overpasses"] = [{"from": "n8", "to": "n3", "crosses": [["n1", "n6"], ["n2", "n4"]]}]
+    scene["valves"][0]["edge"] = ["n2", "n3"]
+    plan = render._plan(scene)
+    nodes = plan.nodes
+    overpass = (nodes["n8"], nodes["n3"])
+    _, triangles = plan.bowties[0]
+    box = render._box(triangles[0] + triangles[1])
+    assert not render._hits(overpass, box)
+    assert nodes["n2"][0] < box[0] and box[2] < nodes["n3"][0]
+    draw(scene)
+
+
 def test_names_add_text(load_scene):
     plain = load_scene("scene_basic")
     named = copy.deepcopy(plain)
