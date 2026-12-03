@@ -1,6 +1,5 @@
 import copy
 import itertools
-from fractions import Fraction
 
 import numpy as np
 
@@ -8,7 +7,7 @@ from pointbreak.families.pipenet.answer import graph_from_scene
 from pointbreak.families.pipenet.schema import Scene
 from pointbreak.rejections import log_rejection
 
-Point = tuple[Fraction, Fraction]
+Point = tuple[int, int]
 
 
 def _orient(a: Point, b: Point, c: Point) -> int:
@@ -44,13 +43,30 @@ def _static_crossings(
     return crossed or None
 
 
+def _blocks_valve(
+    u: str, v: str, crossed: list[list[str]], valve_edges: list[list[str]], points: dict[str, Point]
+) -> bool:
+    for edge in valve_edges:
+        if edge in crossed:
+            return True
+        for end, far in ((u, v), (v, u)):
+            if end not in edge:
+                continue
+            other = edge[0] if edge[1] == end else edge[1]
+            ex, ey = points[other][0] - points[end][0], points[other][1] - points[end][1]
+            ox, oy = points[far][0] - points[end][0], points[far][1] - points[end][1]
+            if abs(ex * oy - ey * ox) < ex * ox + ey * oy:
+                return True
+    return False
+
+
 def add_overpasses(scene: dict, count: int, rng: np.random.Generator) -> dict:
     out = copy.deepcopy(scene)
     overpasses = out.setdefault("overpasses", [])
     graph = graph_from_scene(out)
     coords = out["nodes"]
     ids = sorted(coords)
-    points = {n: (Fraction(x), Fraction(y)) for n, (x, y) in coords.items()}
+    points = {n: (int(x), int(y)) for n, (x, y) in coords.items()}
     pipes = sorted(sorted(edge) for edge in out["edges"])
 
     candidates = []
@@ -63,13 +79,14 @@ def add_overpasses(scene: dict, count: int, rng: np.random.Generator) -> dict:
         if crossed is not None:
             candidates.append((u, v, crossed))
 
+    valve_edges = [sorted(v["edge"]) for v in out.get("valves", [])]
     segments = [(points[o["from"]], points[o["to"]]) for o in overpasses]
     placed = 0
     for index in rng.permutation(len(candidates)):
         if placed == count:
             break
         u, v, crossed = candidates[index]
-        if graph.has_edge(u, v):
+        if graph.has_edge(u, v) or _blocks_valve(u, v, crossed, valve_edges, points):
             continue
         a, b = points[u], points[v]
         if any(_properly_crosses(a, b, c, d) for c, d in segments):

@@ -8,7 +8,7 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from pointbreak.families.pipenet.overpass import add_overpasses
+from pointbreak.families.pipenet.overpass import _blocks_valve, add_overpasses
 from pointbreak.families.pipenet.schema import Scene
 
 FIXTURE = Path(__file__).parent / "fixtures" / "scene_overpass.json"
@@ -103,6 +103,22 @@ def _check_overpass(scene, overpass, earlier):
 def test_hand_built_example_exact_entry():
     out = add_overpasses(HAND, 1, np.random.default_rng(0))
     assert out["overpasses"] == [{"from": "n2", "to": "n3", "crosses": [["n0", "n1"]]}]
+
+
+def test_overpass_skips_a_valve_pipe():
+    scene = copy.deepcopy(HAND)
+    scene["valves"] = [{"label": "V1", "edge": ["n1", "n0"], "closed": True}]
+    assert add_overpasses(scene, 1, np.random.default_rng(0))["overpasses"] == []
+
+
+def test_overpass_leaving_a_valve_pipe_end_at_a_shallow_angle_is_blocked():
+    points = {"a": (0, 0), "b": (1, 0), "far": (4, 1), "steep": (1, 2), "back": (-3, 1)}
+    valves = [["a", "b"]]
+    assert _blocks_valve("a", "far", [], valves, points)
+    assert _blocks_valve("far", "a", [], valves, points)
+    assert not _blocks_valve("a", "steep", [], valves, points)
+    assert not _blocks_valve("a", "back", [], valves, points)
+    assert not _blocks_valve("b", "far", [], valves, points)
 
 
 def test_hand_built_rejects_node_on_segment_and_empty_crossing(tmp_path, monkeypatch):
