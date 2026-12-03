@@ -136,6 +136,12 @@ def test_usage_key_omitted_when_provider_does_not_report_it():
     assert call(OpenAI(mock_client({"choices": [{"message": {"content": "x"}}]}))).usage == {}
 
 
+@pytest.mark.parametrize("backend_cls", [OpenRouter, OpenAI])
+def test_null_content_becomes_empty_text(backend_cls):
+    payload = {"choices": [{"message": {"content": None}}]}
+    assert call(backend_cls(mock_client(payload))).text == ""
+
+
 @pytest.mark.parametrize("backend_cls, payload", CASES)
 def test_empty_image_sends_no_image_part(backend_cls, payload):
     sent = []

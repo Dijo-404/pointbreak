@@ -76,7 +76,7 @@ class OpenRouter(_Provider):
                 "cost": "cost",
             },
         )
-        return Completion(text=data["choices"][0]["message"]["content"], usage=usage)
+        return Completion(text=data["choices"][0]["message"].get("content") or "", usage=usage)
 
 
 class Anthropic(_Provider):
@@ -131,7 +131,7 @@ class OpenAI(_Provider):
             data.get("usage") or {},
             {"prompt_tokens": "prompt_tokens", "completion_tokens": "completion_tokens"},
         )
-        return Completion(text=data["choices"][0]["message"]["content"], usage=usage)
+        return Completion(text=data["choices"][0]["message"].get("content") or "", usage=usage)
 
 
 BACKENDS: dict[str, type[_Provider]] = {
