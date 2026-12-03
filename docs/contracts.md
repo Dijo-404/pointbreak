@@ -38,6 +38,9 @@ Use these as they are. They are the shared base.
 | `build.py` | `decode`, `encode`, `task_id`, `build_task(family, x, index, global_seed, flip=None)` |
 | `config.py` | `load_config()` and the typed `Config` |
 | `io.py` | `png_bytes` (deterministic), `sha256`, `task_record`, `save_task` |
+| `stats.py` | `wilson`, `brier`, `reliability_bins`, `mcnemar` |
+| `harness/parse.py` | `parse`, `score` |
+| `search/fit.py` | `Fit` dataclass and `predict` only. The rest of the module is a stub |
 | `rejections.py` | `log_rejection(kind, task_id, detail)` appends to `reports/rejections.jsonl` |
 | `families/pipenet/schema.py` | `Scene`, `Valve`, `Overpass`, `Style` pydantic models |
 | `families/pipenet/answer.py` | `graph_from_scene`, `reachable`, `answer` |
@@ -136,7 +139,7 @@ A twin adds `"twin_of": "<task_id>"` and `"flip": "V2"`. `p_hat` is keyed by mod
 
 ## fits.json
 
-`runs/<run>/<alias>/fits.json`. Coefficients order is `[const, n_pipes, crossing_rate, degradation]` on unit-cube inputs.
+`runs/<run>/<alias>/fits.json`. Coefficient order is `[const, n_pipes, crossing_rate, degradation]` on unit-cube inputs. The fit uses every row with `phase` not equal to `holdout`.
 
 ```json
 {
@@ -154,8 +157,7 @@ A twin adds `"twin_of": "<task_id>"` and `"flip": "V2"`. `p_hat` is keyed by mod
       "ci95": [0.3, 0.5],
       "status": "ok"
     }
-  ],
-  "holdout": {"n": 24, "brier": 0.2, "bins": [{"lo": 0.0, "hi": 0.25, "n": 6, "mean_p": 0.1, "acc": 0.17, "wilson": [0.03, 0.56]}]}
+  ]
 }
 ```
 
@@ -183,7 +185,7 @@ All under `reports/`, written as JSON with the determinism rules above.
 | `answer_check.json` | `checks.answer` | `{ok, checked, mismatches: [task_id]}` |
 | `rebuild_check.json` | `checks.rebuild` | `{ok, n, tasks: [{task_id, image_sha256, json_sha256, match}]}` |
 | `blind_baseline.json` | `checks.blind` | `{alias: {n, accuracy, flagged}}` |
-| `calibration.json` | `checks.calibration` | `{alias: {n, brier, bins}}` |
+| `calibration.json` | `checks.calibration` | `{alias: {n, brier, bins}}`, from the holdout rows and `fits.json`; `bins` follow `stats.reliability_bins` |
 | `rejections.jsonl` | `rejections.log_rejection` | `{kind, task_id, detail}` per line |
 | `pilot.json` | `search.pilot` | `{alias: {easy: {n, accuracy}, hard: {n, accuracy}, flat: bool}}` |
 | `attribution.json` | `attribution.run` | `{alias: {class: {count, task_ids}}}` |

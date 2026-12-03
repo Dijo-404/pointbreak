@@ -24,7 +24,7 @@ def bootstrap_fits(x: np.ndarray, y: np.ndarray, n: int, seed: int) -> list[Fit]
 
 
 def predict(coef: np.ndarray, x: np.ndarray) -> np.ndarray:
-    raise NotImplementedError
+    return 1 / (1 + np.exp(-(coef[0] + x @ coef[1:])))
 
 
 def pointbreak(coef: np.ndarray, dial: int, others: dict[int, float]) -> float | None:
