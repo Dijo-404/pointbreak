@@ -1,7 +1,9 @@
 import shutil
 from types import SimpleNamespace
 
+import pytesseract
 import pytest
+from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageFont
 
 from pointbreak.families.base import Task
@@ -88,7 +90,14 @@ def test_missing_config_uses_default_bounds(load_scene, monkeypatch):
         raise OSError("no config.yaml")
 
     monkeypatch.setattr(validate, "load_config", missing)
-    assert validate.validate(make_task(load_scene("scene_basic"))) == []
+    assert (validate.REACH_MIN, validate.REACH_MAX) == (0.2, 0.8)
+    scene = load_scene("scene_basic")
+    assert validate.validate(make_task(scene)) == []
+    monkeypatch.setattr(validate, "REACH_MAX", 0.6)
+    assert kinds(validate.validate(make_task(scene))) == ["trivial_answer"]
+    monkeypatch.setattr(validate, "REACH_MAX", 0.8)
+    scene["valves"] = []
+    assert kinds(validate.validate(make_task(scene))) == ["trivial_answer"]
 
 
 def test_missing_tesseract_warns_and_skips(load_scene, monkeypatch, rejected):
@@ -118,16 +127,18 @@ def test_blank_render_reports_every_label(load_scene, monkeypatch, rejected):
 @pytest.mark.skipif(not TESSERACT, reason="tesseract binary not installed")
 def test_drawn_labels_pass_legibility(load_scene, monkeypatch):
     scene = load_scene("scene_basic")
-    font = ImageFont.load_default(size=28)
+    font = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), 40)
 
     def draw_labels(scene, rng):
-        image = Image.new("L", (400, 400), 255)
+        image = Image.new("L", (800, 600), 255)
         draw = ImageDraw.Draw(image)
         labels = [*scene["fixtures"], *(v["label"] for v in scene["valves"])]
-        for row, label in enumerate(labels):
-            draw.text((20, 20 + 60 * row), label, fill=0, font=font)
+        for i, label in enumerate(labels):
+            draw.text((80 + 360 * (i % 2), 60 + 180 * (i // 2)), label, fill=0, font=font)
         return image
 
     monkeypatch.setattr(validate, "_illegible_labels", REAL_ILLEGIBLE)
     monkeypatch.setattr(render, "draw_clean", draw_labels)
-    assert validate.validate(make_task(scene)) == []
+    problems = validate.validate(make_task(scene))
+    image = draw_labels(scene, None)
+    assert problems == [], pytesseract.image_to_string(image, config="--psm 11")
