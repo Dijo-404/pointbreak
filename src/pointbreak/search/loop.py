@@ -1,10 +1,140 @@
+import json
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
+
+from .. import build, families
 from ..config import Config
 from ..harness.types import Evaluator
+from . import DIALS, X_COLS, acquire, fit
+
+HOLDOUT_INDEX = 1000
+COLUMNS = [
+    "model",
+    "phase",
+    "round",
+    "index",
+    *X_COLS,
+    *DIALS,
+    "task_id",
+    "correct",
+    "parse_fail",
+    "jaccard",
+    "parsed",
+    "cached",
+]
 
 
 def run_search(
     cfg: Config, alias: str, run: str, evaluate: Evaluator, root: Path = Path("runs")
 ) -> Path:
-    raise NotImplementedError
+    family = families.load_family(cfg)
+    path = root / run / alias / "calls.parquet"
+    frame = pd.read_parquet(path) if path.exists() else pd.DataFrame(columns=COLUMNS)
+    search = cfg.search
+
+    if not _has(frame, "sobol", 0):
+        xs = acquire.initial_points(search.round0_points, cfg.global_seed)
+        indices = range(search.round0_points)
+        frame = _extend(frame, _score(family, cfg, alias, evaluate, "sobol", 0, xs, indices), path)
+
+    for rnd in range(1, search.rounds + 1):
+        if not _has(frame, "adaptive", rnd):
+            frame = _extend(frame, _adaptive_round(family, cfg, alias, evaluate, frame, rnd), path)
+        if _stop_reached(frame, cfg, rnd):
+            break
+
+    if not _has(frame, "holdout", 0):
+        xs = acquire.holdout_points(search.holdout_points, cfg.global_seed + HOLDOUT_INDEX)
+        indices = range(HOLDOUT_INDEX, HOLDOUT_INDEX + search.holdout_points)
+        frame = _extend(
+            frame, _score(family, cfg, alias, evaluate, "holdout", 0, xs, indices), path
+        )
+
+    return path
+
+
+def _has(frame: pd.DataFrame, phase: str, rnd: int) -> bool:
+    return bool(((frame["phase"] == phase) & (frame["round"] == rnd)).any())
+
+
+def _fit_rows(frame: pd.DataFrame) -> pd.DataFrame:
+    return frame[frame["phase"] != "holdout"]
+
+
+def _adaptive_round(
+    family, cfg: Config, alias: str, evaluate: Evaluator, frame: pd.DataFrame, rnd: int
+) -> pd.DataFrame:
+    fitted = _fit_rows(frame)
+    boots = fit.bootstrap_fits(
+        fitted[X_COLS].to_numpy(float),
+        fitted["correct"].to_numpy(float),
+        cfg.search.acquisition_bootstrap,
+        cfg.global_seed + rnd,
+    )
+    xs = acquire.next_batch(
+        np.stack([f.coef for f in boots]),
+        cfg.search.points_per_round,
+        cfg.search.min_dist,
+        seed=cfg.global_seed + rnd,
+        candidates=cfg.search.candidates,
+        lam=cfg.search.lambda_,
+    )
+    start = cfg.search.round0_points + cfg.search.points_per_round * (rnd - 1)
+    indices = range(start, start + len(xs))
+    return _score(family, cfg, alias, evaluate, "adaptive", rnd, xs, indices)
+
+
+def _stop_reached(frame: pd.DataFrame, cfg: Config, rnd: int) -> bool:
+    fitted = _fit_rows(frame)
+    boots = fit.bootstrap_fits(
+        fitted[X_COLS].to_numpy(float),
+        fitted["correct"].to_numpy(float),
+        cfg.search.bootstrap,
+        cfg.global_seed + rnd,
+    )
+    crossing = cfg.params["crossing_rate"]
+    u = (cfg.search.stop_crossing - crossing.low) / (crossing.high - crossing.low)
+    for degradation in (0.0, 1.0):
+        interval = fit.pointbreak_ci(boots, 0, {1: u, 2: degradation})
+        if interval is None or interval[1] - interval[0] >= cfg.search.stop_ci_width:
+            return False
+    return True
+
+
+def _score(
+    family, cfg: Config, alias: str, evaluate: Evaluator, phase: str, rnd: int, xs, indices
+) -> pd.DataFrame:
+    tasks = [
+        build.build_task(family, tuple(float(v) for v in x), index, cfg.global_seed)
+        for x, index in zip(xs, indices, strict=True)
+    ]
+    results = {r.task_id: r for r in evaluate(tasks)}
+    rows = []
+    for x, index, task in zip(xs, indices, tasks, strict=True):
+        res = results[task.task_id]
+        rows.append(
+            {
+                "model": alias,
+                "phase": phase,
+                "round": rnd,
+                "index": index,
+                **dict(zip(X_COLS, (float(v) for v in x), strict=True)),
+                **{name: task.params[name] for name in DIALS},
+                "task_id": task.task_id,
+                "correct": res.correct,
+                "parse_fail": res.parse_fail,
+                "jaccard": res.jaccard,
+                "parsed": None if res.parsed is None else json.dumps(res.parsed),
+                "cached": res.cached,
+            }
+        )
+    return pd.DataFrame(rows, columns=COLUMNS)
+
+
+def _extend(frame: pd.DataFrame, new: pd.DataFrame, path: Path) -> pd.DataFrame:
+    frame = new if frame.empty else pd.concat([frame, new], ignore_index=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frame.to_parquet(path, index=False)
+    return frame
