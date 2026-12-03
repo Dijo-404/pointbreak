@@ -55,6 +55,34 @@ def test_every_tier_represented_when_n_at_least_three(tmp_path):
         assert tiers == {"easy", "frontier", "beyond"}
 
 
+def test_round_robin_tier_order(tmp_path):
+    rows = table_rows(handcheck_sheet(make_benchmark(tmp_path), 5, 0))
+    assert [row[1] for row in rows] == ["easy", "frontier", "beyond", "easy", "frontier"]
+
+
+def test_seeded_selection_pinned(tmp_path):
+    rows = table_rows(handcheck_sheet(make_benchmark(tmp_path), 9, 0))
+    assert [row[0] for row in rows] == [
+        "easy2",
+        "frontier2",
+        "beyond2",
+        "easy0",
+        "frontier1",
+        "beyond0",
+        "easy1",
+        "frontier0",
+        "beyond1",
+    ]
+
+
+def test_uneven_tiers_skip_exhausted_tier(tmp_path):
+    for tier, count in {"easy": 3, "frontier": 3, "beyond": 1}.items():
+        for i in range(count):
+            make_task(tmp_path, tier, f"{tier}{i}", [])
+    tiers = [row[1] for row in table_rows(handcheck_sheet(tmp_path, 7, 0))]
+    assert tiers == ["easy", "frontier", "beyond", "easy", "frontier", "easy", "frontier"]
+
+
 def test_twins_never_listed(tmp_path):
     bench = make_benchmark(tmp_path)
     sheet = handcheck_sheet(bench, 9, 0)
