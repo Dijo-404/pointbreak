@@ -1,0 +1,49 @@
+[project]
+name = "pointbreak"
+version = "0.1.0"
+description = "Find the exact point where each multimodal model breaks."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+  "networkx",
+  "numpy",
+  "scipy",
+  "statsmodels",
+  "pillow",
+  "opencv-python-headless",
+  "matplotlib",
+  "pytesseract",
+  "httpx",
+  "typer",
+  "pydantic",
+  "pandas",
+  "pyarrow",
+  "pyyaml",
+]
+
+[project.optional-dependencies]
+hydraulics = ["wntr"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+pointbreak = "pointbreak.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pointbreak"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
