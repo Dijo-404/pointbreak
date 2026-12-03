@@ -4,7 +4,6 @@ import warnings
 
 import numpy as np
 import pytesseract
-from PIL import Image
 from pydantic import ValidationError
 
 from ...config import load_config
@@ -59,10 +58,12 @@ def _reach_bounds() -> tuple[float, float]:
 
 def _illegible_labels(scene: dict, seed: int) -> list[str]:
     rng = np.random.default_rng(seed)
-    image = render.draw_clean(scene, rng).convert("L")
-    # tesseract misreads small glyphs such as "1"; upscaling makes them reliable
-    image = image.resize((image.width * 2, image.height * 2), Image.Resampling.LANCZOS)
-    text = pytesseract.image_to_string(image, config="--psm 11")
-    tokens = set(re.findall(r"\w+", text))
+    image = render.draw_clean(scene, rng)
     expected = [*scene["fixtures"], *(valve["label"] for valve in scene["valves"])]
+    if not expected:
+        return []
+    # tesseract reads the digit 1 as the letter l unless limited to the label characters
+    chars = "".join(sorted(set("".join(expected))))
+    config = f"--psm 11 -c tessedit_char_whitelist={chars}"
+    tokens = set(re.findall(r"\w+", pytesseract.image_to_string(image, config=config)))
     return [label for label in expected if label not in tokens]
