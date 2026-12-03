@@ -1,8 +1,22 @@
 import hashlib
 import json
+import sqlite3
+from contextlib import closing
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .types import Response
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS responses (
+  key          TEXT PRIMARY KEY,
+  model        TEXT NOT NULL,
+  task_id      TEXT NOT NULL,
+  response     TEXT NOT NULL,
+  usage_json   TEXT,
+  created_at   TEXT NOT NULL
+)
+"""
 
 
 def cache_key(
@@ -24,10 +38,33 @@ def cache_key(
 
 class SqliteCache:
     def __init__(self, path: Path = Path("cache/responses.db")):
-        raise NotImplementedError
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._execute(SCHEMA)
+
+    def _execute(self, sql: str, args: tuple = ()) -> list[tuple]:
+        # Fresh connection per call: sqlite handles must not cross processes or threads.
+        with closing(sqlite3.connect(self.path, timeout=30)) as conn, conn:
+            return conn.execute(sql, args).fetchall()
 
     def get(self, key: str) -> Response | None:
-        raise NotImplementedError
+        rows = self._execute("SELECT response, usage_json FROM responses WHERE key = ?", (key,))
+        if not rows:
+            return None
+        text, usage_json = rows[0]
+        usage = json.loads(usage_json) if usage_json is not None else {}
+        return Response(text=text, usage=usage, cached=True, key=key)
 
     def put(self, key: str, model: str, task_id: str, response: str, usage: dict) -> None:
-        raise NotImplementedError
+        self._execute(
+            "INSERT OR IGNORE INTO responses "
+            "(key, model, task_id, response, usage_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                key,
+                model,
+                task_id,
+                response,
+                json.dumps(usage, sort_keys=True),
+                datetime.now(UTC).isoformat(),
+            ),
+        )
