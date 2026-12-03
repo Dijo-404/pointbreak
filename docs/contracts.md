@@ -20,12 +20,14 @@ Every command takes `--config` (default `config.yaml`). Commands that call a mod
 | `report` | `report.run.run_report` |
 | `rebuild-check` | `checks.rebuild.rebuild_check` |
 | `attribute` | `attribution.run.run_attribution` |
+| `summarize` | `attribution.summarize.run_summaries` |
+| `handcheck` | `checks.handcheck.handcheck_sheet`, written to `reports/hand_check.md` |
 | `ablation` | `ablation.run.run_ablation` |
 | `phrasing crawl\|extract\|run` | `phrasing.crawl.crawl`, `phrasing.extract.extract_patterns`, `phrasing.run.run_phrasing` |
 | `interaction`, `irt` | `search.interact.run`, `search.irt.run` |
 | `demo` | `demo.script.render_script`, `demo.narrate.narrate`, `demo.mux.mux` |
 
-`make all` runs `generate evaluate fit validate emit attribute ablation phrasing report`. `validate` follows `fit` because the blind baseline and calibration checks need run data.
+`make all` runs `generate pilot evaluate fit emit validate attribute summarize ablation phrasing report`. `validate` follows `emit` because the answer check reads the written benchmark, and it needs run data for the blind baseline and calibration checks. `handcheck` is manual and not part of `make all`.
 
 ## Already implemented
 
@@ -36,12 +38,12 @@ Use these as they are. They are the shared base.
 | `families/base.py` | `ParamSpec`, `Task`, `TaskFamily` protocol (with `system_prompt`) |
 | `seeds.py` | `task_seed()` |
 | `build.py` | `decode`, `encode`, `task_id`, `build_task(family, x, index, global_seed, flip=None)` |
-| `config.py` | `load_config()` and the typed `Config` |
+| `config.py` | `load_config()`, the typed `Config`, and `Config.vision_models()` |
 | `io.py` | `png_bytes` (deterministic), `sha256`, `task_record`, `save_task` |
 | `stats.py` | `wilson`, `brier`, `reliability_bins`, `mcnemar` |
 | `harness/parse.py` | `parse`, `score` |
 | `search/fit.py` | `Fit` dataclass and `predict` only. The rest of the module is a stub |
-| `rejections.py` | `log_rejection(kind, task_id, detail)` appends to `reports/rejections.jsonl` |
+| `rejections.py` | `log_rejection(kind, task_id, detail)` appends to `reports/rejections.jsonl` and skips a row identical to one already written, so rebuilding a task never grows the log |
 | `families/pipenet/schema.py` | `Scene`, `Valve`, `Overpass`, `Style` pydantic models |
 | `families/pipenet/answer.py` | `graph_from_scene`, `reachable`, `answer` |
 | `families/pipenet/prompt.py` | `SYSTEM_PROMPT`, `ANSWER_FORMAT_LINE`, `FORMAL_QUESTION` |
@@ -59,6 +61,28 @@ Use these as they are. They are the shared base.
 - PNGs are written only through `io.png_bytes`.
 - Fonts come from `assets/fonts/` only.
 
+## Model roles
+
+Each entry in `config.yaml` `models` has a `role`.
+
+| Role | Aliases | Used for |
+| --- | --- | --- |
+| `vision` | `haiku`, `luna` | searched, evaluated, fitted, benchmarked. `Config.vision_models()` lists them |
+| `code` | `codex` | the code arm only. It has no `calls.parquet` and no `fits.json` |
+| `text` | `claude` | Claude API calls for failure summaries and phrasing extraction. Provider `anthropic` |
+
+Every step that loops over models for fits, calibration, blind baseline, manifest or figures loops over `cfg.vision_models()`, never over `cfg.models`.
+
+## Search seeds
+
+| Draw | Seed |
+| --- | --- |
+| Round 0 Sobol points | `cfg.global_seed` |
+| Adaptive round `r` batch | `cfg.global_seed + r` |
+| Holdout points | `cfg.global_seed + 1000` |
+
+The blind baseline rebuilds tasks `i` in 0 to 29 from `initial_points(cfg.search.round0_points, cfg.global_seed)[i]` with index `i`, so it needs no run directory.
+
 ## Task index ranges
 
 `index` feeds `task_seed`, so ranges must not collide.
@@ -68,9 +92,10 @@ Use these as they are. They are the shared base.
 | Search rounds, per model | 0 to 143 in order (round 0 is 0 to 47, round r is the next 24) |
 | Holdout | 1000 to 1023 |
 | Pilot | 2000 to 2009 (5 per corner) |
-| Emit candidates | 3000 and up |
+| Emit candidates | 3000 and up, candidate `k` uses `3000 + k` and the index is used up even when the candidate is rejected |
+| Rebuild check | 5000 to 5019, point `i` uses `5000 + i` |
 
-The blind baseline reuses the tasks with index 0 to 29 of each model's search.
+The blind baseline reuses the tasks with index 0 to 29 of each model's search. The ablation and phrasing tests use `emit.load.frontier_set`, which takes the Frontier tasks and then twins, so they need no index of their own.
 
 ## Scene JSON
 
@@ -125,8 +150,8 @@ A twin adds `"twin_of": "<task_id>"` and `"flip": "V2"`. `p_hat` is keyed by mod
 | Column | Type | Meaning |
 | --- | --- | --- |
 | `model` | str | alias from `config.yaml` |
-| `phase` | str | `pilot`, `sobol`, `adaptive` or `holdout` |
-| `round` | int | 0 for sobol, pilot and holdout, 1 to 4 for adaptive |
+| `phase` | str | `sobol`, `adaptive` or `holdout` |
+| `round` | int | 0 for sobol and holdout, 1 to 4 for adaptive |
 | `index` | int | task index, see ranges above |
 | `x_pipes`, `x_cross`, `x_degr` | float | point in the unit cube |
 | `n_pipes`, `crossing_rate`, `degradation` | number | natural units, `n_pipes` already rounded |
@@ -155,13 +180,14 @@ A twin adds `"twin_of": "<task_id>"` and `"flip": "V2"`. `p_hat` is keyed by mod
       "x_star": 0.4,
       "natural": 24.0,
       "ci95": [0.3, 0.5],
+      "natural_ci95": [20.0, 28.0],
       "status": "ok"
     }
   ]
 }
 ```
 
-`status` is `ok` or `no_frontier`. A `no_frontier` entry has null `x_star`, `natural` and `ci95`. The values above are placeholders.
+`x_star` and `ci95` are unit-cube values. `natural` and `natural_ci95` are the same values mapped to natural units with `cfg.params`, and `n_pipes` values are not rounded in the CI. `status` is `ok` or `no_frontier`. A `no_frontier` entry has null `x_star`, `natural`, `ci95` and `natural_ci95`. `fit_logit` sizes its outputs from the number of input columns, so a model with an extra interaction column returns one more coefficient. `fits.json` always holds the three-dial model. The values above are placeholders.
 
 ## Benchmark layout
 
@@ -187,7 +213,7 @@ All under `reports/`, written as JSON with the determinism rules above.
 | `blind_baseline.json` | `checks.blind` | `{alias: {n, accuracy, flagged}}` |
 | `calibration.json` | `checks.calibration` | `{alias: {n, brier, bins}}`, from the holdout rows and `fits.json`; `bins` follow `stats.reliability_bins` |
 | `rejections.jsonl` | `rejections.log_rejection` | `{kind, task_id, detail}` per line |
-| `pilot.json` | `search.pilot` | `{alias: {easy: {n, accuracy}, hard: {n, accuracy}, flat: bool}}` |
+| `pilot.json` | `search.pilot`, which writes only this file and no `calls.parquet` rows | `{alias: {easy: {n, accuracy}, hard: {n, accuracy}, flat: bool}}` |
 | `attribution.json` | `attribution.run` | `{alias: {class: {count, task_ids}}}` |
 | `attribution_summaries.json` | `attribution.summarize` | `{class: {summary, model_written: true, examples: [task_id]}}` |
 | `ablation.json` | `ablation.run` | `{arm: {alias: {n, accuracy, wilson}}}` for arms `vision`, `text`, `code` |
@@ -205,12 +231,30 @@ runs/<run>/figures/{accuracy.png, contour.png, reliability.png}
 
 The default run id is `main`. Run directories hold no timestamps.
 
+## Emit helpers
+
+`emit.load.frontier_set(path, family, n)` returns `n` Frontier-tier tasks for the ablation and phrasing tests: the Frontier tasks sorted by `task_id`, then twins sorted by `twin_of`, until `n` are reached. With `per_tier` 20 and `n` 30 that is the 20 Frontier tasks plus 10 twins.
+
+## README markers
+
+`report.tables.fill_readme` rewrites the text between `<!-- table:NAME -->` and `<!-- /table:NAME -->`. The names are `pointbreaks`, `pilot`, `ablation`, `attribution`, `phrasing`, `validators` and `tasks`. A block whose source file is missing is left untouched.
+
+## Empty image
+
+`image_png=b""` means send the request with no image part. The text arm, the code arm, failure summaries and phrasing extraction use it. Every backend must omit the image content when the bytes are empty, and `cache_key` already hashes the empty bytes, so those requests never collide with vision requests.
+
 ## Response cache
 
 `cache/responses.db` follows the SQLite schema in the technical doc. The settings dict passed to `cache_key` holds the fixed `settings` block from `config.yaml` plus `provider`. `Client` in `replay` mode raises `CacheMiss` on a miss and never touches the network. `BudgetExceeded` stops a run when `max_calls` or `max_usd` is reached.
 
 ## Deviations from the technical doc
 
+- Models carry a `role`. The Claude API route is the alias `claude`, role `text`.
+- `fits.json` has no `holdout` block. `calibration.json` holds the holdout evidence.
+- `ci95` in `fits.json` is unit-cube and `natural_ci95` is added.
+- The 30 Frontier-tier tasks for the ablation and phrasing tests are the 20 Frontier tasks plus 10 twins.
+- `make all` runs `emit` before `validate`, and `pilot` runs in replay mode before `evaluate`.
+- `pointbreak summarize` and `pointbreak handcheck` are commands.
 - `TaskFamily` has a `system_prompt` attribute.
 - `build_task` accepts `flip` so a twin differs from its original by exactly one valve.
 - `emit.py` is the package `emit/` and `report.py` is the package `report/`, so several issues can work without sharing a file.

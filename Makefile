@@ -3,27 +3,33 @@ MODELS ?= haiku luna
 REFERENCE ?= haiku
 PB = uv run pointbreak
 
-.PHONY: all generate evaluate fit validate emit attribute ablation phrasing report test lint
+.PHONY: all generate pilot evaluate fit emit validate attribute summarize ablation phrasing report test lint
 
-all: generate evaluate fit validate emit attribute ablation phrasing report
+all: generate pilot evaluate fit emit validate attribute summarize ablation phrasing report
 
 generate:
 	$(PB) rebuild-check --n 20
 
+pilot:
+	for m in $(MODELS); do $(PB) pilot $$m; done
+
 evaluate:
-	for m in $(MODELS); do $(PB) search --model $$m --run $(RUN); done
+	for m in $(MODELS); do $(PB) search $$m --run $(RUN); done
 
 fit:
 	$(PB) fit --run $(RUN)
 
-validate:
-	$(PB) validate --run $(RUN)
-
 emit:
 	$(PB) emit --run $(RUN) --reference $(REFERENCE)
 
+validate:
+	$(PB) validate --run $(RUN)
+
 attribute:
 	$(PB) attribute --run $(RUN)
+
+summarize:
+	$(PB) summarize --run $(RUN)
 
 ablation:
 	$(PB) ablation --run $(RUN)

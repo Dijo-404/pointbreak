@@ -9,6 +9,7 @@ from .families.base import ParamSpec
 class ModelCfg(BaseModel):
     id: str
     provider: str
+    role: str = "vision"
 
 
 class Settings(BaseModel):
@@ -97,6 +98,9 @@ class Config(BaseModel):
     emit: EmitCfg
     ablation: AblationCfg
     phrasing: PhrasingCfg
+
+    def vision_models(self) -> list[str]:
+        return [alias for alias, m in self.models.items() if m.role == "vision"]
 
 
 def load_config(path: Path | str = "config.yaml") -> Config:

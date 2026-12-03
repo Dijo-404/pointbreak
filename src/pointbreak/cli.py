@@ -108,7 +108,10 @@ def validate(
 ) -> None:
     from .checks.run import run_all
 
-    typer.echo(run_all(_cfg(config), run, mode))
+    summary = run_all(_cfg(config), run, mode)
+    typer.echo(summary)
+    if not summary["ok"]:
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -133,6 +136,31 @@ def attribute(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> 
     from .attribution.run import run_attribution
 
     typer.echo(run_attribution(_cfg(config), run))
+
+
+@app.command()
+def summarize(
+    run: RunOpt = "main",
+    mode: ModeOpt = Mode.replay,
+    config: ConfigOpt = Path("config.yaml"),
+) -> None:
+    from .attribution.summarize import run_summaries
+
+    typer.echo(run_summaries(_cfg(config), run, mode))
+
+
+@app.command()
+def handcheck(
+    benchmark: Path = Path("benchmark/v1"),
+    n: int = 10,
+    seed: int = 0,
+    out: Path = Path("reports/hand_check.md"),
+) -> None:
+    from .checks.handcheck import handcheck_sheet
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(handcheck_sheet(benchmark, n, seed))
+    typer.echo(out)
 
 
 @app.command()

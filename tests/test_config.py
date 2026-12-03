@@ -7,3 +7,4 @@ def test_config_loads():
     assert list(cfg.params) == ["n_pipes", "crossing_rate", "degradation"]
     assert cfg.search.lambda_ == 1.0
     assert cfg.emit.reference in cfg.models
+    assert cfg.vision_models() == ["haiku", "luna"]
