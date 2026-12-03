@@ -14,7 +14,8 @@ SEEDS = range(10)
 
 
 @pytest.fixture(autouse=True)
-def identity_overpasses(monkeypatch):
+def isolated_run(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(scene_module, "add_overpasses", lambda scene, count, rng: scene)
 
 
