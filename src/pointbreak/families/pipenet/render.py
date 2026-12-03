@@ -12,8 +12,8 @@ LABEL_FRACTION = 0.03
 DOT_RADIUS = 0.08
 FIXTURE_RADIUS = 0.2
 TANK_HALF = (0.4, 0.275)
-BOWTIE_LENGTH = 0.3
-BOWTIE_HALF = 0.22
+BOWTIE_LENGTH = 0.15
+BOWTIE_HALF = 0.12
 LABEL_GAPS = (6, 18, 30)
 
 Box = tuple[int, int, int, int]
@@ -55,6 +55,12 @@ def _hits(segment: Segment, box: Box) -> bool:
                 return False
             t1 = min(t1, r)
     return True
+
+
+def _meet(a: Point, b: Point, p: Point, q: Point) -> float:
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    ox, oy = q[0] - p[0], q[1] - p[1]
+    return ((p[0] - a[0]) * oy - (p[1] - a[1]) * ox) / (ex * oy - ey * ox)
 
 
 def _overlap(a: Box, b: Box) -> bool:
@@ -103,7 +109,12 @@ def _plan(scene: dict) -> Plan:
         length = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
         dx, dy = (bx - ax) / length, (by - ay) / length
         px, py = -dy, dx
-        cx, cy = (ax + bx) / 2, (ay + by) / 2
+        mid = 0.5
+        for o in s.overpasses:
+            if v.edge in o.crosses or v.edge[::-1] in o.crosses:
+                t = _meet(nodes[v.edge[0]], nodes[v.edge[1]], nodes[o.from_], nodes[o.to])
+                mid = t / 2 if t >= 0.5 else (1 + t) / 2
+        cx, cy = ax + mid * (bx - ax), ay + mid * (by - ay)
         along, across = BOWTIE_LENGTH * unit, BOWTIE_HALF * unit
         left = [
             (cx, cy),
@@ -115,9 +126,14 @@ def _plan(scene: dict) -> Plan:
             (cx + along * dx + across * px, cy + along * dy + across * py),
             (cx + along * dx - across * px, cy + along * dy - across * py),
         ]
+        box = _box(left + right)
+        lw = s.style.line_width
+        grown = (box[0] - lw, box[1] - lw, box[2] + lw, box[3] + lw)
+        if any(_hits((nodes[o.from_], nodes[o.to]), grown) for o in s.overpasses):
+            raise ValueError(f"valve {v.label} cannot clear an overpass")
         bowties.append((v.closed, [left, right]))
-        obstacles.append(_box(left + right))
-        valve_labels.append((v.label, _box(left + right)))
+        obstacles.append(box)
+        valve_labels.append((v.label, box))
 
     tank = _square(nodes[s.source], (TANK_HALF[0] * unit, TANK_HALF[1] * unit))
     obstacles.append(_box(tank))
@@ -203,10 +219,6 @@ def draw_clean(scene: dict, rng: np.random.Generator) -> Image.Image:
     for a, b in plan.segments:
         draw.line([a, b], fill=INK, width=lw)
 
-    dot_r = DOT_RADIUS * plan.unit
-    for x, y in plan.dots:
-        draw.ellipse((x - dot_r, y - dot_r, x + dot_r, y + dot_r), fill=INK)
-
     for closed, triangles in plan.bowties:
         for tri in triangles:
             if closed:
@@ -228,6 +240,11 @@ def draw_clean(scene: dict, rng: np.random.Generator) -> Image.Image:
             outline=INK,
             width=lw,
         )
+
+    # dots go after the tint-filled tank and fixtures so they stay visible
+    dot_r = DOT_RADIUS * plan.unit
+    for x, y in plan.dots:
+        draw.ellipse((x - dot_r, y - dot_r, x + dot_r, y + dot_r), fill=INK)
 
     for text, origin, _ in plan.labels:
         draw.text(origin, text, fill=INK, font=plan.font)
