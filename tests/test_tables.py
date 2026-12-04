@@ -9,7 +9,6 @@ import pytest
 from pointbreak.config import load_config
 from pointbreak.report import run as report_run
 from pointbreak.report.tables import BLOCKS, fill_readme
-from pointbreak.stats import wilson
 
 CFG = load_config(Path(__file__).parents[1] / "config.yaml")
 RUN_DIR = Path("runs/main")
@@ -49,7 +48,11 @@ def repo(tmp_path, monkeypatch):
             _pointbreak(1.0, None, None, "no_frontier"),
             _pointbreak(0.0, 99.0, [1.0, 2.0], crossing=0.0),
         ],
-        "luna": [_pointbreak(0.0, 31.5, [27.5, 36.5]), _pointbreak(1.0, 52.5, [40.5, 70.5])],
+        "luna": [
+            _pointbreak(0.0, 31.5, [27.5, 36.5]),
+            _pointbreak(1.0, 52.5, [40.5, 70.5]),
+            _pointbreak(1.0, 1500.0, [1234.5, 2000.0], "out_of_range"),
+        ],
     }
     for alias in CFG.vision_models():
         _write(RUN_DIR / alias / "fits.json", {"model": alias, "pointbreaks": fits[alias]})
@@ -68,6 +71,7 @@ def repo(tmp_path, monkeypatch):
             "luna": {
                 "easy": {"n": 5, "accuracy": 0.8},
                 "hard": {"n": 5, "accuracy": 0.2},
+                "wide": {"n": 100, "accuracy": 0.29},
                 "flat": False,
             },
         },
@@ -132,7 +136,7 @@ def repo(tmp_path, monkeypatch):
     _write(
         Path("reports/metrics.json"),
         {
-            "haiku": {"calls": 170, "usd": 0.75, "parse_fail": 2},
+            "haiku": {"calls": 170, "usd": 0.75, "parse_fail": 5},
             "luna": {"calls": 160, "usd": 1.5, "parse_fail": 0},
         },
     )
@@ -152,9 +156,10 @@ def repo(tmp_path, monkeypatch):
 def test_pointbreaks(repo):
     fill_readme(CFG, RUN_DIR)
     block = _block(Path("README.md").read_text(), "pointbreaks")
-    assert "| haiku | n_pipes | 0 | 24.5 | [20.2, 28.8] | ok |" in block
+    assert "| haiku | n_pipes | 0 | 24.5 | [20.25, 28.75] | ok |" in block
     assert "| haiku | n_pipes | 1 | no frontier in tested range | n/a | no_frontier |" in block
     assert "| luna | n_pipes | 1 | 52.5 | [40.5, 70.5] | ok |" in block
+    assert "| luna | n_pipes | 1 | 1500 | [1234.5, 2000] | out_of_range |" in block
     assert "99" not in block
     assert block.index("haiku") < block.index("luna")
 
@@ -162,9 +167,10 @@ def test_pointbreaks(repo):
 def test_pilot_ablation_attribution_phrasing(repo):
     fill_readme(CFG, RUN_DIR)
     text = Path("README.md").read_text()
-    lo, hi = wilson(2, 5)
-    assert f"| haiku | hard | 5 | 0.4 | [{lo:.3g}, {hi:.3g}] |" in _block(text, "pilot")
-    assert "| luna | easy | 5 | 0.8 |" in _block(text, "pilot")
+    pilot = _block(text, "pilot")
+    assert "| haiku | hard | 5 | 0.4 | [0.12, 0.77] |" in pilot
+    assert "| luna | easy | 5 | 0.8 |" in pilot
+    assert "| luna | wide | 100 | 0.29 | [0.21, 0.39] |" in pilot
     ablation = _block(text, "ablation")
     for arm in ("vision", "text", "code"):
         assert f"| {arm} | haiku | 30 | 0.5 | [0.33, 0.67] |" in ablation
@@ -172,7 +178,7 @@ def test_pilot_ablation_attribution_phrasing(repo):
     assert "| haiku | valve | 7 |" in attribution
     assert "| haiku | crossing | 3 |" in attribution
     assert "99" not in attribution
-    assert "| haiku | 0.6 | 0.45 | 0.15 | [0.05, 0.25] | 0.012 |" in _block(text, "phrasing")
+    assert "| haiku | 0.6 | 0.45 | 0.15 | [0.05, 0.25] | 0.01 |" in _block(text, "phrasing")
 
 
 def test_validators(repo):
@@ -187,7 +193,7 @@ def test_validators(repo):
     assert "| Blind baseline | flagged haiku: false, luna: true |" in block
     assert "| Rebuild hashes | false |" in block
     assert "| Hand check | n/a | [hand_check.md](reports/hand_check.md) |" in block
-    assert "| Holdout calibration | Brier haiku: 0.125, luna: 0.25 |" in block
+    assert "| Holdout calibration | Brier haiku: 0.12, luna: 0.25 |" in block
     assert "| Calls haiku | 170 calls, 0.75 USD, 2 parse failures |" in block
     assert "| Calls luna | 160 calls, 1.5 USD, 0 parse failures |" in block
     assert "| Mutation | 9 of 10 killed |" in block
@@ -199,13 +205,16 @@ def test_tasks(repo):
     block = _block(Path("README.md").read_text(), "tasks")
     rows = [line for line in block.splitlines() if line.startswith("| ") and "/" in line]
     assert len(rows) == sum(CFG.emit.readme_tasks.values())
+    order = []
     for tier, k in CFG.emit.readme_tasks.items():
         ids = sorted(f"{tier}{i}" for i in range(TIER_SIZES[tier]))
         chosen = sorted(np.random.default_rng(CFG.global_seed).permutation(ids)[:k])
+        order += chosen
         for task_id in chosen:
             path = f"benchmark/{CFG.emit.version}/{tier}/{task_id}/task.json"
             p = int(task_id.removeprefix(tier)) / 10
-            assert f"| {tier} | {task_id} | {p:.3g} | 0.5 | [task.json]({path}) |" in block
+            assert f"| {tier} | {task_id} | {p:g} | 0.5 | [task.json]({path}) |" in block
+    assert [row.split(" | ")[1] for row in rows] == order
 
 
 def test_missing_source_leaves_block(repo):
