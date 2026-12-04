@@ -28,7 +28,7 @@ search:
   stop_crossing: 0.3
 budget:
   max_calls: 900
-  max_usd: 15
+  max_usd: 2
 harness:
   concurrency: 4
   max_retries: 5
