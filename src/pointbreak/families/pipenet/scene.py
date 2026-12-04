@@ -5,7 +5,7 @@ import numpy as np
 
 from pointbreak.families.pipenet import render
 from pointbreak.families.pipenet.answer import graph_from_scene, reachable
-from pointbreak.families.pipenet.overpass import add_overpasses
+from pointbreak.families.pipenet.overpass import _blocks_valve, add_overpasses
 from pointbreak.families.pipenet.schema import Scene
 from pointbreak.rejections import log_rejection
 
@@ -21,11 +21,15 @@ def sample_scene(params: dict, rng: np.random.Generator) -> dict:
         scene = _sample_once(n_pipes, crossing_rate, rng)
         if scene is None:
             continue
+        where = f"n_pipes={n_pipes} crossing_rate={crossing_rate} attempt={attempt}"
         share = len(reachable(scene)) / len(scene["fixtures"])
-        if n_pipes > PLAIN_PIPES and not 0.2 <= share <= 0.8:
-            scene = _close_bridges(scene, rng)
+        if n_pipes > PLAIN_PIPES and not (0.2 <= share <= 0.8 and _depends(scene)):
+            if not _fits({**scene, "valves": []}):
+                log_rejection("render_clash", None, f"{where} no room for labels")
+                continue
+            scene = next(filter(None, (_close_valves(scene, rng) for _ in range(3))), None)
             if scene is None:
-                log_rejection("render_clash", None, f"attempt={attempt} no room for labels")
+                log_rejection("trivial_answer", None, f"{where} share={share:.2f} no repair")
                 continue
             share = len(reachable(scene)) / len(scene["fixtures"])
         if 0.2 <= share <= 0.8:
@@ -33,14 +37,10 @@ def sample_scene(params: dict, rng: np.random.Generator) -> dict:
             try:
                 render.label_boxes(scene)
             except ValueError as err:
-                log_rejection("render_clash", None, f"attempt={attempt} {err}")
+                log_rejection("render_clash", None, f"{where} {err}")
                 continue
             return scene
-        log_rejection(
-            "trivial_answer",
-            None,
-            f"n_pipes={n_pipes} crossing_rate={crossing_rate} attempt={attempt} share={share:.2f}",
-        )
+        log_rejection("trivial_answer", None, f"{where} share={share:.2f}")
     raise RuntimeError(f"no non-trivial scene after {MAX_ATTEMPTS} attempts")
 
 
@@ -103,34 +103,87 @@ def _sample_once(n_pipes: int, crossing_rate: float, rng: np.random.Generator) -
     return scene
 
 
-def _close_bridges(scene: dict, rng: np.random.Generator) -> dict | None:
+def _close_valves(scene: dict, rng: np.random.Generator) -> dict | None:
+    points = scene["nodes"]
+    order = [
+        edge
+        for edge in (scene["edges"][i] for i in rng.permutation(len(scene["edges"])))
+        if not any(
+            _blocks_valve(o["from"], o["to"], o["crosses"], [edge], points)
+            for o in scene["overpasses"]
+        )
+    ]
     out = {**scene, "valves": []}
-    if not _fits(out):
-        return None
-    crossed = {tuple(edge) for o in scene["overpasses"] for edge in o["crosses"]}
-    bridges = {tuple(sorted(edge)) for edge in nx.bridges(graph_from_scene(scene))}
-    free = [edge for edge in scene["edges"] if tuple(edge) not in crossed]
     valves = out["valves"]
-    for i in sorted(rng.permutation(len(free)), key=lambda i: tuple(free[i]) not in bridges):
-        if len(valves) == len(scene["valves"]):
-            break
-        valves.append({"label": f"V{len(valves) + 1}", "edge": list(free[i]), "closed": False})
-        if not _fits(out):
-            valves.pop()
+    graph = graph_from_scene(scene)
+    if scene["overpasses"]:
+        bridges = {tuple(sorted(edge)) for edge in nx.bridges(graph)}
+        bypassed = [edge for edge in order if tuple(edge) not in bridges]
+        if not bypassed:
+            return None
+        # an overpass bypasses this closed valve, so the answer depends on the overpass
+        valves.append({"label": "", "edge": list(bypassed[0]), "closed": True})
+        graph.remove_edge(*bypassed[0])
+    # overpasses and pipes that cannot take a valve have no capacity, so no cut goes through them
+    nx.set_edge_attributes(graph, {tuple(edge): 1 for edge in order}, "capacity")
+    labels = sorted(scene["fixtures"])
     target = rng.uniform(0.3, 0.7)
     share = 1.0
-    for i in rng.permutation(len(valves)):
-        valves[i]["closed"] = True
-        now = len(reachable(out)) / len(scene["fixtures"])
-        if now < 0.2 or now == share:
-            valves[i]["closed"] = False
-            continue
-        share = now
+    for j in rng.permutation(len(labels)):
         if share <= target:
             break
-    closed = sum(v["closed"] for v in valves) / max(1, len(valves))
-    out["style"] = {**scene["style"], "closed_share": closed}
-    return out
+        sink = scene["fixtures"][labels[j]]
+        while nx.has_path(graph, scene["source"], sink):
+            try:
+                _, (near, _) = nx.minimum_cut(graph, scene["source"], sink)
+            except nx.NetworkXUnbounded:
+                break
+            cut = sorted(sorted((a, b)) for a in near for b in graph[a] if b not in near)
+            valves += [{"label": "", "edge": edge, "closed": True} for edge in cut]
+            now = len(reachable(out)) / len(scene["fixtures"])
+            if now >= 0.2 and _depends(out):
+                share = now
+                graph.remove_edges_from(cut)
+            else:
+                del valves[len(valves) - len(cut) :]
+                for a, b in cut:
+                    del graph[a][b]["capacity"]
+    if share > 0.8:
+        return None
+    base = reachable(out)
+    for valve in valves:
+        valve["closed"] = False
+        valve["closed"] = reachable(out) != base or not _depends(out)
+    closed = [v["edge"] for v in valves if v["closed"]]
+    valves.clear()
+    if not all(_add(out, edge, True) for edge in closed):
+        return None
+    want = min(max(len(scene["valves"]), (5 * len(closed) + 1) // 2), 5 * len(closed))
+    for edge in order:
+        if len(valves) == want:
+            break
+        if edge not in closed:
+            _add(out, edge, False)
+    if 5 * len(closed) > 2 * len(valves):
+        return None
+    out["valves"] = [
+        {**valves[i], "label": f"V{j + 1}"} for j, i in enumerate(rng.permutation(len(valves)))
+    ]
+    out["style"] = {**scene["style"], "closed_share": len(closed) / len(valves)}
+    return out if _depends(out) else None
+
+
+def _depends(scene: dict) -> bool:
+    return not scene["overpasses"] or reachable(scene) != reachable({**scene, "overpasses": []})
+
+
+def _add(scene: dict, edge: list[str], closed: bool) -> bool:
+    valves = scene["valves"]
+    valves.append({"label": f"V{len(valves) + 1}", "edge": list(edge), "closed": closed})
+    if _fits(scene):
+        return True
+    valves.pop()
+    return False
 
 
 def _fits(scene: dict) -> bool:
