@@ -192,7 +192,7 @@ A twin adds `"twin_of": "<task_id>"` and `"flip": "V2"`, and `emit.types.Entry.f
 }
 ```
 
-`x_star` and `ci95` are unit-cube values. `natural` and `natural_ci95` are the same values mapped to natural units with `cfg.params`, and `n_pipes` values are not rounded in the CI. `status` is `ok` or `no_frontier`. A `no_frontier` entry has null `x_star`, `natural`, `ci95` and `natural_ci95`. `fit_logit` sizes its outputs from the number of input columns, so a model with an extra interaction column returns one more coefficient. `fits.json` always holds the three-dial model. The values above are placeholders.
+`x_star` and `ci95` are unit-cube values. `natural` and `natural_ci95` are the same values mapped to natural units with `cfg.params`, and `n_pipes` values are not rounded in the CI. `status` is `ok`, `out_of_range` or `no_frontier`. `out_of_range` means the fitted 50% point `x_star` lies outside [0, 1], so the frontier is beyond the tested range. Its numbers are still reported, unclipped. A `no_frontier` entry has null `x_star`, `natural`, `ci95` and `natural_ci95`. `fit_logit` sizes its outputs from the number of input columns, so a model with an extra interaction column returns one more coefficient. `fits.json` always holds the three-dial model. The values above are placeholders.
 
 ## Benchmark layout
 
