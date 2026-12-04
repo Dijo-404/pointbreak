@@ -14,3 +14,4 @@ build/
 samples/
 demo/out/
 .claude/
+.serena/
