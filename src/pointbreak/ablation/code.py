@@ -5,7 +5,7 @@ import re
 
 from ..config import Config
 from ..families.base import Task
-from ..families.pipenet.prompt import FORMAL_QUESTION, SYSTEM_PROMPT
+from ..families.pipenet.prompt import ANSWER_FORMAT_LINE, FORMAL_QUESTION, SYSTEM_PROMPT
 from ..harness.backends import make_backend
 from ..harness.cache import SqliteCache
 from ..harness.client import Client
@@ -13,22 +13,24 @@ from ..harness.parse import parse, score
 from ..harness.types import Cache, CacheMiss, Mode, Result
 from .sandbox import run_code
 
-FENCE_RE = re.compile(r"^[ \t]*```([^\n]*)\n(.*?)^[ \t]*```", re.M | re.S)
+FENCE_RE = re.compile(r"^[ \t]*```([^\n]*)\n(.*?)(?:^[ \t]*```|\Z)", re.M | re.S)
+PYTHON_TAGS = ("", "python", "py", "python3")
+TASK = FORMAL_QUESTION.removesuffix(ANSWER_FORMAT_LINE).strip()
 
 
 def extract_code(reply: str) -> str:
     for tag, body in FENCE_RE.findall(reply):
-        if tag.strip().lower() in ("python", ""):
+        if tag.strip().lower() in PYTHON_TAGS:
             return body
     return reply
 
 
 def _question(scene: dict) -> str:
     return (
-        "Write Python code, using networkx if useful, that solves this task.\n\n"
-        f"Task: {FORMAL_QUESTION}\n\n"
-        "The scene is at /work/scene.json. The code must print one `ANSWER:` line in that "
-        "form. Reply with one ```python block.\n\n"
+        "Write a Python program, using networkx if useful, that solves this task.\n\n"
+        f"Task: {TASK}\n\n"
+        "The scene is at /work/scene.json. Reply with one ```python code block. The program "
+        "must print a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.\n\n"
         f"Scene (JSON):\n{json.dumps(scene, sort_keys=True, indent=2)}"
     )
 

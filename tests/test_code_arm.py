@@ -71,6 +71,10 @@ def fake(monkeypatch):
         ("```\nx = 1\n```", "x = 1\n"),
         ("```json\n{}\n```\n\n```python\nx = 1\n```", "x = 1\n"),
         ("x = 1", "x = 1"),
+        ("```py\nx = 1\n```", "x = 1\n"),
+        ("```Python3\nx = 1\n```", "x = 1\n"),
+        ("```PYTHON\nx = 1\n```", "x = 1\n"),
+        ("cut off\n```python\nx = 1\ny = (", "x = 1\ny = ("),
     ],
 )
 def test_extracts_code(reply, source):
@@ -81,7 +85,9 @@ def test_runs_the_models_code_and_scores_the_output(cfg, task, fake):
     (result,) = code.run_arm(cfg, [task], Mode.record)
     alias, task_id, png, question, system = fake.asked[0]
     assert (alias, task_id, png, system) == ("codex", "t1", b"", prompt.SYSTEM_PROMPT)
-    assert "/work/scene.json" in question and prompt.ANSWER_FORMAT_LINE in question
+    assert "/work/scene.json" in question and "```python" in question
+    assert "`ANSWER: F2, F5` or `ANSWER: NONE`" in question
+    assert prompt.ANSWER_FORMAT_LINE not in question and "reasoning" not in question
     assert json.dumps(task.scene, sort_keys=True, indent=2) in question
     assert fake.runs == [("print('ANSWER: F1')\n", 10, 512)]
     assert result.correct and result.parsed == ["F1"] and result.jaccard == 1.0
