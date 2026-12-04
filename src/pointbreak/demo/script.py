@@ -1,11 +1,13 @@
 import json
 import re
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 PLACEHOLDER = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
 PERCENT = {"accuracy", "formal", "casual", "wilson"}
 POINTS = {"gap", "ci95"}
 WHOLE = {"natural", "natural_ci95"}
+FITS = WHOLE | {"status"}
 
 
 class ScriptValueError(ValueError):
@@ -18,19 +20,23 @@ def _source(stem: str, path: list[str], reports: Path, runs: Path) -> tuple[Path
     return reports / f"{stem}.json", path
 
 
+def _whole(value, scale: int = 1) -> int:
+    return int((Decimal(str(value)) * scale).to_integral_value(ROUND_HALF_UP))
+
+
 def _format(value, key: str) -> str:
     if isinstance(value, bool):
         raise TypeError("boolean")
     if isinstance(value, str):
         return value.replace("_", " ")
+    if key in PERCENT:
+        return f"{_whole(value, 100)}%"
     if isinstance(value, int):
         return str(value)
-    if key in PERCENT:
-        return f"{round(value * 100)}%"
     if key in POINTS:
         return f"{value * 100:.1f}"
     if key in WHOLE:
-        return str(round(value))
+        return str(_whole(value))
     raise TypeError(f"no format for {key}")
 
 
@@ -56,6 +62,8 @@ def render_script(
             if node is None:
                 raise TypeError("null")
             key = next(p for p in reversed(path) if not p.isdigit())
+            if stem == "fits" and key not in FITS:
+                raise TypeError(f"fits key {key} is not natural, natural_ci95 or status")
             return _format(node, key)
         except (KeyError, IndexError, ValueError, TypeError, StopIteration) as err:
             raise ScriptValueError(f"{{{{{name}}}}} in {file}: {err!r}") from err

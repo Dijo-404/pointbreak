@@ -4,7 +4,7 @@ Here is a task: a water source, pipes, valves, and labelled fixtures. Filled bow
 
 Pointbreak turns its dials: how many pipes, how often they cross, and how badly the image is degraded, like a phone photo of a printout. It samples that space, fits a logistic curve, and solves for where accuracy drops to a coin flip.
 
-For Haiku, on clean images, that point sits at {{fits.main.haiku.pointbreaks.0.natural}} pipes, with a confidence interval from {{fits.main.haiku.pointbreaks.0.natural_ci95.0}} to {{fits.main.haiku.pointbreaks.0.natural_ci95.1}}. The fit marks this estimate as {{fits.main.haiku.pointbreaks.0.status}}. For Luna it sits at {{fits.main.luna.pointbreaks.0.natural}} pipes, from {{fits.main.luna.pointbreaks.0.natural_ci95.0}} to {{fits.main.luna.pointbreaks.0.natural_ci95.1}}, marked {{fits.main.luna.pointbreaks.0.status}}. Degrade the image, and Luna's point falls to {{fits.main.luna.pointbreaks.1.natural}} pipes.
+For Haiku, on clean images, that point sits at {{fits.main.haiku.pointbreaks.0.natural}} pipes, with a confidence interval from {{fits.main.haiku.pointbreaks.0.natural_ci95.0}} to {{fits.main.haiku.pointbreaks.0.natural_ci95.1}}. The fit marks this estimate as {{fits.main.haiku.pointbreaks.0.status}}. For Luna it sits at {{fits.main.luna.pointbreaks.0.natural}} pipes, from {{fits.main.luna.pointbreaks.0.natural_ci95.0}} to {{fits.main.luna.pointbreaks.0.natural_ci95.1}}, marked {{fits.main.luna.pointbreaks.0.status}}. On degraded images, Luna's point sits at {{fits.main.luna.pointbreaks.1.natural}} pipes.
 
 Here is a frontier task and its counterfactual twin. The drawing is the same except for a single valve, and the right answer changes. A model guessing from the overall picture misses one.
 

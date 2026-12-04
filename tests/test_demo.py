@@ -28,7 +28,12 @@ REPORTS = {
     },
     "attribution": {"haiku": {"crossing_as_joint": {"count": 7, "task_ids": []}}},
 }
-POINT = {"natural": 52.02, "natural_ci95": [43.1, 70.5], "status": "out_of_range"}
+POINT = {
+    "natural": 52.02,
+    "natural_ci95": [38.6, 70.5],
+    "ci95": [0.3, 0.5],
+    "status": "out_of_range",
+}
 
 
 def write_fixtures(root: Path) -> tuple[Path, Path]:
@@ -53,8 +58,8 @@ def test_render(tmp_path):
     reports, runs = write_fixtures(tmp_path)
     text = render_script(TEMPLATE, reports, runs)
     assert "{{" not in text and "}}" not in text
-    assert "at 52 pipes" in text
-    assert "falls to 38 pipes" in text
+    assert "at 52 pipes, with a confidence interval from 39 to 71" in text
+    assert "Luna's point sits at 39 pipes" in text
     assert "marked out of range" in text
     assert "Haiku scores 50% when" in text
     assert "a gap of 6.7 percentage points" in text
@@ -83,6 +88,23 @@ def test_missing_raises(tmp_path, body, match):
     template.write_text(body)
     with pytest.raises(ScriptValueError, match=match):
         render_script(template, reports, runs)
+
+
+def test_fits_display_keys_only(tmp_path):
+    reports, runs = write_fixtures(tmp_path)
+    template = tmp_path / "t.md"
+    template.write_text("{{fits.main.haiku.pointbreaks.0.ci95.0}}")
+    with pytest.raises(ScriptValueError, match="not natural"):
+        render_script(template, reports, runs)
+
+
+def test_int_proportions(tmp_path):
+    reports, runs = write_fixtures(tmp_path)
+    ablation = {"vision": {"haiku": {"accuracy": 1}, "luna": {"accuracy": 0}}}
+    (reports / "ablation.json").write_text(json.dumps(ablation))
+    template = tmp_path / "t.md"
+    template.write_text("{{ablation.vision.haiku.accuracy}} {{ablation.vision.luna.accuracy}}")
+    assert render_script(template, reports, runs) == "100% 0%"
 
 
 def test_null_raises(tmp_path):
