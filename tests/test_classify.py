@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from pointbreak.attribution.classify import CLASSES, alternatives, classify
+from pointbreak.attribution.classify import CLASSES, alternatives, classify, consistent_with
 from pointbreak.families.pipenet.answer import reachable
 
 
@@ -99,3 +99,23 @@ def test_two_matches_inside_one_class_count_once(branches):
     branches["valves"].append(copy.deepcopy(branches["valves"][1]))
     assert alternatives(branches)["valve_misread"].count([]) == 2
     assert classify(branches, []) == "valve_misread"
+
+
+def test_consistent_with_lists_every_matching_class_in_order(load_scene):
+    scene = load_scene("scene_overpass")
+    assert consistent_with(scene, ["F3", "F1", "F2"]) == CLASSES[:-1]
+    assert classify(scene, ["F3", "F1", "F2"]) == "other"
+
+
+def test_two_classes_are_consistent_but_the_exclusive_class_is_other(branches):
+    assert consistent_with(branches, ["F5", "F3", "F2"]) == ["valve_misread", "label_error"]
+    assert classify(branches, ["F5", "F3", "F2"]) == "other"
+
+
+def test_consistent_with_agrees_with_classify_on_a_single_match(crossing):
+    assert consistent_with(crossing, ["F1", "F2", "F3"]) == ["crossing_as_joint"]
+    assert classify(crossing, ["F1", "F2", "F3"]) == "crossing_as_joint"
+
+
+def test_consistent_with_nothing_is_empty(branches):
+    assert consistent_with(branches, ["F9"]) == []

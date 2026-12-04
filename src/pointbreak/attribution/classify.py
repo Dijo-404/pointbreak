@@ -35,6 +35,10 @@ def alternatives(scene: dict) -> dict[str, list[list[str]]]:
 
 
 def classify(scene: dict, predicted: list[str]) -> str:
-    wanted = sorted(predicted)
-    matches = [name for name, answers in alternatives(scene).items() if wanted in answers]
+    matches = consistent_with(scene, predicted)
     return matches[0] if len(matches) == 1 else "other"
+
+
+def consistent_with(scene: dict, predicted: list[str]) -> list[str]:
+    wanted = sorted(predicted)
+    return [name for name, answers in alternatives(scene).items() if wanted in answers]
