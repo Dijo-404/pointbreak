@@ -21,9 +21,17 @@ class Client:
         self.backend = backend
         self.cache = cache
         self.mode = mode
-        self.sem = asyncio.Semaphore(cfg.harness.concurrency)
+        self._sem: asyncio.Semaphore | None = None
+        self._sem_loop: asyncio.AbstractEventLoop | None = None
         self.calls = 0
         self.cost_usd = 0.0
+
+    def _semaphore(self) -> asyncio.Semaphore:
+        loop = asyncio.get_running_loop()
+        if self._sem_loop is not loop:
+            self._sem = asyncio.Semaphore(self.cfg.harness.concurrency)
+            self._sem_loop = loop
+        return self._sem
 
     async def ask(
         self, alias: str, task_id: str, image_png: bytes, question: str, system: str
@@ -67,7 +75,7 @@ class Client:
     async def _attempt(
         self, model: str, system: str, question: str, image_png: bytes, settings: dict
     ) -> Completion:
-        async with self.sem:
+        async with self._semaphore():
             budget = self.cfg.budget
             if self.calls >= budget.max_calls or self.cost_usd >= budget.max_usd:
                 raise BudgetExceeded(f"calls={self.calls} cost_usd={self.cost_usd:.4f}")

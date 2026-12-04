@@ -205,6 +205,22 @@ def test_concurrency_never_exceeds_limit():
     assert backend.peak == 4
 
 
+def test_concurrency_survives_several_event_loops():
+    cfg = make_cfg(concurrency=2)
+    backend = FakeBackend(delay=0.01)
+    client = Client(cfg, backend, FakeCache(), Mode.live)
+
+    async def batch(tag):
+        await asyncio.gather(
+            *(client.ask("haiku", f"{tag}{i}", b"img", f"{tag}{i}", "sys") for i in range(6))
+        )
+
+    for tag in "abc":
+        asyncio.run(batch(tag))
+    assert backend.calls == 18
+    assert backend.peak == 2
+
+
 def test_budget_stops_after_max_calls():
     cfg = make_cfg(max_calls=2)
     client = Client(cfg, FakeBackend(), FakeCache(), Mode.live)
