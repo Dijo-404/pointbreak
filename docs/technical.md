@@ -171,7 +171,7 @@ The search runs over three dials, each normalised to \[0, 1\]. Everything else v
 
 | Dial | What it controls | Range (natural units) | Type | Capability it stresses |
 | --- | --- | --- | --- | --- |
-| `n_pipes` | Pipe segments in the network | 8 – 48 | int | Tracing long, branching paths |
+| `n_pipes` | Pipe segments in the network | 8 – 80 | int | Tracing long, branching paths |
 | `crossing_rate` | Overpass pipes per pipe, crossing without joining | 0.0 – 0.6 | float | Telling a joint from a crossing |
 | `degradation` | Photo-style damage: blur, glare, perspective, JPEG | 0.0 – 1.0 | float | Reading under real-camera conditions |
 
@@ -317,7 +317,7 @@ def next_batch(fit_boot, k=24, min_dist=0.1, seed=0):
     return cand[chosen]
 ```
 
-**Stop rule.** Stop early when the 95% CI of the `n_pipes` pointbreak is narrower than 0.15 (about 6 pipes) at both degradation 0 and 1, with crossing\_rate fixed at 0.3. Otherwise stop when the round budget runs out.
+**Stop rule.** Stop early when the 95% CI of the `n_pipes` pointbreak is narrower than 0.15 (about 11 pipes) at both degradation 0 and 1, with crossing\_rate fixed at 0.3. Otherwise stop when the round budget runs out.
 
 **Why not Optuna.** Optuna optimises a single objective. This problem is about shrinking uncertainty around a boundary, which is active learning. The loop above is about 40 lines, fully deterministic and easy to explain on a slide. Keep Optuna out unless a teammate already knows it well.
 
@@ -412,7 +412,7 @@ After the search, Pointbreak emits 60 tasks in three tiers defined by the refere
 | Frontier | 0.35 ≤ p̂ ≤ 0.65 | 20, plus 20 twins |
 | Beyond | p̂ ≤ 0.20 | 20 |
 
-The gaps between tiers are deliberate, so no task sits on a tier boundary. Claude Haiku 5.5 is the reference model; every task also stores the other model's p̂.
+The gaps between tiers are deliberate, so no task sits on a tier boundary. Luna is the reference model, because Haiku's fitted accuracy stays above the Beyond cutoff across the tested range; every task also stores the other model's p̂.
 
 **Selection.** Draw candidate dial settings from a Sobol sequence, classify each by p̂, and generate tasks until every tier is full. Candidates that fail validation (section 9) are logged and skipped.
 
@@ -568,7 +568,7 @@ settings:
   max_tokens: 600
   image_long_side: 1024
 params:
-  n_pipes:       {low: 8,   high: 48,  kind: int}
+  n_pipes:       {low: 8,   high: 80,  kind: int}
   crossing_rate: {low: 0.0, high: 0.6, kind: float}
   degradation:   {low: 0.0, high: 1.0, kind: float}
 search:

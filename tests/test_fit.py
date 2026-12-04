@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -13,7 +14,9 @@ TRUE = [0.5, -2.0, 1.0, -3.0]
 
 @pytest.fixture(scope="module")
 def cfg():
-    return load_config("config.yaml")
+    loaded = load_config("config.yaml")
+    loaded.params["n_pipes"] = replace(loaded.params["n_pipes"], high=48)
+    return loaded
 
 
 @pytest.fixture(scope="module")

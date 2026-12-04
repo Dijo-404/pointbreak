@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -10,6 +11,7 @@ from pointbreak.search.sim import simulate
 @pytest.fixture(scope="module")
 def cfg():
     loaded = load_config("config.yaml")
+    loaded.params["n_pipes"] = replace(loaded.params["n_pipes"], high=48)
     loaded.search.bootstrap = 100
     return loaded
 

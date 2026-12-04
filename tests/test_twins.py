@@ -1,5 +1,6 @@
 import copy
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -48,6 +49,8 @@ class FakeFamily:
 def cfg():
     cfg = load_config(ROOT / "config.yaml")
     cfg.emit.per_tier = 3
+    cfg.emit.reference = "haiku"
+    cfg.params["n_pipes"] = replace(cfg.params["n_pipes"], high=48)
     return cfg
 
 

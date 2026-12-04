@@ -61,3 +61,10 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - The public event page lists the official weighted criteria: Working Implementation 25%, Accuracy and Validation 25%, Meaningful Variation 20%, Originality and Engineering 15%, Practical Impact and Clarity 15%. These match the rubric in the technical doc. The guide's three unweighted criteria (Implementation and Repeatability, Validity and Validation Evidence, Task Quality and Novelty) are the same themes and are the Track 1 emphasis. Target both.
 - Finalists present live on 20 Dec 2026.
 - The idea-deck template is an 11-slide Google Slides file, linked from the form as "Click here to download template".
+
+## Search range and reference model
+
+- **Decision:** `n_pipes` runs 8 to 80 and the Beyond-tier reference model is Luna.
+- **Why:** with 8 to 48 pipes the first real search put Haiku's 50 percent point beyond the range and Luna's fitted accuracy never fell to the Beyond cutoff (0.20), so no Beyond tasks could be drawn. The dense sampler (#96) makes scenes above 48 pipes buildable.
+- **Date:** 2026-12-04
+- **Source:** `runs/main` fits from the first real run (commit ad3f7e9) and the pilot gate in [technical.md](technical.md).

@@ -106,5 +106,5 @@ def test_random_scenes_use_the_midpoint_and_global_seed(monkeypatch):
 
     monkeypatch.setattr(scene, "sample_scene", fake)
     assert len(mutation.build_corpus(cfg)) == 204
-    assert calls[0][0] == {"n_pipes": 28, "crossing_rate": 0.3, "degradation": 0.5}
+    assert calls[0][0] == {"n_pipes": 44, "crossing_rate": 0.3, "degradation": 0.5}
     assert calls[1][1] == np.random.default_rng(cfg.global_seed + 1).random()

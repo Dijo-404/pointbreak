@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -67,6 +68,7 @@ CONFIG_PATH = Path(__file__).resolve().parents[1] / "config.yaml"
 @pytest.fixture
 def cfg(tmp_path, monkeypatch):
     config = load_config(CONFIG_PATH)
+    config.params["n_pipes"] = replace(config.params["n_pipes"], high=48)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(families, "load_family", lambda c: FakeFamily(c.params))
     return config
