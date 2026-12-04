@@ -1,0 +1,184 @@
+{
+  "answer": [
+    "F1",
+    "F2"
+  ],
+  "family": "pipenet",
+  "image_sha256": "a1f9a038f526f3874cc1adfb9dfb730b5d38fbcc9171104b1873b4431817a76c",
+  "index": 3006,
+  "p_hat": {
+    "haiku": 0.9369433019034159,
+    "luna": 0.9033345901009007
+  },
+  "params": {
+    "crossing_rate": 0.3881254456937313,
+    "degradation": 0.7912324452772737,
+    "n_pipes": 11
+  },
+  "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+  "scene": {
+    "edges": [
+      [
+        "n0",
+        "n2"
+      ],
+      [
+        "n1",
+        "n5"
+      ],
+      [
+        "n10",
+        "n11"
+      ],
+      [
+        "n10",
+        "n9"
+      ],
+      [
+        "n2",
+        "n6"
+      ],
+      [
+        "n3",
+        "n4"
+      ],
+      [
+        "n3",
+        "n7"
+      ],
+      [
+        "n4",
+        "n5"
+      ],
+      [
+        "n6",
+        "n7"
+      ],
+      [
+        "n6",
+        "n8"
+      ],
+      [
+        "n7",
+        "n9"
+      ]
+    ],
+    "fixtures": {
+      "F1": "n8",
+      "F2": "n1",
+      "F3": "n11"
+    },
+    "grid": [
+      4,
+      4
+    ],
+    "names": {},
+    "nodes": {
+      "n0": [
+        0,
+        0
+      ],
+      "n1": [
+        3,
+        0
+      ],
+      "n10": [
+        2,
+        3
+      ],
+      "n11": [
+        3,
+        3
+      ],
+      "n2": [
+        0,
+        1
+      ],
+      "n3": [
+        1,
+        1
+      ],
+      "n4": [
+        2,
+        1
+      ],
+      "n5": [
+        3,
+        1
+      ],
+      "n6": [
+        0,
+        2
+      ],
+      "n7": [
+        1,
+        2
+      ],
+      "n8": [
+        0,
+        3
+      ],
+      "n9": [
+        1,
+        3
+      ]
+    },
+    "overpasses": [
+      {
+        "crosses": [
+          [
+            "n7",
+            "n9"
+          ]
+        ],
+        "from": "n5",
+        "to": "n8"
+      }
+    ],
+    "source": "n0",
+    "style": {
+      "closed_share": 0.2619661456323993,
+      "font": 2,
+      "line_width": 3,
+      "tint": [
+        251,
+        236,
+        239
+      ]
+    },
+    "valves": [
+      {
+        "closed": true,
+        "edge": [
+          "n10",
+          "n11"
+        ],
+        "label": "V1"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n6",
+          "n7"
+        ],
+        "label": "V2"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n10",
+          "n9"
+        ],
+        "label": "V3"
+      }
+    ]
+  },
+  "seed": 15581319597435550817,
+  "task_id": "1a39275259545703",
+  "tier": "easy",
+  "x": [
+    0.034858740866184235,
+    0.6468757428228855,
+    0.7912324452772737
+  ]
+}

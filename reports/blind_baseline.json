@@ -1,0 +1,12 @@
+{
+  "haiku": {
+    "accuracy": 0.0,
+    "flagged": false,
+    "n": 30
+  },
+  "luna": {
+    "accuracy": 0.0,
+    "flagged": false,
+    "n": 30
+  }
+}

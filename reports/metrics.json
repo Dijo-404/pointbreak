@@ -1,0 +1,34 @@
+{
+  "claude": {
+    "cached_calls": 0,
+    "calls": 0,
+    "completion_tokens": 0,
+    "parse_fail": 0,
+    "prompt_tokens": 0,
+    "usd": 0.0
+  },
+  "codex": {
+    "cached_calls": 0,
+    "calls": 0,
+    "completion_tokens": 0,
+    "parse_fail": 0,
+    "prompt_tokens": 0,
+    "usd": 0.0
+  },
+  "haiku": {
+    "cached_calls": 0,
+    "calls": 358,
+    "completion_tokens": 968044,
+    "parse_fail": 11,
+    "prompt_tokens": 520733,
+    "usd": 0.5360953
+  },
+  "luna": {
+    "cached_calls": 0,
+    "calls": 358,
+    "completion_tokens": 1231341,
+    "parse_fail": 28,
+    "prompt_tokens": 454068,
+    "usd": 0.67240215
+  }
+}

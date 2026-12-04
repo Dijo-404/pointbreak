@@ -1,6 +1,6 @@
 RUN ?= main
 MODELS ?= haiku luna
-REFERENCE ?= haiku
+REFERENCE ?= luna
 PB = uv run pointbreak
 
 .PHONY: sandbox all generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report test lint

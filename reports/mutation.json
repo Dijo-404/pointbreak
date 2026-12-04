@@ -1,0 +1,47 @@
+{
+  "killed": 8,
+  "mutants": [
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "ignore_closed_valves"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "first_closed_valve_only"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "ignore_overpasses"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "crossings_as_joints"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "search_from_neighbour"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "swap_two_fixtures"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "always_all_fixtures"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "always_none"
+    }
+  ],
+  "ok": true,
+  "total": 8
+}

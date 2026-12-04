@@ -1,0 +1,329 @@
+{
+  "haiku": {
+    "consistent": {
+      "crossing_as_joint": {
+        "count": 0,
+        "task_ids": []
+      },
+      "label_error": {
+        "count": 25,
+        "task_ids": [
+          "02d1a8b50128392d",
+          "0918396e70a9fad2",
+          "11801ad76a1e042b",
+          "1a4b18ccd098de09",
+          "3081258dbb784ef1",
+          "31fc169f9cbd5186",
+          "325aa11ff258d030",
+          "3d756bb3a950e1d1",
+          "4a0c0d102e6a7cac",
+          "53b5c68e64a316a7",
+          "5796d053080b6fbb",
+          "606248d388480a36",
+          "637927c2a3fe30b0",
+          "6abc949ed0f34c94",
+          "967ddd3d2b144956",
+          "a9639b5981a41164",
+          "b330afd0881473d3",
+          "b5e8798eeb91ed4f",
+          "b659aedaa14a1148",
+          "cdfabcf262286be5",
+          "d1c64b4a664ae5e6",
+          "d4865f62f5827e05",
+          "d7a014fa1ac6085b",
+          "ed28ae6a8fe3e562",
+          "febc0b00184dbacd"
+        ]
+      },
+      "valve_ignored": {
+        "count": 0,
+        "task_ids": []
+      },
+      "valve_misread": {
+        "count": 23,
+        "task_ids": [
+          "02d1a8b50128392d",
+          "0ce54c745abb9824",
+          "11c9154fbf48fbb5",
+          "1ed6484490f09afb",
+          "3081258dbb784ef1",
+          "325aa11ff258d030",
+          "3d3cd683b74a1421",
+          "5687084f6ad490d8",
+          "606248d388480a36",
+          "6abc949ed0f34c94",
+          "6d0246760a52b729",
+          "6fb687aee3e593c6",
+          "8d1ffe4f48810890",
+          "a1aefd86d26ce3fd",
+          "b156f17193f86288",
+          "b330afd0881473d3",
+          "b659aedaa14a1148",
+          "bf9e084a347ed16a",
+          "c8765d2829b9ec45",
+          "d1c64b4a664ae5e6",
+          "d4865f62f5827e05",
+          "d7a014fa1ac6085b",
+          "e6631a5beb21c576"
+        ]
+      }
+    },
+    "crossing_as_joint": {
+      "count": 0,
+      "task_ids": []
+    },
+    "label_error": {
+      "count": 15,
+      "task_ids": [
+        "0918396e70a9fad2",
+        "11801ad76a1e042b",
+        "1a4b18ccd098de09",
+        "31fc169f9cbd5186",
+        "3d756bb3a950e1d1",
+        "4a0c0d102e6a7cac",
+        "53b5c68e64a316a7",
+        "5796d053080b6fbb",
+        "637927c2a3fe30b0",
+        "967ddd3d2b144956",
+        "a9639b5981a41164",
+        "b5e8798eeb91ed4f",
+        "cdfabcf262286be5",
+        "ed28ae6a8fe3e562",
+        "febc0b00184dbacd"
+      ]
+    },
+    "other": {
+      "count": 35,
+      "task_ids": [
+        "02d1a8b50128392d",
+        "0de591bf0de9f831",
+        "112848b0ec160270",
+        "12af8856ca9367ea",
+        "1522789446833513",
+        "1e7f9560ce2689b4",
+        "2acac150cf98d7c8",
+        "2d295fb1f838a2db",
+        "2d649b3525f456ba",
+        "3081258dbb784ef1",
+        "325aa11ff258d030",
+        "3339eae193ebd287",
+        "606248d388480a36",
+        "63c3a728af8d2a96",
+        "6501ff6e0150f3c5",
+        "6abc949ed0f34c94",
+        "6f2282fcf7be28e4",
+        "7b419970c1208511",
+        "8daffc0c111073cc",
+        "9f8d47daa5e18737",
+        "aa7df7f1f8be177a",
+        "b330afd0881473d3",
+        "b659aedaa14a1148",
+        "b94eccd22e0c4e3b",
+        "c85022b9b5a2cede",
+        "d1c64b4a664ae5e6",
+        "d4865f62f5827e05",
+        "d7a014fa1ac6085b",
+        "d7b595bc88be71da",
+        "ddccf0475263f014",
+        "decc3bf0fa9e8706",
+        "e1bc971bf47a5209",
+        "e3f524f76921b250",
+        "ec910435c1eb305c",
+        "f90ff7aea096e971"
+      ]
+    },
+    "valve_ignored": {
+      "count": 0,
+      "task_ids": []
+    },
+    "valve_misread": {
+      "count": 13,
+      "task_ids": [
+        "0ce54c745abb9824",
+        "11c9154fbf48fbb5",
+        "1ed6484490f09afb",
+        "3d3cd683b74a1421",
+        "5687084f6ad490d8",
+        "6d0246760a52b729",
+        "6fb687aee3e593c6",
+        "8d1ffe4f48810890",
+        "a1aefd86d26ce3fd",
+        "b156f17193f86288",
+        "bf9e084a347ed16a",
+        "c8765d2829b9ec45",
+        "e6631a5beb21c576"
+      ]
+    }
+  },
+  "luna": {
+    "consistent": {
+      "crossing_as_joint": {
+        "count": 5,
+        "task_ids": [
+          "4164d1bb06433d97",
+          "6a5f65942b88bfbd",
+          "9be40525b8d10c4f",
+          "cce573ff8be90e81",
+          "d32e830a3e596f29"
+        ]
+      },
+      "label_error": {
+        "count": 30,
+        "task_ids": [
+          "053e57cfe7af2f4e",
+          "07ed3578d9f1b427",
+          "0918396e70a9fad2",
+          "0ccadbb204bc5665",
+          "143e11db314c972a",
+          "1522789446833513",
+          "26846d07522b22ef",
+          "2d012aa50fc97463",
+          "2dec7ebd2140b0c2",
+          "55e0c8f51947cd19",
+          "55e63f1c8e64249b",
+          "6130983693b72c73",
+          "648fa1ceb46319af",
+          "6a5f65942b88bfbd",
+          "782343ca16f0cdf0",
+          "7b8868fc5dc637e1",
+          "9f623bc75a4880c3",
+          "a102996727d1b2c4",
+          "b156f17193f86288",
+          "bdbca77ab7c57fbd",
+          "bf9e084a347ed16a",
+          "cce573ff8be90e81",
+          "cf6a8b0cbd571b04",
+          "e05bf98e00c3016f",
+          "e4032924672244c2",
+          "e5de7b43ee60672c",
+          "e6631a5beb21c576",
+          "ed28ae6a8fe3e562",
+          "febc0b00184dbacd",
+          "fee43a216230ff2a"
+        ]
+      },
+      "valve_ignored": {
+        "count": 3,
+        "task_ids": [
+          "853524c4587bc3b6",
+          "8b5fa19f988aa684",
+          "d32e830a3e596f29"
+        ]
+      },
+      "valve_misread": {
+        "count": 27,
+        "task_ids": [
+          "053e57cfe7af2f4e",
+          "07ed3578d9f1b427",
+          "0ccadbb204bc5665",
+          "11c21f00514dcd71",
+          "1522789446833513",
+          "26846d07522b22ef",
+          "2dec7ebd2140b0c2",
+          "4164d1bb06433d97",
+          "55e63f1c8e64249b",
+          "6130983693b72c73",
+          "6a5f65942b88bfbd",
+          "782343ca16f0cdf0",
+          "796cedb333371b66",
+          "7b8868fc5dc637e1",
+          "853524c4587bc3b6",
+          "8b5fa19f988aa684",
+          "8daffc0c111073cc",
+          "9be40525b8d10c4f",
+          "9f2934e8f8ad9021",
+          "9f47fca3db292b54",
+          "a102996727d1b2c4",
+          "a9639b5981a41164",
+          "b156f17193f86288",
+          "cce573ff8be90e81",
+          "d32e830a3e596f29",
+          "e05bf98e00c3016f",
+          "e5de7b43ee60672c"
+        ]
+      }
+    },
+    "crossing_as_joint": {
+      "count": 0,
+      "task_ids": []
+    },
+    "label_error": {
+      "count": 14,
+      "task_ids": [
+        "0918396e70a9fad2",
+        "143e11db314c972a",
+        "2d012aa50fc97463",
+        "55e0c8f51947cd19",
+        "648fa1ceb46319af",
+        "9f623bc75a4880c3",
+        "bdbca77ab7c57fbd",
+        "bf9e084a347ed16a",
+        "cf6a8b0cbd571b04",
+        "e4032924672244c2",
+        "e6631a5beb21c576",
+        "ed28ae6a8fe3e562",
+        "febc0b00184dbacd",
+        "fee43a216230ff2a"
+      ]
+    },
+    "other": {
+      "count": 39,
+      "task_ids": [
+        "031aa9313356a9f5",
+        "053e57cfe7af2f4e",
+        "07ed3578d9f1b427",
+        "0ccadbb204bc5665",
+        "1522789446833513",
+        "25549dd8529e15f9",
+        "26846d07522b22ef",
+        "290dc0a60acbbb65",
+        "2dec7ebd2140b0c2",
+        "340c3de188b816fb",
+        "3b486e82c48a7a19",
+        "3d1cf99e0c8bcd97",
+        "4164d1bb06433d97",
+        "4c2436e6b610fbc7",
+        "4c5b332745612ee6",
+        "55e63f1c8e64249b",
+        "5d4ce7b959dee8e3",
+        "6130983693b72c73",
+        "62d7ff1f5aef7772",
+        "6a5f65942b88bfbd",
+        "782343ca16f0cdf0",
+        "7b8868fc5dc637e1",
+        "853524c4587bc3b6",
+        "8b5fa19f988aa684",
+        "9be40525b8d10c4f",
+        "9f8d47daa5e18737",
+        "a102996727d1b2c4",
+        "aa7df7f1f8be177a",
+        "b156f17193f86288",
+        "c8765d2829b9ec45",
+        "cce573ff8be90e81",
+        "cdfabcf262286be5",
+        "d32e830a3e596f29",
+        "d7b595bc88be71da",
+        "e05bf98e00c3016f",
+        "e5de7b43ee60672c",
+        "e66df04c4eaa9132",
+        "f26e7175572855d7",
+        "f2f6091094e49290"
+      ]
+    },
+    "valve_ignored": {
+      "count": 0,
+      "task_ids": []
+    },
+    "valve_misread": {
+      "count": 6,
+      "task_ids": [
+        "11c21f00514dcd71",
+        "796cedb333371b66",
+        "8daffc0c111073cc",
+        "9f2934e8f8ad9021",
+        "9f47fca3db292b54",
+        "a9639b5981a41164"
+      ]
+    }
+  }
+}

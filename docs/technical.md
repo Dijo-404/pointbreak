@@ -547,7 +547,7 @@ pointbreak/
 | `pointbreak pilot --model haiku` | 5 tasks at each corner of the cube; prints corner accuracies |
 | `pointbreak search --model haiku --rounds 4` | Rounds 0–4 plus holdout; writes `runs/<run_id>/` |
 | `pointbreak fit --run <run_id>` | Refit, bootstrap and print pointbreaks with CIs |
-| `pointbreak emit --run <run_id> --reference haiku` | Write `benchmark/v1/` with tiers, twins and manifest |
+| `pointbreak emit --run <run_id> --reference luna` | Write `benchmark/v1/` with tiers, twins and manifest |
 | `pointbreak validate` | Run every validator; write `reports/` |
 | `pointbreak report` | Draw figures and fill the README tables |
 | `pointbreak rebuild-check --n 20` | Rebuild 20 tasks from seed and compare hashes |
