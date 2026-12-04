@@ -4,12 +4,14 @@ import networkx as nx
 import numpy as np
 
 from pointbreak.families.pipenet import render
-from pointbreak.families.pipenet.answer import reachable
+from pointbreak.families.pipenet.answer import graph_from_scene, reachable
 from pointbreak.families.pipenet.overpass import add_overpasses
 from pointbreak.families.pipenet.schema import Scene
 from pointbreak.rejections import log_rejection
 
 MAX_ATTEMPTS = 200
+# scenes up to the original 48-pipe range stay byte-identical to the plain sampler
+PLAIN_PIPES = 48
 
 
 def sample_scene(params: dict, rng: np.random.Generator) -> dict:
@@ -20,6 +22,12 @@ def sample_scene(params: dict, rng: np.random.Generator) -> dict:
         if scene is None:
             continue
         share = len(reachable(scene)) / len(scene["fixtures"])
+        if n_pipes > PLAIN_PIPES and not 0.2 <= share <= 0.8:
+            scene = _close_bridges(scene, rng)
+            if scene is None:
+                log_rejection("render_clash", None, f"attempt={attempt} no room for labels")
+                continue
+            share = len(reachable(scene)) / len(scene["fixtures"])
         if 0.2 <= share <= 0.8:
             Scene.model_validate(scene)
             try:
@@ -93,6 +101,44 @@ def _sample_once(n_pipes: int, crossing_rate: float, rng: np.random.Generator) -
     if count > 0:
         scene = add_overpasses(scene, count, rng)
     return scene
+
+
+def _close_bridges(scene: dict, rng: np.random.Generator) -> dict | None:
+    out = {**scene, "valves": []}
+    if not _fits(out):
+        return None
+    crossed = {tuple(edge) for o in scene["overpasses"] for edge in o["crosses"]}
+    bridges = {tuple(sorted(edge)) for edge in nx.bridges(graph_from_scene(scene))}
+    free = [edge for edge in scene["edges"] if tuple(edge) not in crossed]
+    valves = out["valves"]
+    for i in sorted(rng.permutation(len(free)), key=lambda i: tuple(free[i]) not in bridges):
+        if len(valves) == len(scene["valves"]):
+            break
+        valves.append({"label": f"V{len(valves) + 1}", "edge": list(free[i]), "closed": False})
+        if not _fits(out):
+            valves.pop()
+    target = rng.uniform(0.3, 0.7)
+    share = 1.0
+    for i in rng.permutation(len(valves)):
+        valves[i]["closed"] = True
+        now = len(reachable(out)) / len(scene["fixtures"])
+        if now < 0.2 or now == share:
+            valves[i]["closed"] = False
+            continue
+        share = now
+        if share <= target:
+            break
+    closed = sum(v["closed"] for v in valves) / max(1, len(valves))
+    out["style"] = {**scene["style"], "closed_share": closed}
+    return out
+
+
+def _fits(scene: dict) -> bool:
+    try:
+        render.label_boxes(scene)
+    except ValueError:
+        return False
+    return True
 
 
 def _spanning_tree(cols: int, rows: int, rng: np.random.Generator) -> nx.Graph:
