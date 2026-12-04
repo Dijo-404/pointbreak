@@ -180,7 +180,7 @@ def reliability_figure(cfg: Config, run_dir: Path) -> Path:
         ax.errorbar(
             predicted,
             observed,
-            yerr=[np.subtract(observed, lower), np.subtract(upper, observed)],
+            yerr=np.clip([np.subtract(observed, lower), np.subtract(upper, observed)], 0, None),
             fmt="o-",
             color=color,
             capsize=3,

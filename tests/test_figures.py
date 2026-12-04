@@ -146,3 +146,21 @@ def test_missing_calls_raises(cfg, run_dir):
     with pytest.raises(FileNotFoundError):
         figures.accuracy_figure(cfg, run_dir)
     assert not (run_dir / "figures" / "accuracy.png").exists()
+
+
+def test_reliability_survives_wilson_bound_below_accuracy(cfg, run_dir):
+    path = Path("reports", "calibration.json")
+    calibration = json.loads(path.read_text())
+    for alias in calibration:
+        calibration[alias]["bins"] = [
+            {
+                "lo": 0.75,
+                "hi": 1.0,
+                "n": 6,
+                "mean_p": 0.9,
+                "acc": 1.0,
+                "wilson": [0.6, 0.9999999999999999],
+            }
+        ]
+    path.write_text(json.dumps(calibration))
+    assert figures.reliability_figure(cfg, run_dir).stat().st_size > 0
