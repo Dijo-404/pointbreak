@@ -105,16 +105,28 @@ def _stop_reached(frame: pd.DataFrame, cfg: Config, rnd: int) -> bool:
     return True
 
 
+RETRY_STRIDE = 10_000
+RETRIES = 5
+
+
+def _build(family, cfg: Config, x, index: int):
+    for k in range(RETRIES + 1):
+        used = index + RETRY_STRIDE * k
+        try:
+            return used, build.build_task(family, tuple(float(v) for v in x), used, cfg.global_seed)
+        except RuntimeError:
+            continue
+    raise RuntimeError(f"no scene for x={tuple(float(v) for v in x)} after {RETRIES + 1} seeds")
+
+
 def _score(
     family, cfg: Config, alias: str, evaluate: Evaluator, phase: str, rnd: int, xs, indices
 ) -> pd.DataFrame:
-    tasks = [
-        build.build_task(family, tuple(float(v) for v in x), index, cfg.global_seed)
-        for x, index in zip(xs, indices, strict=True)
-    ]
+    built = [_build(family, cfg, x, index) for x, index in zip(xs, indices, strict=True)]
+    tasks = [task for _, task in built]
     results = {r.task_id: r for r in evaluate(tasks)}
     rows = []
-    for x, index, task in zip(xs, indices, tasks, strict=True):
+    for x, (index, task) in zip(xs, built, strict=True):
         res = results[task.task_id]
         rows.append(
             {

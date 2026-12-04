@@ -128,6 +128,22 @@ def test_writes_every_round(cfg, tmp_path):
     assert frame["parsed"].isna().sum() == (~frame["correct"]).sum()
 
 
+def test_unbuildable_scene_is_retried_with_another_seed(cfg, tmp_path, monkeypatch):
+    original = FakeFamily.sample_scene
+
+    def flaky(self, params, rng):
+        if rng.bit_generator.state["state"]["state"] % 7 == 0:
+            raise RuntimeError("no non-trivial scene")
+        return original(self, params, rng)
+
+    monkeypatch.setattr(FakeFamily, "sample_scene", flaky)
+    frame = pd.read_parquet(run_search(cfg, "fake", "main", evaluator([]), root=tmp_path))
+
+    assert len(frame) == 48 + 4 * 24 + 24
+    assert (frame["index"] >= 10_000).any()
+    assert frame["task_id"].is_unique
+
+
 def test_passes_contract_seeds_and_counts(cfg, tmp_path, log):
     run_search(cfg, "fake", "main", evaluator([]), root=tmp_path)
     s = cfg.global_seed
