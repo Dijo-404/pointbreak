@@ -113,6 +113,8 @@ def _close_valves(scene: dict, rng: np.random.Generator) -> dict | None:
             for o in scene["overpasses"]
         )
     ]
+    fixtures = scene["fixtures"].values()
+    order.sort(key=lambda edge: edge[0] in fixtures or edge[1] in fixtures)
     out = {**scene, "valves": []}
     valves = out["valves"]
     graph = graph_from_scene(scene)
@@ -122,33 +124,46 @@ def _close_valves(scene: dict, rng: np.random.Generator) -> dict | None:
         if not bypassed:
             return None
         # an overpass bypasses this closed valve, so the answer depends on the overpass
-        valves.append({"label": "", "edge": list(bypassed[0]), "closed": True})
+        valves.append({"label": "V1", "edge": list(bypassed[0]), "closed": True})
         graph.remove_edge(*bypassed[0])
-    # overpasses and pipes that cannot take a valve have no capacity, so no cut goes through them
-    nx.set_edge_attributes(graph, {tuple(edge): 1 for edge in order}, "capacity")
+    every = {tuple(edge): 1 for edge in order}
+    inner = {edge: 1 for edge in every if edge[0] not in fixtures and edge[1] not in fixtures}
     labels = sorted(scene["fixtures"])
     target = rng.uniform(0.3, 0.7)
-    share = 1.0
-    for j in rng.permutation(len(labels)):
-        if share <= target:
-            break
-        sink = scene["fixtures"][labels[j]]
-        while nx.has_path(graph, scene["source"], sink):
-            try:
-                _, (near, _) = nx.minimum_cut(graph, scene["source"], sink)
-            except nx.NetworkXUnbounded:
+    count = len(reachable(out))
+    # a closed fixture pipe gives the answer away locally, so internal cuts hiding two or more
+    # fixtures come first and fixture pipes are cut only to bring the share down to 0.8;
+    # a rejected cut loses its capacity, so the next cut for that fixture moves toward the source
+    for hide, capacity, stop in ((2, inner, target), (1, inner, target), (1, every, 0.8)):
+        nx.set_edge_attributes(graph, capacity, "capacity")
+        for j in rng.permutation(len(labels)):
+            if count / len(labels) <= stop:
                 break
-            cut = sorted(sorted((a, b)) for a in near for b in graph[a] if b not in near)
-            valves += [{"label": "", "edge": edge, "closed": True} for edge in cut]
-            now = len(reachable(out)) / len(scene["fixtures"])
-            if now >= 0.2 and _depends(out):
-                share = now
-                graph.remove_edges_from(cut)
-            else:
-                del valves[len(valves) - len(cut) :]
-                for a, b in cut:
-                    del graph[a][b]["capacity"]
-    if share > 0.8:
+            sink = scene["fixtures"][labels[j]]
+            while nx.has_path(graph, scene["source"], sink):
+                try:
+                    _, (near, _) = nx.minimum_cut(graph, scene["source"], sink)
+                except nx.NetworkXUnbounded:
+                    break
+                cut = sorted(sorted((a, b)) for a in near for b in graph[a] if b not in near)
+                valves += [
+                    {"label": f"V{len(valves) + i + 1}", "edge": edge, "closed": True}
+                    for i, edge in enumerate(cut)
+                ]
+                now = len(reachable(out))
+                if (
+                    now / len(labels) >= 0.2
+                    and now <= count - hide
+                    and _depends(out)
+                    and _fits(out)
+                ):
+                    count = now
+                    graph.remove_edges_from(cut)
+                else:
+                    del valves[len(valves) - len(cut) :]
+                    for a, b in cut:
+                        del graph[a][b]["capacity"]
+    if count / len(labels) > 0.8:
         return None
     base = reachable(out)
     for valve in valves:
@@ -156,19 +171,17 @@ def _close_valves(scene: dict, rng: np.random.Generator) -> dict | None:
         valve["closed"] = reachable(out) != base or not _depends(out)
     closed = [v["edge"] for v in valves if v["closed"]]
     valves.clear()
-    if not all(_add(out, edge, True) for edge in closed):
+    if not all(_add(out, edge, True, rng) for edge in closed):
         return None
     want = min(max(len(scene["valves"]), (5 * len(closed) + 1) // 2), 5 * len(closed))
     for edge in order:
         if len(valves) == want:
             break
         if edge not in closed:
-            _add(out, edge, False)
+            _add(out, edge, False, rng)
     if 5 * len(closed) > 2 * len(valves):
         return None
-    out["valves"] = [
-        {**valves[i], "label": f"V{j + 1}"} for j, i in enumerate(rng.permutation(len(valves)))
-    ]
+    out["valves"] = [{**valve, "label": f"V{i + 1}"} for i, valve in enumerate(valves)]
     out["style"] = {**scene["style"], "closed_share": len(closed) / len(valves)}
     return out if _depends(out) else None
 
@@ -177,12 +190,16 @@ def _depends(scene: dict) -> bool:
     return not scene["overpasses"] or reachable(scene) != reachable({**scene, "overpasses": []})
 
 
-def _add(scene: dict, edge: list[str], closed: bool) -> bool:
+def _add(scene: dict, edge: list[str], closed: bool, rng: np.random.Generator) -> bool:
+    # a random slot keeps label numbers from telling closed valves apart
     valves = scene["valves"]
-    valves.append({"label": f"V{len(valves) + 1}", "edge": list(edge), "closed": closed})
+    index = int(rng.integers(len(valves) + 1))
+    valves.insert(index, {"label": "", "edge": list(edge), "closed": closed})
+    for i, valve in enumerate(valves):
+        valve["label"] = f"V{i + 1}"
     if _fits(scene):
         return True
-    valves.pop()
+    del valves[index]
     return False
 
 
