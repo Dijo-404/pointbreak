@@ -2,6 +2,8 @@
 
 Answers to the open questions, each with its date, source and checker. Anything marked open is still an assumption.
 
+The facts under "Other facts that change the plan" were read from the Hack2skill submission page, the organiser guide ("Innodata AI Hackathon - Participant Submission Process and Guidelines") and the public event page on 2026-12-03.
+
 ## Answered
 
 | Question | Answer | Date | Source | Checked by |
