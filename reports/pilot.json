@@ -1,0 +1,24 @@
+{
+  "haiku": {
+    "easy": {
+      "accuracy": 1.0,
+      "n": 5
+    },
+    "flat": true,
+    "hard": {
+      "accuracy": 0.4,
+      "n": 5
+    }
+  },
+  "luna": {
+    "easy": {
+      "accuracy": 1.0,
+      "n": 5
+    },
+    "flat": false,
+    "hard": {
+      "accuracy": 0.2,
+      "n": 5
+    }
+  }
+}
