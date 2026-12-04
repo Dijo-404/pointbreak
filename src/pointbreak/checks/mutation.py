@@ -1,5 +1,181 @@
+import copy
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+
 from ..config import Config
+from ..families.pipenet import answer, scene
+from ..families.pipenet.prompt import FORMAL_QUESTION
+from ..families.pipenet.schema import Scene
+
+FIXTURES = Path(__file__).resolve().parents[3] / "tests" / "fixtures"
+REPORT = Path("reports/mutation.json")
+RANDOM_SCENES = 200
+
+Engine = Callable[[dict, str], list[str]]
+
+
+def _hand_scene(nodes: dict, edges: list, fixtures: dict, closed: list) -> dict:
+    return {
+        "grid": [3, 3],
+        "nodes": nodes,
+        "edges": edges,
+        "overpasses": [],
+        "source": "n0",
+        "fixtures": fixtures,
+        "valves": [
+            {"label": f"V{i + 1}", "edge": edge, "closed": True} for i, edge in enumerate(closed)
+        ],
+    }
+
+
+HAND_BUILT = (
+    # Both closed valves matter, so honouring only the first one is wrong.
+    _hand_scene(
+        {"n0": [0, 0], "n1": [1, 0], "n2": [2, 0], "n3": [1, 1]},
+        [["n0", "n1"], ["n1", "n2"], ["n1", "n3"]],
+        {"F1": "n2", "F2": "n3"},
+        [["n1", "n2"], ["n1", "n3"]],
+    ),
+    # The closed valve separates the source from its first neighbour, n1.
+    _hand_scene(
+        {"n0": [1, 0], "n1": [0, 0], "n2": [2, 0], "n3": [0, 1], "n4": [2, 1]},
+        [["n0", "n1"], ["n0", "n2"], ["n1", "n3"], ["n2", "n4"]],
+        {"F1": "n3", "F2": "n4"},
+        [["n0", "n1"]],
+    ),
+)
+
+
+def reference(item: dict) -> list[str]:
+    closed = {frozenset(v["edge"]) for v in item["valves"] if v["closed"]}
+    pipes = [*item["edges"], *((o["from"], o["to"]) for o in item.get("overpasses", []))]
+    neighbours: dict[str, list[str]] = {node: [] for node in item["nodes"]}
+    for a, b in pipes:
+        if frozenset((a, b)) not in closed:
+            neighbours[a].append(b)
+            neighbours[b].append(a)
+    reached = {item["source"]}
+    queue = [item["source"]]
+    for node in queue:
+        for other in neighbours[node]:
+            if other not in reached:
+                reached.add(other)
+                queue.append(other)
+    return sorted(label for label, node in item["fixtures"].items() if node in reached)
+
+
+def _mutant(change: Callable[[dict], None]) -> Engine:
+    def engine(item: dict, question: str) -> list[str]:
+        broken = copy.deepcopy(item)
+        change(broken)
+        return answer.answer(broken, question)
+
+    return engine
+
+
+def _ignore_valves(item: dict) -> None:
+    item["valves"] = []
+
+
+def _first_closed_only(item: dict) -> None:
+    item["valves"] = [v for v in item["valves"] if v["closed"]][:1]
+
+
+def _ignore_overpasses(item: dict) -> None:
+    item["overpasses"] = []
+
+
+def _crossings_as_joints(item: dict) -> None:
+    for over in item.get("overpasses", []):
+        for crossed in over["crosses"]:
+            item["edges"] += [[end, node] for end in (over["from"], over["to"]) for node in crossed]
+
+
+def _from_neighbour(item: dict) -> None:
+    near = sorted(answer.graph_from_scene(item).neighbors(item["source"]))
+    if near:
+        item["source"] = near[0]
+
+
+def _swap_fixtures(item: dict) -> None:
+    labels = sorted(item["fixtures"])
+    if len(labels) > 1:
+        a, b = labels[:2]
+        fixtures = item["fixtures"]
+        fixtures[a], fixtures[b] = fixtures[b], fixtures[a]
+
+
+MUTANTS: dict[str, Engine] = {
+    "ignore_closed_valves": _mutant(_ignore_valves),
+    "first_closed_valve_only": _mutant(_first_closed_only),
+    "ignore_overpasses": _mutant(_ignore_overpasses),
+    "crossings_as_joints": _mutant(_crossings_as_joints),
+    "search_from_neighbour": _mutant(_from_neighbour),
+    "swap_two_fixtures": _mutant(_swap_fixtures),
+    "always_all_fixtures": lambda item, question: sorted(item["fixtures"]),
+    "always_none": lambda item, question: [],
+}
+
+
+def build_corpus(cfg: Config) -> list[dict]:
+    corpus = [
+        json.loads((FIXTURES / f"{n}.json").read_text()) for n in ("scene_basic", "scene_overpass")
+    ]
+    for item in corpus:
+        Scene.model_validate(item)
+    corpus += copy.deepcopy(list(HAND_BUILT))
+    params = {
+        name: round((s.low + s.high) / 2) if s.kind == "int" else (s.low + s.high) / 2
+        for name, s in cfg.params.items()
+    }
+    try:
+        corpus += [
+            scene.sample_scene(params, np.random.default_rng(cfg.global_seed + i))
+            for i in range(RANDOM_SCENES)
+        ]
+    except NotImplementedError:
+        pass
+    return corpus
+
+
+def _twin(item: dict) -> dict | None:
+    base = reference(item)
+    for i in range(len(item["valves"])):
+        twin = copy.deepcopy(item)
+        twin["valves"][i]["closed"] = not twin["valves"][i]["closed"]
+        if reference(twin) != base:
+            return twin
+    return None
+
+
+def _detector(engine: Engine, cases: list[tuple[dict, list[str], dict | None]]) -> str | None:
+    if any(engine(item, FORMAL_QUESTION) != truth for item, truth, _ in cases):
+        return "differential"
+    if any(
+        twin is not None and engine(item, FORMAL_QUESTION) == engine(twin, FORMAL_QUESTION)
+        for item, _, twin in cases
+    ):
+        return "twin"
+    return None
 
 
 def run_mutation(cfg: Config) -> dict:
-    raise NotImplementedError
+    cases = [(item, reference(item), _twin(item)) for item in build_corpus(cfg)]
+    control = all(answer.answer(item, FORMAL_QUESTION) == truth for item, truth, _ in cases)
+    mutants = []
+    for name, engine in MUTANTS.items():
+        detected = _detector(engine, cases)
+        mutants.append({"name": name, "killed": detected is not None, "detected_by": detected})
+    killed = sum(m["killed"] for m in mutants)
+    result = {
+        "ok": control and killed == len(mutants),
+        "killed": killed,
+        "total": len(mutants),
+        "mutants": mutants,
+    }
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    return result
