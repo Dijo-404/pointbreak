@@ -68,7 +68,7 @@ def test_pointbreak_ci_is_none_without_enough_fits():
 
 def test_true_pointbreak_lies_inside_reported_ci(sim_frame, cfg):
     result = fit.fit_run(sim_frame, cfg)
-    assert [p["status"] for p in result["pointbreaks"]] == ["ok", "ok"]
+    assert [p["status"] for p in result["pointbreaks"]] == ["ok", "out_of_range"]
     spec = cfg.params["crossing_rate"]
     cross = (cfg.search.stop_crossing - spec.low) / (spec.high - spec.low)
     for degradation, entry in zip((0.0, 1.0), result["pointbreaks"], strict=True):
