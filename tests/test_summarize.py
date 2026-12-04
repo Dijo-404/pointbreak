@@ -87,6 +87,16 @@ def test_ten_example_cap(cfg, fake):
     assert saved["other"]["examples"] == [f"t{i}" for i in range(10)]
     question = summary_calls(fake)[0][3]
     assert "reasoning t9" in question and "reasoning t10" not in question
+    vision = [q for q in fake.questions if not q[1].startswith("summary:")]
+    assert sorted(q[1] for q in vision) == sorted(f"t{i}" for i in range(10))
+
+
+def test_summarize_caps_examples(cfg, fake):
+    examples = [{"task_id": f"t{i}", "response": f"reasoning t{i}"} for i in range(12)]
+    mod.summarize(cfg, {"other": examples}, Mode.replay)
+    question = summary_calls(fake)[0][3]
+    assert "reasoning t9" in question
+    assert "reasoning t10" not in question and "reasoning t11" not in question
 
 
 def test_missing_anthropic_alias(cfg, fake):
@@ -99,6 +109,13 @@ def test_sentence_count_rejection(cfg, fake):
     fake.reply = "Only one sentence. And two."
     result = mod.summarize(cfg, {"other": [{"task_id": "t1", "response": "r"}]}, Mode.replay)
     assert result == {"other": fake.reply}
+    lines = Path("reports/rejections.jsonl").read_text().splitlines()
+    assert [json.loads(line)["kind"] for line in lines] == ["summary_length"]
+
+
+def test_four_sentences_rejected(cfg, fake):
+    fake.reply = "One. Two. Three. Four."
+    mod.summarize(cfg, {"other": [{"task_id": "t1", "response": "r"}]}, Mode.replay)
     lines = Path("reports/rejections.jsonl").read_text().splitlines()
     assert [json.loads(line)["kind"] for line in lines] == ["summary_length"]
 
@@ -131,3 +148,22 @@ def test_cache_miss_propagates(cfg, fake):
     fake.error = CacheMiss("claude summary:other")
     with pytest.raises(CacheMiss):
         mod.summarize(cfg, {"other": [{"task_id": "t1", "response": "r"}]}, Mode.replay)
+
+
+def test_rebuilt_task_id_mismatch(cfg, fake, monkeypatch):
+    write_run({"haiku": {"other": [1]}})
+
+    def build(family, x, index, seed):
+        return SimpleNamespace(task_id="t99", image=None, question="q")
+
+    monkeypatch.setattr(mod, "build_task", build)
+    with pytest.raises(ValueError, match="rebuilt as t99"):
+        mod.run_summaries(cfg, "main", Mode.replay)
+
+
+def test_task_missing_from_calls(cfg, fake):
+    write_run({"haiku": {"other": [1]}})
+    report = {"haiku": {"other": {"count": 1, "task_ids": ["t7"]}}}
+    Path("reports/attribution.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="haiku run main: task t7 missing"):
+        mod.run_summaries(cfg, "main", Mode.replay)

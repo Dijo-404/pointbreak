@@ -100,7 +100,10 @@ async def _examples(cfg: Config, run: str, mode: Mode, pairs: dict) -> dict[str,
 
     async def example(alias: str, task_id: str) -> dict:
         frame = calls[alias]
-        row = frame[frame["task_id"] == task_id].iloc[0]
+        rows = frame[frame["task_id"] == task_id]
+        if rows.empty:
+            raise ValueError(f"{alias} run {run}: task {task_id} missing from calls.parquet")
+        row = rows.iloc[0]
         x = (float(row["x_pipes"]), float(row["x_cross"]), float(row["x_degr"]))
         task = build_task(family, x, int(row["index"]), cfg.global_seed)
         if task.task_id != task_id:
