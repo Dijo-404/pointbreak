@@ -1,16 +1,53 @@
 # Decisions
 
-Facts confirmed from the Hack2skill submission page and the organiser guide ("Innodata AI Hackathon - Participant Submission Process and Guidelines"), read on 3 Dec 2026.
+Answers to the open questions, each with its date, source and checker. Anything marked open is still an assumption.
 
-## Answers to the open questions in the technical doc
+## Answered
 
-| Question | Answer | Source |
-| --- | --- | --- |
-| Does the India edition provide model credits? | The guide says model API access is kept "within event usage limits" with keys in environment variables, and the idea-deck template mentions organiser-provided Claude Code subscriptions and event model API credits. Whether credits come through OpenRouter is still open. | Guide, deck template |
-| Are `anthropic/claude-haiku-5.5` and `openai/gpt-6-luna` required? | Not stated for Track 2. The guide only requires that every model and tool used is declared in the technical documentation. Keep both as our choice and declare them. | Guide |
-| Is a Track 2 format checker mandatory and how many reported tasks does it expect? | Not mentioned on the form or in the guide. Still open. Keep the README headings from the technical doc and 10 reported tasks. | Form, guide |
-| Team size | 1 to 4 people, solo allowed. | Guide |
-| Are a deck and a video required? | Yes. The form marks "Demo Video Link" and "Upload your solution deck" (PDF, up to 5 MB) as required. | Form |
+| Question | Answer | Date | Source | Checked by |
+| --- | --- | --- | --- | --- |
+| Team size | 1 to 4 people, solo allowed. | 2026-12-03 | organiser guide "Innodata AI Hackathon - Participant Submission Process and Guidelines" | Dijo-404 |
+| Are a deck and a video required? | Yes. The form marks "Demo Video Link" and "Upload your solution deck" (PDF, up to 5 MB) as required. | 2026-12-03 | [submission form](https://hack2skill.com/event/innodata/dashboard/submissions/6aeb0aaf6808a5c6d6557fd3) (login needed) | Dijo-404 |
+
+## Model credits
+
+- **Answer:** open. The guide keeps model API access "within event usage limits", with keys in environment variables. The idea-deck template mentions organiser-provided Claude Code subscriptions and event model API credits. No credit balance, rate limit or OpenRouter route is confirmed.
+- **Date:** 2026-12-04
+- **Source:** organiser guide "Innodata AI Hackathon - Participant Submission Process and Guidelines" and the [deck template](https://docs.google.com/presentation/d/1fXZJ86GvJ-UnR4C7CkeWoTnzNqC7-gznV7efty8Su50/edit?usp=sharing), as read on 3 Dec. The dashboard was not reached on 4 Dec.
+- **Checked by:** Sakthivel-P-cse (via Claude Code)
+- **Owner and next check:** Sakthivel-P-cse, 2026-12-05
+
+## Vision model IDs
+
+- **Answer:** `anthropic/claude-haiku-5.5` and `openai/gpt-6-luna` are both listed on OpenRouter with image input, each at $0.10 per million input tokens and $0.50 per million output tokens. Track 2 does not mandate either. The guide only requires every model and tool to be declared, so we keep both. Access with our own key is not tested.
+- **Date:** 2026-12-04
+- **Source:** [OpenRouter model list](https://openrouter.ai/api/v1/models), organiser guide "Innodata AI Hackathon - Participant Submission Process and Guidelines"
+- **Checked by:** Sakthivel-P-cse (via Claude Code)
+- **Caveat:** neither model lists `temperature` in `supported_parameters`, so `temperature: 0` may have no effect. Live reruns can differ. Replay from the cache is unaffected.
+
+## Codex model ID
+
+- **Answer:** open until it is checked on our OpenAI dashboard. Proposed: `gpt-6.2-sol`, which supports `v1/chat/completions`, the endpoint our OpenAI backend calls. `gpt-5.3-codex` is not usable with that backend: it is Responses-only, deprecated, and shuts down on 1 Apr 2027 with `gpt-6.2-sol` as the listed replacement.
+- **Date:** 2026-12-04
+- **Source:** OpenAI docs for [gpt-6.2-sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [gpt-5.3-codex](https://developers.openai.com/api/docs/models/gpt-5.3-codex) and [deprecations](https://developers.openai.com/api/docs/deprecations)
+- **Checked by:** Sakthivel-P-cse (via Claude Code)
+- **Owner and next check:** Sakthivel-P-cse, 2026-12-05. Make one test call first: whether the model accepts the `temperature` and `max_tokens` fields the backend sends is not verified.
+
+## Track 2 format checker and reported task count
+
+- **Answer:** open. Neither the form nor the guide mentions a checker or a task count. We keep 10 reported tasks.
+- **Date:** 2026-12-04
+- **Source:** [submission form](https://hack2skill.com/event/innodata/dashboard/submissions/6aeb0aaf6808a5c6d6557fd3) (login needed) and organiser guide "Innodata AI Hackathon - Participant Submission Process and Guidelines", as read on 3 Dec. A public web search on 4 Dec found nothing further.
+- **Checked by:** Sakthivel-P-cse (via Claude Code)
+- **Owner and next check:** Sakthivel-P-cse, 2026-12-05
+
+## README headings
+
+- **Answer:** open. No dashboard or guide list has been found, so the list under "README headings" in [technical.md](technical.md) stays unchanged: Problem statement, How the pipeline works, How the tasks were made hard and why the models failed, Pilot results, Key findings, Hand check, Evaluation settings, Run in Docker, Reused components, Manual interventions, Limitations, Team contribution. It comes from other participants' reports.
+- **Date:** 2026-12-04
+- **Source:** [technical.md](technical.md), [submission form](https://hack2skill.com/event/innodata/dashboard/submissions/6aeb0aaf6808a5c6d6557fd3) (login needed) and organiser guide "Innodata AI Hackathon - Participant Submission Process and Guidelines"
+- **Checked by:** Sakthivel-P-cse (via Claude Code)
+- **Owner and next check:** Sakthivel-P-cse, 2026-12-05
 
 ## Other facts that change the plan
 
