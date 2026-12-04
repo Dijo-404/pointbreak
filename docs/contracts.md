@@ -219,7 +219,7 @@ All under `reports/`, written as JSON with the determinism rules above.
 | `calibration.json` | `checks.calibration` | `{alias: {n, brier, bins}}`, from the holdout rows and `fits.json`; `bins` follow `stats.reliability_bins` |
 | `rejections.jsonl` | `rejections.log_rejection` | `{kind, task_id, detail}` per line |
 | `pilot.json` | `search.pilot`, which writes only this file and no `calls.parquet` rows | `{alias: {easy: {n, accuracy}, hard: {n, accuracy}, flat: bool}}` |
-| `attribution.json` | `attribution.run` | `{alias: {class: {count, task_ids}}}` |
+| `attribution.json` | `attribution.run` | `{alias: {class: {count, task_ids}, "consistent": {class: {count, task_ids}}}}`. `class` entries are the exclusive classification. `consistent` counts every wrong answer that matches a class alternative, so one answer can appear under several classes. A high `consistent` count shows an error is consistent with a cause, not that it was the cause |
 | `attribution_summaries.json` | `attribution.summarize` | `{class: {summary, model_written: true, examples: [task_id]}}` |
 | `ablation.json` | `ablation.run` | `{arm: {alias: {n, accuracy, wilson}}}` for arms `vision`, `text`, `code` |
 | `phrasing.json` | `phrasing.run` | `{alias: {formal, casual, gap, ci95, p_value, per_template}}` |
