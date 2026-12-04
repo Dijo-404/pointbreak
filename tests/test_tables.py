@@ -8,7 +8,7 @@ import pytest
 
 from pointbreak.config import load_config
 from pointbreak.report import run as report_run
-from pointbreak.report.tables import BLOCKS, fill_readme
+from pointbreak.report.tables import BLOCKS, _cell, fill_readme
 
 CFG = load_config(Path(__file__).parents[1] / "config.yaml")
 RUN_DIR = Path("runs/main")
@@ -178,7 +178,7 @@ def test_pilot_ablation_attribution_phrasing(repo):
     assert "| haiku | valve | 7 |" in attribution
     assert "| haiku | crossing | 3 |" in attribution
     assert "99" not in attribution
-    assert "| haiku | 0.6 | 0.45 | 0.15 | [0.05, 0.25] | 0.01 |" in _block(text, "phrasing")
+    assert "| haiku | 0.6 | 0.45 | 0.15 | [0.05, 0.25] | 0.012 |" in _block(text, "phrasing")
 
 
 def test_validators(repo):
@@ -258,3 +258,10 @@ def test_run_report_order(monkeypatch):
         ("reliability_figure", RUN_DIR),
         ("fill_readme", RUN_DIR),
     ]
+
+
+def test_small_values_keep_two_significant_figures():
+    assert _cell(0.0123) == "0.012"
+    assert _cell(0.0004) == "0.0004"
+    assert _cell(0.0) == "0"
+    assert _cell(0.125) == "0.12"

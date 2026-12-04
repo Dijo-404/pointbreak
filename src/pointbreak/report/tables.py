@@ -34,6 +34,8 @@ def _cell(value) -> str:
     if isinstance(value, bool):
         return str(value).lower()
     if isinstance(value, float):
+        if value and abs(value) < 0.1:
+            return f"{value:.2g}"
         return f"{value:.2f}".rstrip("0").rstrip(".")
     if isinstance(value, list | tuple):
         return "[" + ", ".join(_cell(v) for v in value) + "]"
