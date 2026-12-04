@@ -158,7 +158,7 @@ def fit_run(calls: pd.DataFrame, cfg: Config) -> dict:
                 natural=_natural(spec, x_star),
                 ci95=list(ci),
                 natural_ci95=[_natural(spec, ci[0]), _natural(spec, ci[1])],
-                status="ok",
+                status="ok" if 0.0 <= x_star <= 1.0 else "out_of_range",
             )
         pointbreaks.append(entry)
 
