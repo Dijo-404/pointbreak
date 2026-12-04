@@ -1,0 +1,34 @@
+[
+  {
+    "id": "casual-check",
+    "text": "ok quick one, I'm looking at {valve} and wondering about the {fixture_name}. going by the plan, which fixtures actually get water?"
+  },
+  {
+    "id": "no-context",
+    "text": "so does the {fixture_name} still get anything or not? and what else does? I keep losing track around {valve}."
+  },
+  {
+    "id": "pronoun",
+    "text": "that thing marked {valve}, I can't figure out what it does to the rest. the {fixture_name} matters most, but tell me every spot the water reaches."
+  },
+  {
+    "id": "two-part",
+    "text": "two questions: can the {fixture_name} be used with the valves set the way they're drawn near {valve} and elsewhere? and which other fixtures can?"
+  },
+  {
+    "id": "worried",
+    "text": "bit worried here. someone was messing near {valve} earlier and now I need to know about the {fixture_name} plus all the other places water can still reach."
+  },
+  {
+    "id": "helper",
+    "text": "can you help me read this drawing? I started at {valve} and gave up. what I want is the list of fixtures with water, the {fixture_name} included if it has any."
+  },
+  {
+    "id": "terse",
+    "text": "{fixture_name} - water or no water? same for all the others pls, drawing attached, you'll see {valve} on there too."
+  },
+  {
+    "id": "rambling",
+    "text": "hi, not a plumber at all, but we have guests coming and I need the {fixture_name} sorted. looking at the whole plan, {valve} and the rest, where does water end up?"
+  }
+]
