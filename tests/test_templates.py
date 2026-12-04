@@ -11,6 +11,19 @@ from pointbreak.phrasing.templates import Template, copy_check, fill, load_templ
 
 ROOT = Path(__file__).resolve().parents[1]
 SEEDS = ROOT / "phrasing" / "templates.json"
+SOURCES = [
+    "Why does my kitchen sink have no water after closing the valve?",
+    "How do I fix a leaking tap?",
+    "I shut off the main valve to replace a toilet fill valve and now the shower upstairs "
+    "has no pressure at all. Did I miss a valve somewhere?",
+    "Which valve under the sink controls the hot water? There are two and neither is labelled.",
+    "We just moved in and the washing machine hose keeps dripping. Is there a shutoff for "
+    "just the laundry room or do I have to turn off the whole house?",
+    "Outdoor spigot still runs after I closed the valve in the basement, what am I missing?",
+    "Bathtub faucet only gives a trickle since the plumber was here last week. Could he have "
+    "left a valve half closed?",
+    "Can I turn off water to the dishwasher without cutting the kitchen sink too?",
+]
 
 
 @pytest.fixture
@@ -86,6 +99,13 @@ def test_copy_check_flags_a_six_word_run_in_template_order():
     assert copy_check(templates, sources) == ["a", "c"]
     assert copy_check(templates, ["unrelated words entirely here for the check"]) == []
     assert copy_check([Template("d", "too short")], ["too short"]) == []
+
+
+def test_seed_templates_copy_no_six_word_run_from_the_sources():
+    seeds = load_templates(SEEDS)
+    assert copy_check(seeds, SOURCES) == []
+    copied = Template(seeds[0].id, seeds[0].text + " " + SOURCES[4])
+    assert copy_check([copied, *seeds[1:]], SOURCES) == [seeds[0].id]
 
 
 def test_load_templates_reads_the_given_file(tmp_path):
