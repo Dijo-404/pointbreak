@@ -9,7 +9,7 @@ docker run --rm --network none pointbreak
 
 `docker run` runs `make all` with `POINTBREAK_MODE=replay`: rebuild check, pilot, search, fit, emit, validators, mutation tests, attribution, summaries, ablation, phrasing, metrics, the test suite and the report.
 
-Checked on 5 Dec 2026 from a fresh `git clone` of the pushed repository (commit `c1bd602`), with `docker run --rm --network none pointbreak`: build 120 s, run 428 s, exit code 0. The development machine is x86_64 with 22 cores. A second person has not repeated this on another machine.
+Checked on 5 Dec 2026 from a fresh `git clone` of the pushed repository (commit `c1bd602`), with `docker run --rm --network none pointbreak`: build 120 s, run 428 s, exit code 0. The development machine is x86_64 with 22 cores. It was repeated on the final tree (`cf93f22`, after the stretch modules and the `laya` extra were added to `uv.lock`): build 154 s, run 421 s, exit code 0. A second person has not repeated this on another machine.
 
 Notes:
 
