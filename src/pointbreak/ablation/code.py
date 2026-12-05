@@ -78,8 +78,8 @@ async def _run(cfg: Config, tasks: list[Task], mode: Mode) -> list[Result]:
 
 def run_arm(cfg: Config, tasks: list[Task], mode: Mode) -> list[Result]:
     alias = cfg.ablation.code_model
-    if cfg.models[alias].provider != "openai":
-        raise ValueError(f"code model {alias} must use the openai provider")
+    if cfg.models[alias].role != "code":
+        raise ValueError(f"model {alias} does not have the code role")
     if not tasks:
         return []
     return asyncio.run(_run(cfg, tasks, mode))

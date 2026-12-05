@@ -108,7 +108,7 @@ def test_replay_miss_raises(cfg, task, fake):
     assert fake.runs == []
 
 
-def test_code_model_must_be_openai(cfg, task, fake):
+def test_code_model_must_have_code_role(cfg, task, fake):
     cfg.ablation.code_model = "haiku"
-    with pytest.raises(ValueError, match="openai"):
+    with pytest.raises(ValueError, match="code role"):
         code.run_arm(cfg, [task], Mode.replay)

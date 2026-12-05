@@ -29,7 +29,8 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 
 ## Codex model ID
 
-- **Answer:** open until it is checked on our OpenAI dashboard. Proposed: `gpt-6.2-sol`, which supports `v1/chat/completions`, the endpoint our OpenAI backend calls. `gpt-5.3-codex` is not usable with that backend: it is Responses-only, deprecated, and shuts down on 1 Apr 2027 with `gpt-6.2-sol` as the listed replacement.
+- **Answer:** `openai/gpt-5.3-codex` through OpenRouter (`provider: openrouter`, `role: code`). The OpenAI backend calls `v1/chat/completions`, which rejects this model with 404, but OpenRouter serves it on chat completions (one test call returned 200 on 2026-12-05). The code arm is a Codex model routed through OpenRouter, not the OpenAI endpoint, and the tools declaration says so.
+- **Earlier proposal, not used:** open until it is checked on our OpenAI dashboard. Proposed: `gpt-6.2-sol`, which supports `v1/chat/completions`, the endpoint our OpenAI backend calls. `gpt-5.3-codex` is not usable with that backend: it is Responses-only, deprecated, and shuts down on 1 Apr 2027 with `gpt-6.2-sol` as the listed replacement.
 - **Date:** 2026-12-04
 - **Source:** OpenAI docs for [gpt-6.2-sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [gpt-5.3-codex](https://developers.openai.com/api/docs/models/gpt-5.3-codex) and [deprecations](https://developers.openai.com/api/docs/deprecations)
 - **Checked by:** Sakthivel-P-cse (via Claude Code)

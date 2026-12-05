@@ -66,6 +66,7 @@ def test_unknown_alias_names_itself(monkeypatch, cfg):
 
 
 def test_unknown_provider_fails_only_its_alias(monkeypatch, cfg):
+    cfg.models["codex"].provider = "openai"
     install(monkeypatch, bad_providers=("openai",))
     out = smoke.run_smoke(cfg, ALIASES, Mode.live)
     assert out["haiku"]["ok"] is True
