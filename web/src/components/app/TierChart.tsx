@@ -13,6 +13,17 @@ const label: Record<Tier, string> = { easy: "Easy", frontier: "Frontier", beyond
 const columnX = (index: number) => L + ((W - L - R) / 3) * (index + 0.5);
 const rowY = (value: number) => T + (1 - value) * (H - T - B);
 
+const GAP = 14;
+
+function labelY(own: number, other: number) {
+  const y = rowY(own) + 4;
+  const otherY = rowY(other) + 4;
+  const clash = Math.abs(y - otherY) < GAP;
+  if (!clash) return y;
+  const shift = (GAP - Math.abs(y - otherY)) / 2;
+  return own >= other ? y - shift : y + shift;
+}
+
 export function TierChart({ tiers }: { tiers: TierSummary[] }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="tier-chart-title" className="h-auto w-full">
@@ -58,8 +69,8 @@ export function TierChart({ tiers }: { tiers: TierSummary[] }) {
               strokeDasharray="4 3"
               style={{ stroke: "var(--haiku)" }}
             />
-            <text x={cx + 40} y={rowY(item.refHaiku) + 4} fontSize="11" style={{ fill: "var(--haiku)" }}>
-              Haiku predicted {formatPct(item.refHaiku)}
+            <text x={cx + 40} y={labelY(item.refHaiku, item.refLuna)} fontSize="11" style={{ fill: "var(--haiku)" }}>
+              Haiku {formatPct(item.refHaiku)}
             </text>
             <line
               x1={cx - 36}
@@ -70,8 +81,8 @@ export function TierChart({ tiers }: { tiers: TierSummary[] }) {
               strokeDasharray="4 3"
               style={{ stroke: "var(--luna)" }}
             />
-            <text x={cx + 40} y={rowY(item.refLuna) + 4} fontSize="11" style={{ fill: "var(--luna)" }}>
-              Luna predicted {formatPct(item.refLuna)}
+            <text x={cx + 40} y={labelY(item.refLuna, item.refHaiku)} fontSize="11" style={{ fill: "var(--luna)" }}>
+              Luna {formatPct(item.refLuna)}
             </text>
             <text x={cx} y={H - 16} textAnchor="middle" fontSize="13" style={{ fill: "var(--ink)" }}>
               {`${label[name]} (n=${item.n})`}

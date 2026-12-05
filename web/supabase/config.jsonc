@@ -1,0 +1,13 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "pointbreak",
+  "auth": {
+    "site_url": "https://pointbreak-five.vercel.app",
+    "additional_redirect_urls": [
+      "https://pointbreak-five.vercel.app/auth/callback",
+      "http://localhost:3000/auth/callback",
+      "http://localhost:3417/auth/callback"
+    ],
+    "minimum_password_length": 8
+  }
+}

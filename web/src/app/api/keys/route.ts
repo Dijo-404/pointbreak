@@ -1,3 +1,4 @@
+import { OPENROUTER_BASE } from "@/lib/eval/openrouter";
 import { NextResponse, type NextRequest } from "next/server";
 import { encrypt } from "@/lib/crypto";
 import { fail, readBody } from "@/lib/http";
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (label.length < 1 || label.length > 60) return fail(400, "Label must be 1 to 60 characters.");
   if (key.length < 8 || key.length > 300) return fail(400, "Key must be 8 to 300 characters.");
 
-  const check = await fetch("https://openrouter.ai/api/v1/key", {
+  const check = await fetch(`${OPENROUTER_BASE}/key`, {
     headers: { Authorization: `Bearer ${key}` },
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);

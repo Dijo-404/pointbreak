@@ -1,4 +1,5 @@
-const URL = "https://openrouter.ai/api/v1/chat/completions";
+export const OPENROUTER_BASE = process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
+const URL = `${OPENROUTER_BASE}/chat/completions`;
 
 export class ProviderError extends Error {
   constructor(readonly status: number) {
