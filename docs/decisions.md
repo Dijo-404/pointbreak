@@ -101,3 +101,11 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **PipeNet:** `answer` now raises `ValueError` for a question that is not the formal one or a stretch question, instead of ignoring the text. Every caller in the repository passes a stored task question. The default `question_types=("reach",)` is byte-identical to before (tested).
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)
+
+## Laya cross-check: code only
+
+- **Answer:** `attribution/laya.py` is implemented and tested with a fake predictor. It was not run on the real model, so there is no `reports/laya_checks.json` and no Laya result is used in the README, the deck or the explanation.
+- **Why:** running it needs the `laya` package and a checkpoint download of the 421M-parameter model, which was not approved for this run. The model card gives repo `convaiinnovations/laya`, revision `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`, licence Apache 2.0. The card's `Router()` takes no revision argument, so the revision is recorded in the report but not enforced at load time.
+- **Lock:** the `laya` extra adds 46 packages (the torch stack) to `uv.lock`. The pins of every package in the default install are unchanged, and `uv lock --check` passes.
+- **Date:** 2026-12-05
+- **Checked by:** Dijo-404 (via Claude Code)
