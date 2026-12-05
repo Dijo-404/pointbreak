@@ -1,8 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { animate, utils } from "animejs";
 import { ButtonLink, Button, Card, Eyebrow, Notice, PageHeader } from "@/components/ui";
 import { RunResults } from "@/components/app/RunResults";
+import { Tween } from "@/components/app/Tween";
+import { Reel } from "@/components/ui/Reel";
+import { prefersReducedMotion } from "@/lib/motion";
 import { RunStatusBadge } from "@/components/app/StatusBadge";
 import { api, errorMessage } from "@/components/app/api";
 import { formatUsd, scopeLabel } from "@/components/app/format";
@@ -23,6 +27,25 @@ export function RunRunner({ runId }: { runId: string }) {
   const [running, setRunning] = useState(false);
   const stopRef = useRef(false);
   const busyRef = useRef(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const seeded = useRef(false);
+  const ready = run !== null;
+  const pct = run && run.n_total > 0 ? Math.round((run.n_done / run.n_total) * 100) : 0;
+
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    if (!seeded.current) {
+      seeded.current = true;
+      utils.set(bar, { scaleX: 0 });
+    }
+    if (prefersReducedMotion()) {
+      utils.set(bar, { scaleX: pct / 100 });
+      return;
+    }
+    const anim = animate(bar, { scaleX: pct / 100, duration: 600, ease: "outExpo" });
+    return () => void anim.pause();
+  }, [ready, pct]);
 
   const load = useCallback(async () => {
     try {
@@ -124,7 +147,6 @@ export function RunRunner({ runId }: { runId: string }) {
   }
 
   const total = run.n_total;
-  const pct = total > 0 ? Math.round((run.n_done / total) * 100) : 0;
   const capReached = run.error === "budget cap reached";
   const isTerminal = run.status === "cancelled" || run.status === "failed";
   const canRun = remaining.length > 0 && !isTerminal && !capReached;
@@ -160,14 +182,14 @@ export function RunRunner({ runId }: { runId: string }) {
               <div>
                 <Eyebrow>Tasks done</Eyebrow>
                 <p className="tabnum font-display mt-2 text-4xl">
-                  {run.n_done}
+                  <Reel value={String(run.n_done)} />
                   <span className="text-mute"> of {total}</span>
                 </p>
               </div>
               <div>
                 <Eyebrow>Spend vs cap</Eyebrow>
                 <p className="tabnum font-display mt-2 text-4xl">
-                  {formatUsd(run.spent_usd)}
+                  <Tween value={run.spent_usd} format={formatUsd} />
                   <span className="text-mute"> of {formatUsd(run.max_usd)}</span>
                 </p>
               </div>
@@ -201,7 +223,7 @@ export function RunRunner({ runId }: { runId: string }) {
             aria-valuenow={run.n_done}
             className="mt-6 h-1.5 overflow-hidden rounded-full bg-surface-3"
           >
-            <div className="h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${pct}%` }} />
+            <div ref={barRef} className="h-full origin-left rounded-full bg-ink" />
           </div>
 
           {running ? (

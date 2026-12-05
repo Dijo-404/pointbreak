@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cx } from "@/components/ui";
+import { onGo } from "@/lib/scroll";
 
 export function Contents({ items, label = "Contents" }: { items: Array<{ id: string; label: string }>; label?: string }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
@@ -27,13 +28,21 @@ export function Contents({ items, label = "Contents" }: { items: Array<{ id: str
   }, [items]);
 
   return (
-    <nav aria-label={label} className="no-print mb-8 lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:self-start">
+    <nav
+      aria-label={label}
+      data-lenis-prevent
+      className="no-print mb-8 lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:self-start"
+    >
       <p className="eyebrow mb-3">{label}</p>
       <ol className="flex flex-wrap gap-x-4 gap-y-1 text-sm lg:flex-col lg:gap-0">
         {items.map((i) => (
           <li key={i.id}>
             <a
               href={`#${i.id}`}
+              onClick={(e) => {
+                onGo(i.id)(e);
+                if (e.defaultPrevented) setActive(i.id);
+              }}
               aria-current={active === i.id ? "location" : undefined}
               className={cx(
                 "block py-1 transition-colors lg:border-l-2 lg:pl-3",

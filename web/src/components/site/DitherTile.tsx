@@ -6,7 +6,7 @@ import { canHover, clamp, prefersReducedMotion } from "@/lib/motion";
 
 const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
 const LO = [14, 15, 17];
-const HI = [176, 182, 192];
+const HI = [104, 110, 120];
 const hash = (x: number, y: number) => {
   let h = (x * 374761393 + y * 668265263) | 0;
   h = (h ^ (h >>> 13)) * 1274126177;
@@ -42,7 +42,7 @@ export function DitherTile({ children, className }: { children: ReactNode; class
       if (!img.naturalWidth) return;
       cv.width = w;
       cv.height = h;
-      cell = Math.max(2, Math.round(2 * dpr));
+      cell = Math.round(3 * dpr);
       cols = Math.ceil(w / cell);
       rows = Math.ceil(h / cell);
       const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
@@ -54,17 +54,15 @@ export function DitherTile({ children, className }: { children: ReactNode; class
       noise = new Float32Array(cols * rows);
       for (let cy = 0; cy < rows; cy++) {
         for (let cx = 0; cx < cols; cx++) {
-          let sum = 0;
-          let n = 0;
+          let darkest = 255;
           for (let y = cy * cell; y < Math.min(h, (cy + 1) * cell); y++) {
             for (let x = cx * cell; x < Math.min(w, (cx + 1) * cell); x++) {
               const i = (y * w + x) * 4;
-              sum += 0.299 * src.data[i] + 0.587 * src.data[i + 1] + 0.114 * src.data[i + 2];
-              n++;
+              darkest = Math.min(darkest, 0.299 * src.data[i] + 0.587 * src.data[i + 1] + 0.114 * src.data[i + 2]);
             }
           }
-          const ink = 1 - sum / n / 255;
-          const on = ink * ink * 1.15 > BAYER[(cx & 7) + (cy & 7) * 8] / 64;
+          const ink = clamp((1 - darkest / 255 - 0.2) / 0.5, 0, 1);
+          const on = ink > 0.06 && ink * 0.92 > BAYER[(cx & 7) + (cy & 7) * 8] / 64;
           const c = on ? HI : LO;
           for (let y = cy * cell; y < Math.min(h, (cy + 1) * cell); y++) {
             for (let x = cx * cell; x < Math.min(w, (cx + 1) * cell); x++) {

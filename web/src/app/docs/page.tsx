@@ -1,10 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Contents } from "@/components/data/Contents";
 import { citation, meta } from "@/components/data/ledger";
 import { ButtonLink, EvidenceTag, Fig } from "@/components/ui";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { ScrambleTitle } from "@/components/site/ScrambleTitle";
+import { Reveal } from "@/components/site/Reveal";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { allTasks } from "@/lib/bench";
 import { getUser } from "@/lib/supabase/server";
@@ -31,6 +34,14 @@ const toc = [
 ];
 
 const h2 = "font-display text-2xl tracking-tight scroll-mt-6";
+
+function Section({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-6">
+      <Reveal>{children}</Reveal>
+    </section>
+  );
+}
 const p = "mt-3 max-w-3xl leading-relaxed";
 const list = "mt-3 list-disc space-y-2 pl-5";
 
@@ -56,8 +67,8 @@ export default async function DocsPage() {
           <Contents items={toc} label="On this page" />
 
           <article className="min-w-0 space-y-12 pb-10">
-            <section id="what" className="scroll-mt-6">
-              <h2 className={h2}>What a pointbreak is</h2>
+            <Section id="what">
+              <ScrambleTitle className={h2}>What a pointbreak is</ScrambleTitle>
               <p className={p}>
                 A pointbreak is the difficulty at which a model stops getting a task right half the time. We draw
                 pipe-network images, ask which fixtures get water, and raise the difficulty until accuracy falls to 50
@@ -73,7 +84,7 @@ export default async function DocsPage() {
                     alt="Example benchmark task: a pipe network with water sources, valves, fixtures and overpasses."
                     width={1024}
                     height={1024}
-                    loading="lazy"
+                    priority
                     className="aspect-square w-full rounded-xl border border-line bg-white object-contain"
                   />
                   <figcaption className="mt-3">
@@ -81,10 +92,10 @@ export default async function DocsPage() {
                   </figcaption>
                 </figure>
               ) : null}
-            </section>
+            </Section>
 
-            <section id="dials" className="scroll-mt-6">
-              <h2 className={h2}>The three dials</h2>
+            <Section id="dials">
+              <ScrambleTitle className={h2}>The three dials</ScrambleTitle>
               <ul className={list}>
                 <li>
                   <strong>Pipe count</strong> runs from {r.nPipes[0]} to {r.nPipes[1]} pipes in the network.
@@ -98,10 +109,10 @@ export default async function DocsPage() {
                   to {r.degradation[1]} (full).
                 </li>
               </ul>
-            </section>
+            </Section>
 
-            <section id="answers" className="scroll-mt-6">
-              <h2 className={h2}>How answers are computed</h2>
+            <Section id="answers">
+              <ScrambleTitle className={h2}>How answers are computed</ScrambleTitle>
               <p className={p}>
                 The generator places water sources, valves, fixtures and overpasses. Water spreads along the pipes
                 from the source. A valve that is closed blocks flow. The answer is the set of fixtures reached by water.
@@ -110,19 +121,19 @@ export default async function DocsPage() {
                 The model sees the image and the question, then replies with its reasoning and a final line such as
                 <code className="mx-1 font-mono text-sm">ANSWER: F2, F5</code>.
               </p>
-            </section>
+            </Section>
 
-            <section id="scoring" className="scroll-mt-6">
-              <h2 className={h2}>Scoring</h2>
+            <Section id="scoring">
+              <ScrambleTitle className={h2}>Scoring</ScrambleTitle>
               <p className={p}>
                 An answer is correct when its fixture list matches the key exactly. A reply with no readable final line
                 is a parse failure, and it counts as wrong. Intervals use the Wilson method for accuracy and a fitted
                 logistic curve for pointbreaks.
               </p>
-            </section>
+            </Section>
 
-            <section id="tiers" className="scroll-mt-6">
-              <h2 className={h2}>Tiers and twins</h2>
+            <Section id="tiers">
+              <ScrambleTitle className={h2}>Tiers and twins</ScrambleTitle>
               <p className={p}>
                 Tasks are sorted by the reference models&apos; predicted accuracy. Easy tasks have a predicted accuracy of{" "}
                 {t.easyMin} or higher. Frontier tasks fall between {t.frontierLow} and {t.frontierHigh}. Beyond tasks are{" "}
@@ -132,10 +143,10 @@ export default async function DocsPage() {
                 Each Frontier task has a twin: the same scene with one valve flipped. Twins test whether a model reads
                 the flipped valve.
               </p>
-            </section>
+            </Section>
 
-            <section id="evidence" className="scroll-mt-6">
-              <h2 className={h2}>Reading the evidence labels</h2>
+            <Section id="evidence">
+              <ScrambleTitle className={h2}>Reading the evidence labels</ScrambleTitle>
               <p className={p}>
                 Each number in the results ledger carries one label. The label says how the number was obtained, so you
                 can judge how much weight it can bear.
@@ -169,10 +180,10 @@ export default async function DocsPage() {
                   </dd>
                 </div>
               </dl>
-            </section>
+            </Section>
 
-            <section id="cite" className="scroll-mt-6">
-              <h2 className={h2}>How to cite the benchmark</h2>
+            <Section id="cite">
+              <ScrambleTitle className={h2}>How to cite the benchmark</ScrambleTitle>
               <p className={p}>
                 Cite the version, the config hash and the seed together with the results. The results file has no
                 separate version field, so the git commit is the version. Use these values from{" "}
@@ -187,7 +198,7 @@ export default async function DocsPage() {
                 <dd className="tabnum">{meta.seed}</dd>
               </dl>
               <p className="mt-4 text-sm text-mute">Suggested citation:</p>
-              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg border border-line bg-card p-4 font-mono text-xs">
+              <pre data-lenis-prevent className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-line bg-card p-4 font-mono text-xs">
                 {citation}
               </pre>
               <div className="mt-4">
@@ -195,10 +206,10 @@ export default async function DocsPage() {
                   Go to the results ledger, where the citation can be copied
                 </Link>
               </div>
-            </section>
+            </Section>
 
-            <section id="run" className="scroll-mt-6">
-              <h2 className={h2}>How to run your model</h2>
+            <Section id="run">
+              <ScrambleTitle className={h2}>How to run your model</ScrambleTitle>
               <ol className="mt-3 list-decimal space-y-3 pl-5">
                 <li>
                   <strong>Add a key.</strong> Paste an OpenRouter API key on the keys page. It is checked before it is
@@ -213,19 +224,19 @@ export default async function DocsPage() {
                   the answer and the reference.
                 </li>
               </ol>
-            </section>
+            </Section>
 
-            <section id="report" className="scroll-mt-6">
-              <h2 className={h2}>How the report is built</h2>
+            <Section id="report">
+              <ScrambleTitle className={h2}>How the report is built</ScrambleTitle>
               <p className={p}>
                 The report is made from your run&apos;s stored results only. It lists accuracy with intervals, tier
                 results, twin pairs, parse failures, cost and latency. You can download it as Markdown or HTML, and you
                 can save it to your account.
               </p>
-            </section>
+            </Section>
 
-            <section id="keys" className="scroll-mt-6">
-              <h2 className={h2}>How API keys are handled</h2>
+            <Section id="keys">
+              <ScrambleTitle className={h2}>How API keys are handled</ScrambleTitle>
               <ul className={list}>
                 <li>Keys are encrypted at rest with AES-256-GCM before they are stored.</li>
                 <li>Keys are used only on the server, and only to call the model you pick.</li>
@@ -233,10 +244,10 @@ export default async function DocsPage() {
                 <li>You can delete a key at any time, and its stored value is removed.</li>
                 <li>Each run has a spend cap. When spend reaches the cap, the run pauses.</li>
               </ul>
-            </section>
+            </Section>
 
-            <section id="limits" className="scroll-mt-6">
-              <h2 className={h2}>Limitations</h2>
+            <Section id="limits">
+              <ScrambleTitle className={h2}>Limitations</ScrambleTitle>
               <ul className={list}>
                 <li>Parse failures count as wrong.</li>
                 <li>The benchmark has one task family and two reference models.</li>
@@ -244,15 +255,15 @@ export default async function DocsPage() {
                 <li>The intervals on the pointbreaks overlap, so they are estimates, not measured thresholds.</li>
                 <li>Model-written text, such as failure summaries, has not yet been checked by a person.</li>
               </ul>
-            </section>
+            </Section>
 
-            <section id="offline" className="scroll-mt-6">
-              <h2 className={h2}>Reproduce offline</h2>
+            <Section id="offline">
+              <ScrambleTitle className={h2}>Reproduce offline</ScrambleTitle>
               <p className={p}>
                 Reproduce the offline run in a container with no network access. Build the image, then run it with
                 networking turned off:
               </p>
-              <pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-card p-4 font-mono text-sm">
+              <pre data-lenis-prevent className="mt-3 overflow-x-auto rounded-lg border border-line bg-card p-4 font-mono text-sm">
                 {`docker build -t pointbreak .
 docker run --rm --network none pointbreak`}
               </pre>
@@ -261,7 +272,7 @@ docker run --rm --network none pointbreak`}
                   See the results
                 </ButtonLink>
               </div>
-            </section>
+            </Section>
           </article>
         </div>
       </main>

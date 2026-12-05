@@ -101,7 +101,7 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
               <label
                 key={option.value}
                 className={cx(
-                  "block cursor-pointer rounded-xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+                  "block cursor-pointer rounded-xl border p-4 transition-colors duration-200 ease-out has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
                   selected ? "border-ink/60 bg-surface-2" : "border-line bg-card hover:border-line-strong",
                 )}
               >

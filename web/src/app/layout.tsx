@@ -1,10 +1,21 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
+import { CommandPalette } from "@/components/site/CommandPalette";
 import { Pointer } from "@/components/site/Pointer";
+import { ScrollMeter } from "@/components/site/ScrollMeter";
+import { SmoothScroll } from "@/components/site/SmoothScroll";
+import { buildCommands } from "@/lib/commands";
+import { getUser } from "@/lib/supabase/server";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistPixel = localFont({
+  src: "./fonts/GeistPixel-Square.woff2",
+  variable: "--font-pixel",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Pointbreak: where vision models break on pipe networks",
@@ -12,21 +23,25 @@ export const metadata: Metadata = {
     "Find the exact difficulty where a multimodal model stops reading pipe-network images correctly. Answers come from graph reachability in code.",
 };
 
-const introScript = `(function(){var d=document.documentElement;try{if(location.pathname==="/"&&!sessionStorage.getItem("pb-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="on";setTimeout(function(){if(d.dataset.intro==="on"||d.dataset.intro==="reveal")d.dataset.intro="done"},7000)}}catch(e){}})()`;
+const introScript = `(function(){var d=document.documentElement;try{if(location.pathname==="/"&&!sessionStorage.getItem("pb-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="on";setTimeout(function(){if(d.dataset.intro==="on"||d.dataset.intro==="reveal")d.dataset.intro="done"},6500)}}catch(e){}})()`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const signedIn = Boolean(await getUser());
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${geistPixel.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <SmoothScroll />
         {children}
         <Pointer />
+        <ScrollMeter />
+        <CommandPalette commands={buildCommands(signedIn)} />
       </body>
     </html>
   );

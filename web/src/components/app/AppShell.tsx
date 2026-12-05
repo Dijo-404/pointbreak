@@ -1,34 +1,35 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, Logo } from "@/components/ui";
+import { NavLinks, PaletteKey, useScrolled } from "@/components/site/NavLinks";
+import { navItems } from "@/components/site/navItems";
 
-const navLinks = [
-  { href: "/app", label: "Runs" },
-  { href: "/app/keys", label: "Keys" },
-  { href: "/results", label: "Results" },
-  { href: "/docs", label: "Docs" },
-];
-
-const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 export function AppShell({ email, children }: { email: string; children: ReactNode }) {
+  const scrolled = useScrolled();
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-8">
-            <Link href="/" aria-label="Pointbreak home" className={`text-[15px] ${focus}`}>
-              <Logo />
-            </Link>
-            <nav aria-label="Main" className="flex items-center gap-5 text-sm">
-              {navLinks.map((link) => (
-                <Link key={link.href} href={link.href} className={`text-mute hover:text-ink ${focus}`}>
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
+      <header
+        className={`sticky top-0 z-20 border-b transition-[background-color,border-color] duration-300 ${
+          scrolled ? "border-line bg-paper/70 backdrop-blur-md" : "border-transparent"
+        }`}
+      >
+        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
+          <Link
+            href="/"
+            aria-label="Pointbreak home"
+            className={`inline-flex h-9 items-center justify-self-start rounded-full border border-line px-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper ${focus}`}
+          >
+            <Logo />
+          </Link>
+          <div className="col-span-2 row-start-2 flex justify-center md:col-span-1 md:col-start-2 md:row-start-auto">
+            <NavLinks items={navItems(true)} />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-self-end gap-2">
+            <PaletteKey />
             <details className="relative">
               <summary
                 className={`cursor-pointer list-none rounded-lg border border-line px-3 py-1.5 text-sm text-mute hover:border-line-strong hover:text-ink ${focus}`}

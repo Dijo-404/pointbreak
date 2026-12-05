@@ -5,16 +5,16 @@ let lenis: Lenis | null = null;
 
 export function initScroll() {
   if (lenis || typeof window === "undefined" || prefersReducedMotion()) return () => {};
-  const instance = new Lenis({ lerp: 0.11, smoothWheel: true, wheelMultiplier: 0.9 });
+  const instance = new Lenis({
+    lerp: 0.11,
+    smoothWheel: true,
+    wheelMultiplier: 0.9,
+    autoRaf: true,
+    prevent: (node) =>
+      document.documentElement.dataset.intro === "on" || node.closest("dialog[open], [data-lenis-prevent]") !== null,
+  });
   lenis = instance;
-  let raf = 0;
-  const tick = (t: number) => {
-    instance.raf(t);
-    raf = requestAnimationFrame(tick);
-  };
-  raf = requestAnimationFrame(tick);
   return () => {
-    cancelAnimationFrame(raf);
     instance.destroy();
     if (lenis === instance) lenis = null;
   };

@@ -1,3 +1,9 @@
+"use client";
+
+import { useRef } from "react";
+import { animate, stagger, svg, utils } from "animejs";
+import { useEnter } from "./useEnter";
+
 export type PlotRow = {
   label: string;
   value: number;
@@ -9,6 +15,29 @@ export type PlotRow = {
 
 const W = 480;
 const PAD = 12;
+
+const rowsOf = (el: Element) => Array.from(el.querySelectorAll<SVGSVGElement>("[data-row]"));
+const whiskersOf = (row: Element) => svg.createDrawable(row.querySelectorAll("[data-whisker]"));
+
+function hidePlot(el: HTMLElement) {
+  for (const row of rowsOf(el)) utils.set(whiskersOf(row), { draw: "0 0" });
+  const bars = el.querySelectorAll("[data-bar]");
+  const dots = el.querySelectorAll("[data-dot]");
+  if (bars.length) utils.set(bars, { scaleX: 0 });
+  if (dots.length) utils.set(dots, { scale: 0 });
+}
+
+function playPlot(el: HTMLElement) {
+  const bars = el.querySelectorAll("[data-bar]");
+  const dots = el.querySelectorAll("[data-dot]");
+  return [
+    ...rowsOf(el).map((row, i) =>
+      animate(whiskersOf(row), { draw: ["0 0", "0 1"], duration: 700, ease: "inOutQuad", delay: i * 70 }),
+    ),
+    ...(bars.length ? [animate(bars, { scaleX: [0, 1], duration: 700, ease: "outExpo", delay: stagger(70) })] : []),
+    ...(dots.length ? [animate(dots, { scale: [0, 1], duration: 500, ease: "outExpo", delay: stagger(70, { start: 250 }) })] : []),
+  ];
+}
 
 export function IntervalPlot({
   rows,
@@ -25,29 +54,45 @@ export function IntervalPlot({
   zero?: boolean;
   bars?: boolean;
 }) {
+  const root = useRef<HTMLDivElement>(null);
   const x = (v: number) => PAD + ((v - min) / (max - min)) * (W - 2 * PAD);
+  useEnter(root, hidePlot, playPlot);
 
   return (
-    <div className="space-y-2">
+    <div ref={root} className="space-y-2">
       {rows.map((r) => (
         <div key={r.label} className="grid grid-cols-[8.5rem_1fr] items-center gap-3 sm:grid-cols-[12rem_1fr]">
           <div className="text-sm">
             {r.label}
             <span className="tabnum block text-xs text-mute">{r.text}</span>
           </div>
-          <svg viewBox={`0 0 ${W} 28`} className="h-7 w-full" role="img" aria-label={`${r.label}: ${r.text}`}>
+          <svg data-row viewBox={`0 0 ${W} 28`} className="h-7 w-full" role="img" aria-label={`${r.label}: ${r.text}`}>
             {zero ? (
               <line x1={x(0)} x2={x(0)} y1={0} y2={28} strokeDasharray="3 3" style={{ stroke: "var(--mute)" }} />
             ) : null}
             {bars ? (
-              <rect x={x(min)} y={6} width={x(r.value) - x(min)} height={16} fillOpacity={0.25} style={{ fill: r.color }} />
+              <rect
+                data-bar
+                x={x(min)}
+                y={6}
+                width={x(r.value) - x(min)}
+                height={16}
+                fillOpacity={0.25}
+                style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "left center" }}
+              />
             ) : null}
             <g strokeWidth={2} style={{ stroke: r.color }}>
-              <line x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} />
-              <line x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} />
-              <line x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} />
+              <line data-whisker x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} />
+              <line data-whisker x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} />
+              <line data-whisker x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} />
             </g>
-            <circle cx={x(r.value)} cy={14} r={4} style={{ fill: r.color }} />
+            <circle
+              data-dot
+              cx={x(r.value)}
+              cy={14}
+              r={4}
+              style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "center" }}
+            />
           </svg>
         </div>
       ))}

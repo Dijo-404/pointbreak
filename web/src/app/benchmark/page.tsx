@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { BenchExplorer } from "@/components/data/BenchExplorer";
 import { MetaBar } from "@/components/data/MetaBar";
@@ -5,6 +6,7 @@ import { TaskDetail } from "@/components/data/TaskDetail";
 import type { PublicTask } from "@/components/data/types";
 import { Notice } from "@/components/ui";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { ScrambleTitle } from "@/components/site/ScrambleTitle";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { allTasks } from "@/lib/bench";
 import { getUser } from "@/lib/supabase/server";
@@ -70,22 +72,23 @@ export default async function BenchmarkPage({
           ]}
         />
 
-        <section id="explorer" aria-labelledby="explorer-title" className="scroll-mt-6 space-y-5">
-          <h2 id="explorer-title" className="font-display text-2xl">Tasks</h2>
+        {taskId ? (
+          <section id="detail" aria-labelledby="detail-title" className="scroll-mt-32 space-y-5 md:scroll-mt-24">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <ScrambleTitle id="detail-title" className="font-display text-2xl">Task detail</ScrambleTitle>
+              <Link href="/benchmark#explorer" className="text-sm text-mute underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink hover:decoration-ink">
+                Back to all tasks
+              </Link>
+            </div>
+            {main ? <TaskDetail main={main} twin={twin} /> : <Notice tone="bad">That task was not found.</Notice>}
+          </section>
+        ) : null}
+
+        <section id="explorer" aria-labelledby="explorer-title" className="scroll-mt-24 space-y-5">
+          <ScrambleTitle id="explorer-title" className="font-display text-2xl">Tasks</ScrambleTitle>
           <Suspense fallback={<p className="text-sm text-mute">Loading tasks</p>}>
             <BenchExplorer tasks={rows} />
           </Suspense>
-        </section>
-
-        <section id="detail" aria-labelledby="detail-title" className="scroll-mt-6 space-y-5">
-          <h2 id="detail-title" className="font-display text-2xl">Task detail</h2>
-          {!picked ? (
-            <Notice>Pick a task above to see its image, its answer and its twin.</Notice>
-          ) : !main ? (
-            <Notice tone="bad">That task was not found.</Notice>
-          ) : (
-            <TaskDetail main={main} twin={twin} />
-          )}
         </section>
       </main>
       <SiteFooter />

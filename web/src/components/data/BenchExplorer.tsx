@@ -3,13 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { animate, stagger, utils } from "animejs";
 import { Badge, Button, Card, Segmented, cx } from "@/components/ui";
+import { prefersReducedMotion } from "@/lib/motion";
 import type { Tier } from "@/lib/types";
 import { saveText, toCsv } from "./download";
 import type { PublicTask } from "./types";
 
 type View = "grid" | "table";
+const ENTER = 24;
 type TierFilter = "all" | Tier;
 type SortKey = "id" | "tier" | "pipes" | "crossing" | "degradation" | "valves" | "fixtures" | "haiku" | "luna";
 
@@ -51,11 +54,19 @@ function PredictedBar({ value, color, name }: { value: number; color: string; na
   return (
     <div className="flex items-center gap-2">
       <div role="img" aria-label={`${name} predicted accuracy ${pct(value)}`} className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-3">
-        <div className="h-full rounded-full" style={{ width: pct(value), background: color }} />
+        <div data-fill className="h-full rounded-full" style={{ width: pct(value), background: color, transformOrigin: "0 50%" }} />
       </div>
       <span className="w-9 text-right">{pct(value)}</span>
     </div>
   );
+}
+
+function playCards(cards: HTMLElement[], fade: boolean) {
+  const fills = cards.flatMap((c) => Array.from(c.querySelectorAll<HTMLElement>("[data-fill]")));
+  utils.set(cards, fade ? { opacity: 0, translateY: 12 } : { translateY: 12 });
+  utils.set(fills, { scaleX: 0 });
+  animate(cards, { ...(fade ? { opacity: 1 } : {}), translateY: 0, duration: 500, ease: "outExpo", delay: stagger(40) });
+  animate(fills, { scaleX: 1, duration: 600, ease: "outExpo", delay: stagger(40, { start: 200 }) });
 }
 
 export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
@@ -69,6 +80,11 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
   const dir = params.get("dir") === "desc" ? "desc" : "asc";
   const [draft, setDraft] = useState(params.get("q") ?? "");
   const timer = useRef<number | undefined>(undefined);
+  const wrap = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLUListElement>(null);
+  const seen = useRef(new Set<string>());
+  const waiting = useRef<HTMLElement[]>([]);
+  const entered = useRef(false);
 
   const update = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params.toString());
@@ -101,6 +117,45 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
     });
   }, [tasks, tier, draft, sort, dir]);
 
+  useEffect(() => {
+    const list = grid.current;
+    if (!list || prefersReducedMotion()) return;
+    const fresh = (Array.from(list.children) as HTMLElement[])
+      .slice(0, ENTER)
+      .filter((c) => !seen.current.has(c.dataset.id ?? ""));
+    if (!fresh.length) return;
+    fresh.forEach((c) => seen.current.add(c.dataset.id ?? ""));
+    if (entered.current) {
+      playCards(fresh, true);
+      return;
+    }
+    if (list.getBoundingClientRect().top >= window.innerHeight * 0.92) {
+      utils.set(fresh, { opacity: 0 });
+      waiting.current.push(...fresh);
+      return;
+    }
+    entered.current = true;
+    playCards(fresh, false);
+  }, [shown, view]);
+
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        if (entered.current) return;
+        entered.current = true;
+        if (waiting.current.length) playCards(waiting.current, true);
+        waiting.current = [];
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const detailHref = (id: string) => {
     const next = new URLSearchParams(params.toString());
     next.set("task", id);
@@ -118,7 +173,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
     );
 
   return (
-    <div className="space-y-6">
+    <div ref={wrap} className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-end gap-3">
           <Segmented
@@ -167,9 +222,9 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
       </div>
 
       {view === "grid" ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((t) => (
-            <li key={t.id}>
+            <li key={t.id} data-id={t.id}>
               <Link href={detailHref(t.id)} data-cursor="Open task" className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                 <Card className="flex h-full flex-col gap-3 p-4 transition-colors group-hover:border-line-strong">
                   <Image
@@ -214,7 +269,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
           ))}
         </ul>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line">
+        <div data-lenis-prevent className="overflow-x-auto rounded-xl border border-line">
           <table className="tabnum w-full min-w-[60rem] text-left text-sm">
             <caption className="sr-only">Benchmark tasks, sortable by column</caption>
             <thead className="bg-surface-2 text-xs font-medium text-mute">

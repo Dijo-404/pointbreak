@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ButtonLink, Eyebrow, Fig, Frame, PageHeader, Stat } from "@/components/ui";
 import { RunStatusBadge } from "@/components/app/StatusBadge";
+import { Grow, Stagger } from "@/components/app/Enter";
+import { Reel } from "@/components/ui/Reel";
 import { formatDate, formatPct, formatUsd, scopeLabel } from "@/components/app/format";
 import { getReviewRows, listRuns } from "@/lib/runs";
 import { summarizeRun } from "@/lib/summary";
@@ -30,10 +32,10 @@ export default async function RunsPage() {
       />
 
       <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Runs" value={runs.length} />
-        <Stat label="Finished" value={finished.length} />
-        <Stat label="Spent" value={formatUsd(spent)} />
-        <Stat label="Best finished run" value={formatPct(best)} sub="Overall accuracy" />
+        <Stat label="Runs" value={<Reel value={String(runs.length)} />} />
+        <Stat label="Finished" value={<Reel value={String(finished.length)} />} />
+        <Stat label="Spent" value={<Reel value={formatUsd(spent)} />} />
+        <Stat label="Best finished run" value={<Reel value={formatPct(best)} />} sub="Overall accuracy" />
       </div>
 
       {runs.length === 0 ? (
@@ -84,8 +86,8 @@ export default async function RunsPage() {
                 <th scope="col" className="eyebrow px-4 py-3 font-normal">Date</th>
               </tr>
             </thead>
-            <tbody>
-              {runs.map((run) => {
+            <Stagger as="tbody">
+              {runs.map((run, index) => {
                 const acc = accuracy.get(run.id) ?? null;
                 return (
                   <tr key={run.id} className="border-b border-line last:border-0 hover:bg-surface-2">
@@ -109,7 +111,7 @@ export default async function RunsPage() {
                         <div className="flex items-center justify-end gap-3">
                           <span className="tabnum">{formatPct(acc)}</span>
                           <span aria-hidden="true" className="h-1 w-16 overflow-hidden rounded-full bg-surface-3">
-                            <span className="block h-full rounded-full bg-yours" style={{ width: `${acc * 100}%` }} />
+                            <Grow className="h-full rounded-full bg-yours" style={{ width: `${acc * 100}%` }} delay={200 + index * 40} />
                           </span>
                         </div>
                       )}
@@ -119,7 +121,7 @@ export default async function RunsPage() {
                   </tr>
                 );
               })}
-            </tbody>
+            </Stagger>
           </table>
         </div>
       )}

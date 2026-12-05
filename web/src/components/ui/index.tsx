@@ -140,7 +140,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span data-logo className={cx("inline-flex items-center gap-[0.5em] font-medium", className)}>
       <Mark className="size-[1.35em]" />
-      Pointbreak
+      <span className="font-pixel">Pointbreak</span>
     </span>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Card, Logo } from "@/components/ui";
+import { Stagger } from "@/components/app/Enter";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
 
@@ -24,14 +25,14 @@ export function AuthFrame({ title, footer, children }: { title: string; footer: 
             <span className="text-ink">Ask a model the same pipe-network questions.</span>{" "}
             <span className="text-mute">Score every answer, keep every reply, and check the numbers yourself.</span>
           </p>
-          <ul className="mt-12 divide-y divide-line border-y border-line text-sm">
+          <Stagger as="ul" className="mt-12 divide-y divide-line border-y border-line text-sm">
             {specs.map(([name, detail]) => (
               <li key={name} className="grid grid-cols-[8.5rem_1fr] gap-4 py-3">
                 <span className="text-ink">{name}</span>
                 <span className="text-mute">{detail}</span>
               </li>
             ))}
-          </ul>
+          </Stagger>
         </section>
 
         <div className="w-full max-w-md justify-self-center lg:justify-self-end">

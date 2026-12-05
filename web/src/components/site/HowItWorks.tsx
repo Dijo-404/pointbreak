@@ -1,3 +1,10 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { createTimeline, spring, stagger, svg, utils } from "animejs";
+import { ScrambleTitle } from "@/components/site/ScrambleTitle";
+import { prefersReducedMotion } from "@/lib/motion";
+
 const steps = [
   {
     title: "Generate",
@@ -47,18 +54,62 @@ const steps = [
 ];
 
 export function HowItWorks() {
+  const list = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const el = list.current;
+    if (!el || prefersReducedMotion() || el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+    const columns = Array.from(el.querySelectorAll("svg")).map((art, col) => {
+      const geo = Array.from(art.querySelectorAll<SVGGeometryElement>("path,rect,circle"));
+      const fade = geo.filter((g) => g.hasAttribute("stroke-dasharray") || g.getAttribute("stroke") === "none");
+      const pop = geo.filter((g) => !fade.includes(g) && (g.getAttribute("fill") ?? "none") !== "none");
+      const draw = geo.filter((g) => !fade.includes(g) && !pop.includes(g));
+      pop.forEach((g) => {
+        g.style.transformBox = "fill-box";
+        g.style.transformOrigin = "center";
+      });
+      const drawable = svg.createDrawable(draw);
+      if (drawable.length) utils.set(drawable, { draw: "0 0" });
+      if (pop.length) utils.set(pop, { scale: 0, opacity: 0 });
+      if (fade.length) utils.set(fade, { opacity: 0 });
+      return { col, drawable, pop, fade };
+    });
+
+    let played: ReturnType<typeof createTimeline>[] = [];
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        played = columns.map(({ col, drawable, pop, fade }) => {
+          const at = col * 180;
+          const tl = createTimeline({ defaults: { ease: "inOutQuad" } });
+          if (drawable.length) tl.add(drawable, { draw: ["0 0", "0 1"], duration: 900, delay: stagger(60) }, at);
+          if (pop.length) tl.add(pop, { scale: [0, 1], opacity: [0, 1], duration: 500, ease: spring({ bounce: 0.4, duration: 600 }), delay: stagger(90) }, at + 350);
+          if (fade.length) tl.add(fade, { opacity: [0, 1], duration: 600 }, at + 700);
+          return tl;
+        });
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      played.forEach((tl) => tl.pause());
+    };
+  }, []);
+
   return (
     <section aria-labelledby="how" className="space-y-8">
       <div className="max-w-2xl space-y-3">
-        <h2 id="how" className="font-display text-3xl sm:text-4xl">
+        <ScrambleTitle as="h2" id="how" className="font-display text-3xl sm:text-4xl">
           Generate, search, score.
-        </h2>
+        </ScrambleTitle>
       </div>
-      <ol className="grid gap-5 md:grid-cols-3">
+      <ol ref={list} className="grid gap-5 md:grid-cols-3">
         {steps.map((s) => (
           <li key={s.title} className="space-y-3">
             <div className="frame rounded-sm p-4">{s.art}</div>
-            
+
             <p className="text-sm text-mute">{s.text}</p>
           </li>
         ))}

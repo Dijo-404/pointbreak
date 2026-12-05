@@ -34,7 +34,7 @@ export function Pointer() {
     let last = 0;
 
     const pick = (node: Element | null) => {
-      if (!node || node.closest(FIELD)) return null;
+      if (!node || node.closest(FIELD) || node.closest("[data-no-lens]")) return null;
       return node.closest(TARGET);
     };
 
@@ -54,12 +54,15 @@ export function Pointer() {
       const rects = [...target.getClientRects()];
       const rect = rects.find((r) => pointer.x >= r.left && pointer.x <= r.right && pointer.y >= r.top && pointer.y <= r.bottom) ?? rects[0];
       if (!rect || rect.width > MAX_W || rect.height > MAX_H || rect.width < 2) return (goal.a = 0);
-      const radius = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0;
-      goal.w = rect.width + PAD * 2;
-      goal.h = rect.height + PAD * 2;
+      const style = getComputedStyle(target);
+      const radius = parseFloat(style.borderTopLeftRadius) || 0;
+      const boxed = parseFloat(style.borderTopWidth) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(style.backgroundColor);
+      const pad = boxed ? 0 : PAD;
+      goal.w = rect.width + pad * 2;
+      goal.h = rect.height + pad * 2;
       goal.x = rect.left + rect.width / 2;
       goal.y = rect.top + rect.height / 2;
-      goal.r = Math.min(radius + PAD, goal.h / 2);
+      goal.r = Math.min(radius + pad, goal.h / 2);
       goal.a = 1;
     };
 

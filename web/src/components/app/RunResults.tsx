@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Badge, Card, EvidenceTag, Fig, Select, Stat } from "@/components/ui";
+import { Reel } from "@/components/ui/Reel";
+import { Stagger } from "@/components/app/Enter";
 import { ReviewDialog } from "@/components/app/ReviewDialog";
 import { TierChart } from "@/components/app/TierChart";
 import { formatInterval, formatPct, formatUsd } from "@/components/app/format";
@@ -37,7 +39,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label="Overall accuracy"
-          value={<span className="text-yours">{formatPct(summary.overall.p)}</span>}
+          value={<span className="text-yours"><Reel value={formatPct(summary.overall.p)} /></span>}
           sub={`${summary.correct} of ${summary.n} correct. 95% interval ${formatInterval(summary.overall)}.`}
         />
         {tierOrder.map((name) => {
@@ -46,7 +48,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
             <Stat
               key={name}
               label={`${tierLabel[name]} accuracy`}
-              value={item && item.n > 0 ? formatPct(item.acc.p) : "—"}
+              value={<Reel value={item && item.n > 0 ? formatPct(item.acc.p) : "—"} />}
               sub={item && item.n > 0 ? `${item.correct} of ${item.n}. 95% interval ${formatInterval(item.acc)}.` : "No finished tasks"}
             />
           );
@@ -120,7 +122,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
 
         <Card className="p-6">
           <Fig>Cost, tokens and failures</Fig>
-          <dl className="tabnum mt-4 divide-y divide-line text-sm">
+          <Stagger as="dl" className="tabnum mt-4 divide-y divide-line text-sm">
             <div className="flex justify-between py-2">
               <dt className="text-mute">Cost</dt>
               <dd>{formatUsd(summary.costUsd)}</dd>
@@ -145,7 +147,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
               <dt className="text-mute">Errors</dt>
               <dd>{summary.errors}</dd>
             </div>
-          </dl>
+          </Stagger>
           {summary.tierOrderOk !== null ? (
             <p className="mt-4 text-xs text-mute">
               Tier order {summary.tierOrderOk ? "matches" : "does not match"} the reference models in this run.
@@ -214,7 +216,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                 <th scope="col" className="eyebrow px-4 py-3 font-normal">Parsed answer and stored answer</th>
               </tr>
             </thead>
-            <tbody>
+            <Stagger as="tbody">
               {filtered.map((row) => (
                 <tr
                   key={row.task_id}
@@ -258,7 +260,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                   </td>
                 </tr>
               ))}
-            </tbody>
+            </Stagger>
           </table>
         </div>
       </section>

@@ -1,4 +1,10 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import { animate, createTimeline, spring, stagger, svg, utils } from "animejs";
+import { whenVisible } from "@/components/app/Enter";
 import { formatPct } from "@/components/app/format";
+import { prefersReducedMotion } from "@/lib/motion";
 import type { Tier, TierSummary } from "@/lib/types";
 
 const W = 640;
@@ -15,6 +21,9 @@ const rowY = (value: number) => T + (1 - value) * (H - T - B);
 
 const GAP = 14;
 
+type Playable = { pause: () => unknown };
+type Track = { shown: number; target: number; anim?: Playable };
+
 function labelY(own: number, other: number) {
   const y = rowY(own) + 4;
   const otherY = rowY(other) + 4;
@@ -25,8 +34,74 @@ function labelY(own: number, other: number) {
 }
 
 export function TierChart({ tiers }: { tiers: TierSummary[] }) {
+  const root = useRef<SVGSVGElement>(null);
+  const tracks = useRef(new WeakMap<Element, Record<string, Track>>());
+  const live = useRef(new Set<Track>());
+
+  useLayoutEffect(() => {
+    const svgEl = root.current;
+    if (!svgEl || prefersReducedMotion()) return;
+    const points = Array.from(svgEl.querySelectorAll<SVGElement>('[data-part="point"]'));
+    const whiskers = svg.createDrawable(Array.from(svgEl.querySelectorAll<SVGElement>('[data-part="whisker"]')));
+    const ticks = Array.from(svgEl.querySelectorAll<SVGElement>('[data-part="tick"]'));
+    utils.set(points, { opacity: 0, translateY: -18 });
+    utils.set(ticks, { opacity: 0, translateX: -24 });
+    utils.set(whiskers, { draw: "0 0" });
+    return whenVisible(svgEl, () =>
+      createTimeline({ defaults: { ease: "outExpo" } })
+        .add(whiskers, { draw: ["0 0", "0 1"], duration: 700, delay: stagger(80) }, 0)
+        .add(points, { opacity: [0, 1], translateY: [-18, 0], duration: 600, ease: spring({ bounce: 0.35, duration: 600 }), delay: stagger(80) }, 200)
+        .add(ticks, { opacity: [0, 1], translateX: [-24, 0], duration: 500 }, 500),
+    );
+  }, []);
+
+  useLayoutEffect(() => {
+    const set = live.current;
+    return () => set.forEach((track) => track.anim?.pause());
+  }, []);
+
+  useLayoutEffect(() => {
+    const svgEl = root.current;
+    if (!svgEl) return;
+    const set = live.current;
+    const reduced = prefersReducedMotion();
+    svgEl.querySelectorAll<SVGElement>("[data-tw]").forEach((el) => {
+      const record = tracks.current.get(el) ?? {};
+      tracks.current.set(el, record);
+      for (const attr of (el.dataset.tw ?? "").split(" ")) {
+        const target = Number(el.getAttribute(attr));
+        const track = record[attr];
+        if (!track) {
+          record[attr] = { shown: target, target };
+          continue;
+        }
+        if (track.target === target) continue;
+        track.anim?.pause();
+        track.target = target;
+        if (reduced) {
+          track.shown = target;
+          el.setAttribute(attr, String(target));
+          continue;
+        }
+        const state = { v: track.shown };
+        el.setAttribute(attr, String(state.v));
+        track.anim = animate(state, {
+          v: target,
+          duration: 650,
+          ease: "outExpo",
+          onUpdate: () => {
+            track.shown = state.v;
+            el.setAttribute(attr, String(state.v));
+          },
+          onComplete: () => set.delete(track),
+        });
+        set.add(track);
+      }
+    });
+  });
+
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="tier-chart-title" className="h-auto w-full">
+    <svg ref={root} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="tier-chart-title" className="h-auto w-full">
       <title id="tier-chart-title">Accuracy by tier with 95% intervals and predicted accuracy ticks</title>
       {[0, 0.25, 0.5, 0.75, 1].map((value) => (
         <g key={value}>
@@ -49,6 +124,8 @@ export function TierChart({ tiers }: { tiers: TierSummary[] }) {
         return (
           <g key={name}>
             <line
+              data-part="whisker"
+              data-tw="y1 y2"
               x1={cx}
               x2={cx}
               y1={rowY(item.acc.hi)}
@@ -57,10 +134,12 @@ export function TierChart({ tiers }: { tiers: TierSummary[] }) {
               strokeLinecap="round"
               style={{ stroke: "var(--yours)", opacity: 0.35 }}
             />
-            <circle cx={cx} cy={rowY(item.acc.p)} r={7} style={{ fill: "var(--yours)" }}>
+            <circle data-part="point" data-tw="cy" cx={cx} cy={rowY(item.acc.p)} r={7} style={{ fill: "var(--yours)" }}>
               <title>{`${label[name]}: ${formatPct(item.acc.p)} (${item.correct} of ${item.n})`}</title>
             </circle>
             <line
+              data-part="tick"
+              data-tw="y1 y2"
               x1={cx - 36}
               x2={cx + 36}
               y1={rowY(item.refHaiku)}
@@ -69,10 +148,12 @@ export function TierChart({ tiers }: { tiers: TierSummary[] }) {
               strokeDasharray="4 3"
               style={{ stroke: "var(--haiku)" }}
             />
-            <text x={cx + 40} y={labelY(item.refHaiku, item.refLuna)} fontSize="11" style={{ fill: "var(--haiku)" }}>
+            <text data-tw="y" x={cx + 40} y={labelY(item.refHaiku, item.refLuna)} fontSize="11" style={{ fill: "var(--haiku)" }}>
               Haiku {formatPct(item.refHaiku)}
             </text>
             <line
+              data-part="tick"
+              data-tw="y1 y2"
               x1={cx - 36}
               x2={cx + 36}
               y1={rowY(item.refLuna)}
@@ -81,7 +162,7 @@ export function TierChart({ tiers }: { tiers: TierSummary[] }) {
               strokeDasharray="4 3"
               style={{ stroke: "var(--luna)" }}
             />
-            <text x={cx + 40} y={labelY(item.refLuna, item.refHaiku)} fontSize="11" style={{ fill: "var(--luna)" }}>
+            <text data-tw="y" x={cx + 40} y={labelY(item.refLuna, item.refHaiku)} fontSize="11" style={{ fill: "var(--luna)" }}>
               Luna {formatPct(item.refLuna)}
             </text>
             <text x={cx} y={H - 16} textAnchor="middle" fontSize="13" style={{ fill: "var(--ink)" }}>

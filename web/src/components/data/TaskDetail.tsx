@@ -1,5 +1,10 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useRef } from "react";
+import { animate } from "animejs";
 import { Card, Notice } from "@/components/ui";
+import { prefersReducedMotion } from "@/lib/motion";
 import type { BenchTask } from "@/lib/types";
 
 function Answer({ task }: { task: BenchTask }) {
@@ -14,8 +19,20 @@ function Answer({ task }: { task: BenchTask }) {
 }
 
 export function TaskDetail({ main, twin }: { main: BenchTask; twin: BenchTask | undefined }) {
+  const root = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+
+  useEffect(() => {
+    const el = root.current;
+    const initial = first.current;
+    first.current = false;
+    if (!el || prefersReducedMotion() || (initial && el.getBoundingClientRect().top < window.innerHeight * 0.92)) return;
+    const run = animate(el, { opacity: [0, 1], translateY: [8, 0], duration: 400, ease: "outExpo" });
+    return () => void run.pause();
+  }, [main.id, twin?.id]);
+
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div ref={root} className="grid gap-6 md:grid-cols-2">
       <Card className="space-y-3">
         <h3 className="font-medium">Main task {main.id}</h3>
         <Image

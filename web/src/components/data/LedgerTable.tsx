@@ -1,5 +1,10 @@
+"use client";
+
+import { useRef } from "react";
+import { animate, stagger, utils } from "animejs";
 import { EvidenceTag } from "@/components/ui";
 import { IntervalBar } from "./IntervalPlot";
+import { useEnter } from "./useEnter";
 import type { LedgerRow, Unit } from "./types";
 
 const scale: Record<Unit, [number, number] | null> = {
@@ -13,9 +18,24 @@ const scale: Record<Unit, [number, number] | null> = {
 const color = (model: string) =>
   model === "Haiku" ? "var(--haiku)" : model === "Luna" ? "var(--luna)" : "var(--mute)";
 
+const ENTER_ROWS = 14;
+
+const firstRows = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>("tr")).slice(0, ENTER_ROWS);
+
+function hideRows(el: HTMLElement) {
+  utils.set(firstRows(el), { opacity: 0 });
+}
+
+function playRows(el: HTMLElement) {
+  return [animate(firstRows(el), { opacity: [0, 1], duration: 500, ease: "outExpo", delay: stagger(45) })];
+}
+
 export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
+  const body = useRef<HTMLTableSectionElement>(null);
+  useEnter(body, hideRows, playRows);
+
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
+    <div data-lenis-prevent className="overflow-x-auto rounded-xl border border-line">
       <table className="tabnum w-full min-w-[60rem] text-left text-sm">
         <caption className="sr-only">
           Headline measurements with model, value, 95% interval, evidence label and source key in results.json
@@ -30,7 +50,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
             <th scope="col" className="px-3 py-2.5 font-medium">Source file</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={body}>
           {rows.map((r) => {
             const s = scale[r.unit];
             return (
