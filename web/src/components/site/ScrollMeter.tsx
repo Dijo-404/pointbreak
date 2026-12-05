@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 export function ScrollMeter() {
+  const path = usePathname();
+  const hidden = path.startsWith("/app") || path === "/login" || path === "/signup";
   const fill = useRef<HTMLSpanElement>(null);
   const label = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    if (hidden) return;
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -26,7 +30,9 @@ export function ScrollMeter() {
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
     };
-  }, []);
+  }, [hidden]);
+
+  if (hidden) return null;
 
   return (
     <div aria-hidden="true" className="no-print pointer-events-none fixed bottom-8 right-4 z-30 hidden flex-col items-end gap-2 xl:flex">
