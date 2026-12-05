@@ -1,0 +1,252 @@
+{
+ "duration": 155.577,
+ "scenes": [
+  {
+   "id": "open",
+   "start": 0.0,
+   "duration": 4.697,
+   "lines": [
+    {
+     "text": "Every vision model has a breaking point.",
+     "start": 1.6,
+     "end": 3.797
+    }
+   ]
+  },
+  {
+   "id": "problem",
+   "start": 4.697,
+   "duration": 12.528,
+   "lines": [
+    {
+     "text": "Most visual benchmarks set difficulty by hand, then report a single accuracy number.",
+     "start": 5.397,
+     "end": 10.624
+    },
+    {
+     "text": "That number depends on dials someone picked.",
+     "start": 10.904,
+     "end": 13.08
+    },
+    {
+     "text": "It never tells you where a model actually stops working.",
+     "start": 13.36,
+     "end": 16.325
+    }
+   ]
+  },
+  {
+   "id": "solution",
+   "start": 17.225,
+   "duration": 12.443,
+   "lines": [
+    {
+     "text": "Pointbreak searches for that point instead.",
+     "start": 17.925,
+     "end": 20.037
+    },
+    {
+     "text": "It draws pipe networks, asks vision models which fixtures receive water,",
+     "start": 20.317,
+     "end": 24.541
+    },
+    {
+     "text": "and raises the difficulty until accuracy falls to fifty percent.",
+     "start": 24.821,
+     "end": 28.768
+    }
+   ]
+  },
+  {
+   "id": "task",
+   "start": 29.668,
+   "duration": 12.744,
+   "lines": [
+    {
+     "text": "Here is one task. Water enters at the source.",
+     "start": 30.368,
+     "end": 33.184
+    },
+    {
+     "text": "Filled valves are closed, and they block it.",
+     "start": 33.464,
+     "end": 35.747
+    },
+    {
+     "text": "The correct answer is computed from the graph, in code.",
+     "start": 36.027,
+     "end": 39.077
+    },
+    {
+     "text": "No model ever writes the answer key.",
+     "start": 39.357,
+     "end": 41.512
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "start": 42.412,
+   "duration": 22.216,
+   "lines": [
+    {
+     "text": "Three dials set the difficulty: pipe count, crossings, and image damage.",
+     "start": 43.112,
+     "end": 47.677
+    },
+    {
+     "text": "A logistic fit chooses where to sample next.",
+     "start": 47.957,
+     "end": 50.56
+    },
+    {
+     "text": "With full image damage, Claude Haiku's fitted pointbreak is about fifty pipes. GPT Luna's is about thirty nine.",
+     "start": 50.84,
+     "end": 58.072
+    },
+    {
+     "text": "The intervals overlap, so we claim no ranking. Pipe count is the dial with a clear effect.",
+     "start": 58.352,
+     "end": 63.728
+    }
+   ]
+  },
+  {
+   "id": "bench",
+   "start": 64.628,
+   "duration": 12.376,
+   "lines": [
+    {
+     "text": "The search produces a benchmark of sixty tasks, from Easy, through Frontier, to Beyond.",
+     "start": 65.328,
+     "end": 70.768
+    },
+    {
+     "text": "Filter them, open any one, and see its image, its dials, and its predicted accuracy.",
+     "start": 71.048,
+     "end": 76.104
+    }
+   ]
+  },
+  {
+   "id": "twin",
+   "start": 77.004,
+   "duration": 15.176,
+   "lines": [
+    {
+     "text": "Frontier tasks get a counterfactual twin.",
+     "start": 77.704,
+     "end": 80.179
+    },
+    {
+     "text": "Open a single valve, V one, and the true answer changes.",
+     "start": 80.459,
+     "end": 84.021
+    },
+    {
+     "text": "On this pair, Luna's recorded reply named just one fixture on the original,",
+     "start": 84.301,
+     "end": 89.165
+    },
+    {
+     "text": "then got the twin exactly right.",
+     "start": 89.445,
+     "end": 91.28
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "start": 92.18,
+   "duration": 19.72,
+   "lines": [
+    {
+     "text": "In the web app, you can run your own model, with your own OpenRouter key, under a spend cap.",
+     "start": 92.88,
+     "end": 97.829
+    },
+    {
+     "text": "What you see here is a local replay of recorded Luna answers.",
+     "start": 98.109,
+     "end": 101.8
+    },
+    {
+     "text": "Accuracy with its interval, and consistency across twins.",
+     "start": 102.08,
+     "end": 105.451
+    },
+    {
+     "text": "Every reply is open to review, and the report exports as Markdown or HTML.",
+     "start": 105.731,
+     "end": 111.0
+    }
+   ]
+  },
+  {
+   "id": "proof",
+   "start": 111.9,
+   "duration": 19.187,
+   "lines": [
+    {
+     "text": "The evidence is checkable. An independent solver agrees on all eighty answers.",
+     "start": 112.6,
+     "end": 117.251
+    },
+    {
+     "text": "Twenty scenes rebuild byte for byte. Eight deliberately broken solvers are all caught.",
+     "start": 117.531,
+     "end": 122.779
+    },
+    {
+     "text": "A blank image scores zero.",
+     "start": 123.059,
+     "end": 124.744
+    },
+    {
+     "text": "And Codex, writing code over the scene as text, solves all thirty ablation tasks.",
+     "start": 125.024,
+     "end": 130.187
+    }
+   ]
+  },
+  {
+   "id": "tech",
+   "start": 131.087,
+   "duration": 16.133,
+   "lines": [
+    {
+     "text": "Under the hood, a Python pipeline: generator, harness, frontier search, benchmark, and validators.",
+     "start": 131.787,
+     "end": 137.568
+    },
+    {
+     "text": "A response cache replays every model call in Docker, with no API key.",
+     "start": 137.848,
+     "end": 142.435
+    },
+    {
+     "text": "The web app runs on Next.js, Supabase, and Vercel.",
+     "start": 142.715,
+     "end": 146.32
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "start": 147.22,
+   "duration": 8.357,
+   "lines": [
+    {
+     "text": "Pointbreak.",
+     "start": 147.92,
+     "end": 148.837
+    },
+    {
+     "text": "Find where the model breaks, then check the proof.",
+     "start": 149.117,
+     "end": 151.677
+    }
+   ]
+  }
+ ]
+}
