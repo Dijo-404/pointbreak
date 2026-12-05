@@ -25,7 +25,7 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **Date:** 2026-12-04
 - **Source:** [OpenRouter model list](https://openrouter.ai/api/v1/models), organiser guide "Innodata AI Hackathon - Participant Submission Process and Guidelines"
 - **Checked by:** Sakthivel-P-cse (via Claude Code)
-- **Caveat:** neither model lists `temperature` in `supported_parameters`, so `temperature: 0` may have no effect. Live reruns can differ. Replay from the cache is unaffected.
+- **Caveat:** neither model lists `temperature` in `supported_parameters`, so `temperature: 0` may have no effect. Live reruns can differ. Replay from the cache is unaffected. The Anthropic backend sends no `temperature` at all: `claude-haiku-5-5` rejects it with 400 ("`temperature` is deprecated for this model").
 
 ## Codex model ID
 

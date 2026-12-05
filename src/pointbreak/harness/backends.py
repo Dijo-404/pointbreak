@@ -105,7 +105,6 @@ class Anthropic(_Provider):
         body = {
             "model": model,
             "max_tokens": settings["max_tokens"],
-            "temperature": settings["temperature"],
             "system": system,
             "messages": [{"role": "user", "content": content}],
         }

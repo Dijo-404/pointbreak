@@ -80,7 +80,7 @@ def test_anthropic_request_shape():
     assert request.headers["anthropic-version"] == "2023-06-01"
     assert body["model"] == "m-1"
     assert body["max_tokens"] == 600
-    assert body["temperature"] == 0
+    assert "temperature" not in body
     assert body["system"] == "system text"
     image, text = body["messages"][0]["content"]
     assert image["type"] == "image"
