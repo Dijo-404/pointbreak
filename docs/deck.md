@@ -34,7 +34,7 @@ Notes: One plot names each model's pointbreak. The intervals overlap between mod
 - Crossing failure mode: not shown. The crossing and degradation coefficient intervals include zero for both models. Luna has 5 failures consistent with crossing-as-joint, Haiku has 0 ([reports/attribution.json](../reports/attribution.json)).
 - Ablation on 30 Frontier tasks: vision 0.60 (Haiku) and 0.63 (Luna), text 0.47 and 0.77, code (Codex) 1.00 ([reports/ablation.json](../reports/ablation.json)).
 - Counterfactual twins: one valve flip changes the answer.
-- Real-user phrasing test: not yet measured.
+- Real-user phrasing test: casual wording on 30 tasks gives no significant gap, p 0.77 (Haiku) and 1.0 (Luna) ([reports/phrasing.json](../reports/phrasing.json)).
 
 Notes: Report the crossing result as the data shows it. The code arm solves all 30 tasks, so the answers are well defined and the failures are in reading the image.
 
@@ -76,7 +76,7 @@ Notes: Every model and AI tool is declared, including the Claude Code agents tha
 
 ## 9. Estimated cost
 
-- Recorded spend: Haiku $0.62, Luna $0.77, Codex $0.71 ([reports/metrics.json](../reports/metrics.json)).
+- Recorded spend: Haiku $0.67, Luna $0.83, Codex $0.71 ([reports/metrics.json](../reports/metrics.json)).
 - 168 calls per model for the search, 30 per ablation arm.
 - Replay from the cache costs nothing.
 

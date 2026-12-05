@@ -5,11 +5,10 @@ from pathlib import Path
 
 import numpy as np
 
-from ..build import build_task
 from ..config import Config
 from ..emit.load import frontier_set
 from ..families import load_family
-from ..families.base import Task, TaskFamily
+from ..families.base import Task
 from ..families.pipenet.prompt import FORMAL_QUESTION, SYSTEM_PROMPT
 from ..harness.backends import make_backend
 from ..harness.cache import SqliteCache
@@ -41,30 +40,17 @@ def _records(benchmark: Path) -> dict[str, dict]:
     return {r["task_id"]: r for r in records}
 
 
-def _pair(
-    cfg: Config, family: TaskFamily, task: Task, record: dict, templates: list[Template]
-) -> Pair:
+def _pair(cfg: Config, task: Task, record: dict, templates: list[Template]) -> Pair:
     x = tuple(record["x"])
-    named = build_task(
-        family,
-        x,
-        record["index"],
-        cfg.global_seed,
-        flip=record.get("flip"),
-        name_fixtures=lambda scene: assign_names(
-            sorted(scene["fixtures"]), np.random.default_rng(record["seed"])
-        ),
-    )
-    if (named.task_id, named.seed, named.answer) != (task.task_id, record["seed"], task.answer):
-        raise ValueError(f"task {task.task_id} did not rebuild from its record")
+    names = assign_names(sorted(task.scene["fixtures"]), np.random.default_rng(record["seed"]))
     rng = np.random.default_rng(task_seed("phrasing", x, record["index"], cfg.global_seed))
     template = templates[rng.integers(len(templates))]
     return Pair(
         task_id=task.task_id,
         answer=task.answer,
-        png=prepare(named.image, cfg.settings.image_long_side),
+        png=prepare(task.image, cfg.settings.image_long_side),
         template_id=template.id,
-        casual=fill(template, named.scene, rng),
+        casual=fill(template, {**task.scene, "names": names}, rng),
     )
 
 
@@ -97,7 +83,7 @@ def run_phrasing(cfg: Config, run: str, mode: Mode) -> dict:
     tasks = frontier_set(BENCHMARK, family, cfg.phrasing.tasks)
     records = _records(BENCHMARK)
     templates = load_templates()
-    pairs = [_pair(cfg, family, t, records[t.task_id], templates) for t in tasks]
+    pairs = [_pair(cfg, t, records[t.task_id], templates) for t in tasks]
     cache = SqliteCache()
     result = {}
     for alias in cfg.vision_models():

@@ -19,11 +19,12 @@ def load_templates(path: Path = Path("phrasing/templates.json")) -> list[Templat
 
 def fill(template: Template, scene: dict, rng: np.random.Generator) -> str:
     valves = sorted(v["label"] for v in scene.get("valves", []))
-    names = sorted(scene.get("names", {}).values())
+    names = sorted(scene.get("names", {}).items())
     if not valves or not names:
         raise ValueError("a filled template needs at least one valve and one fixture name")
     valve = valves[rng.integers(len(valves))]
-    name = names[rng.integers(len(names))]
+    label, fixture = names[rng.integers(len(names))]
+    name = f"{label} ({fixture})"
     text = template.text.replace("{valve}", valve).replace("{fixture_name}", name)
     return f"{text} {ANSWER_FORMAT_LINE}"
 

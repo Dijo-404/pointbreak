@@ -43,7 +43,7 @@ Source: [config.yaml](../config.yaml). Codex goes through OpenRouter because Ope
 - **Unsearched variation:** layout, fixture and valve placement, label fonts (three DejaVu faces), line width and tint. These come from the seed.
 - **Tiers:** Easy at predicted accuracy 0.8 or higher, Frontier at 0.35 to 0.65, Beyond at 0.2 or lower, 20 tasks each ([benchmark/v1/manifest.json](../benchmark/v1/manifest.json)).
 - **Counterfactual twins:** each Frontier task has a twin that differs by one valve flip, so a model that ignores valves gets one of the pair wrong.
-- **Phrasing test:** real plumbing-question wording from a web crawl replaces the formal question on 30 tasks, to see whether the wording changes accuracy. Not yet measured ([reports/phrasing.json](../reports/phrasing.json) does not exist yet).
+- **Phrasing test:** 100 crawled plumbing questions give wording patterns (extracted by Claude). 8 casual templates, written before the crawl, are used on 30 Frontier tasks with the same image. The gap is not significant: p 0.77 (Haiku) and 1.0 (Luna) ([reports/phrasing.json](../reports/phrasing.json)).
 
 Result: only pipe count showed a measurable effect. The 95% intervals for the crossing and degradation coefficients include zero for both models ([runs/main/luna/fits.json](../runs/main/luna/fits.json)).
 
@@ -54,7 +54,7 @@ Result: only pipe count showed a measurable effect. The 95% intervals for the cr
 - **Anthropic API** ran the `claude` text role: failure-class summaries ([reports/attribution_summaries.json](../reports/attribution_summaries.json)) and question extraction. These texts are **model-written**.
 - **OpenAI API:** the backend exists, but the recorded runs did not use it. One test call showed it rejects the Codex model, so Codex is routed through OpenRouter.
 - **Codex** (`gpt-5.3-codex`) writes a program per task for the code arm. The generated code runs in a sandbox with no network ([reports/ablation.json](../reports/ablation.json)).
-- **Firecrawl** crawls the plumbing questions for the phrasing test.
+- **Firecrawl** crawled 100 plumbing questions for the phrasing test. Claude extracted the wording patterns from them (**model-written**).
 - **ElevenLabs** voices the demo narration. The script in `demo/script.md` is written by us.
 - **Tesseract** checks label legibility in Docker. It was not installed on the development machine, so that check was skipped there.
 
@@ -71,6 +71,7 @@ Result: only pipe count showed a measurable effect. The 95% intervals for the cr
 - Max tokens raised from 600 to 6000, because hidden reasoning tokens count toward the limit.
 - Pipe range widened from 8 to 48 up to 8 to 80, because Luna's lowest predicted accuracy at 48 was 0.293 and the Beyond tier stayed empty ([docs/decisions.md](decisions.md)).
 - Tiering reference changed from Haiku to Luna.
-- Spend capped at $2 per process ([config.yaml](../config.yaml)). Recorded spend is $0.62 (Haiku), $0.77 (Luna) and $0.71 (Codex) ([reports/metrics.json](../reports/metrics.json)); the Anthropic API returns no cost, so Claude shows $0.
+- Spend capped at $2 per process ([config.yaml](../config.yaml)). Recorded spend is $0.67 (Haiku), $0.83 (Luna) and $0.71 (Codex) ([reports/metrics.json](../reports/metrics.json)); the Anthropic API returns no cost, so Claude shows $0.
 - Codex routed through OpenRouter, and `temperature` dropped from Anthropic requests.
 - Runs went one process at a time after the host ran out of memory twice.
+- Phrasing names moved from the image into the question, because the renderer cannot place long labels in dense scenes ([docs/decisions.md](decisions.md)).

@@ -1,10 +1,10 @@
 {
   "claude": {
     "cached_calls": 0,
-    "calls": 3,
-    "completion_tokens": 1205,
+    "calls": 4,
+    "completion_tokens": 1850,
     "parse_fail": 0,
-    "prompt_tokens": 14791,
+    "prompt_tokens": 431531,
     "usd": 0.0
   },
   "codex": {
@@ -17,18 +17,18 @@
   },
   "haiku": {
     "cached_calls": 0,
-    "calls": 418,
-    "completion_tokens": 1110630,
+    "calls": 448,
+    "completion_tokens": 1204555,
     "parse_fail": 11,
-    "prompt_tokens": 668440,
-    "usd": 0.622159
+    "prompt_tokens": 712549,
+    "usd": 0.6735324
   },
   "luna": {
     "cached_calls": 0,
-    "calls": 418,
-    "completion_tokens": 1389282,
+    "calls": 448,
+    "completion_tokens": 1514957,
     "parse_fail": 28,
-    "prompt_tokens": 573432,
-    "usd": 0.76628865
+    "prompt_tokens": 611865,
+    "usd": 0.833928025
   }
 }

@@ -102,9 +102,13 @@ The code arm answers all 30 correctly, so the answers are well defined and the f
 | beyond | acc251d9d56507a3 | 0.24 | 0.17 | [task.json](benchmark/v1/beyond/acc251d9d56507a3/task.json) |
 <!-- /table:tasks -->
 
-**5. Real-user phrasing.** Not yet measured.
+**5. Real-user phrasing.** 100 DIY plumbing questions were crawled with Firecrawl ([phrasing/sources.jsonl](phrasing/sources.jsonl)), and Claude extracted wording patterns from them ([phrasing/patterns.json](phrasing/patterns.json), **model-written**). The 8 casual templates are in [phrasing/templates.json](phrasing/templates.json) and were written before the crawl. Each of 30 Frontier tasks was asked twice on the same image, once with the formal question and once with a casual one that names a fixture as `F2 (Kitchen sink)` ([reports/phrasing.json](reports/phrasing.json)). The wording gap is small and not significant for either model (McNemar exact test, p 0.77 for Haiku and 1.0 for Luna). With 30 pairs the test can only detect a large gap, so this shows no big wording effect and not that wording never matters. Names are in the question, not drawn on the image, because the renderer cannot place long labels in dense scenes ([docs/decisions.md](docs/decisions.md)).
 
 <!-- table:phrasing -->
+| Model | Formal | Casual | Gap | 95% CI | p-value |
+| --- | --- | --- | --- | --- | --- |
+| haiku | 0.6 | 0.67 | -0.067 | [-0.29, 0.16] | 0.77 |
+| luna | 0.63 | 0.67 | -0.033 | [-0.18, 0.11] | 1 |
 <!-- /table:phrasing -->
 
 ## Hand check
@@ -124,8 +128,8 @@ The automated validators:
 | Rebuild hashes | true | [rebuild_check.json](reports/rebuild_check.json) |
 | Hand check | n/a | [hand_check.md](reports/hand_check.md) |
 | Holdout calibration | Brier haiku: 0.15, luna: 0.13 | [calibration.json](reports/calibration.json) |
-| Calls haiku | 418 calls, 0.62 USD, 11 parse failures | [metrics.json](reports/metrics.json), [calls.parquet](runs/main/haiku/calls.parquet) |
-| Calls luna | 418 calls, 0.77 USD, 28 parse failures | [metrics.json](reports/metrics.json), [calls.parquet](runs/main/luna/calls.parquet) |
+| Calls haiku | 448 calls, 0.67 USD, 11 parse failures | [metrics.json](reports/metrics.json), [calls.parquet](runs/main/haiku/calls.parquet) |
+| Calls luna | 448 calls, 0.83 USD, 28 parse failures | [metrics.json](reports/metrics.json), [calls.parquet](runs/main/luna/calls.parquet) |
 | Mutation | 8 of 8 killed | [mutation.json](reports/mutation.json) |
 | Test log | n/a | [test_log.txt](reports/test_log.txt) |
 <!-- /table:validators -->
@@ -136,7 +140,7 @@ Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byt
 
 Fixed in [config.yaml](config.yaml) and hashed into every response-cache key: temperature 0, 6000 max tokens, images sent as base64 PNG at 1024 px on the long side, prompt version `v1`. The cache key also holds the model id, the provider, the system prompt, the question and the image bytes. The Anthropic request carries no `temperature` field because the model rejects it, and neither OpenRouter model lists `temperature` as supported, so temperature 0 may have no effect on live reruns. Replay from the cache is exact.
 
-Recorded spend is $0.62 for Haiku, $0.77 for Luna and $0.71 for the Codex arm, all through OpenRouter. The Anthropic API does not return a cost, so Claude shows $0 ([reports/metrics.json](reports/metrics.json)). Each process had a $2 cap.
+Recorded spend is $0.67 for Haiku, $0.83 for Luna and $0.71 for the Codex arm, all through OpenRouter. The Anthropic API does not return a cost, so Claude shows $0 ([reports/metrics.json](reports/metrics.json)). Each process had a $2 cap.
 
 ## Run in Docker
 
@@ -151,6 +155,8 @@ The container replays every model call from `cache/responses.db`, so no API key 
 
 Design decisions, assumptions, model choices and the AI-tool declaration are in [docs/explanation.md](docs/explanation.md).
 
+The phrasing test reads 100 questions from diy.stackexchange.com, crawled with Firecrawl on 2026-12-05 ([phrasing/sources.jsonl](phrasing/sources.jsonl)). Stack Exchange content is licensed CC BY-SA 4.0. The raw pages are kept in [phrasing/raw/](phrasing/raw) so the run replays offline.
+
 networkx, numpy, scipy, statsmodels, pillow, opencv-python-headless, matplotlib, pytesseract, httpx, typer, pydantic, pandas, pyarrow, pyyaml, pytest.
 
 ## Manual interventions
@@ -161,6 +167,7 @@ Human decisions that changed a result, with the reasons in [docs/decisions.md](d
 - **Pipe range 8 to 48, then 8 to 80.** At 8 to 48 pipes Luna's lowest predicted accuracy was 0.293, above the Beyond cutoff of 0.2, so the Beyond tier could not be filled. We widened the range and wrote the dense-scene sampler ([#101](https://github.com/Dijo-404/pointbreak/pull/101)) because plain scenes above 48 pipes were mostly trivial.
 - **Reference model Haiku to Luna** for tiering, because Haiku's fitted accuracy stayed above the Beyond cutoff.
 - **Spend cap** of $2 per process and 900 calls, chosen because each API key has a small budget.
+- **Phrasing names in the question.** The renderer failed to place everyday fixture names beside labels in dense scenes, so the image keeps bare labels and the question carries the names.
 - **Codex through OpenRouter.** OpenAI's chat endpoint rejects `gpt-5.3-codex` (Responses API only), so the code arm calls `openai/gpt-5.3-codex` on OpenRouter.
 - **Run in pieces.** The host ran out of memory twice during parallel runs, so later runs went one process at a time.
 - **Figure fix.** A floating-point error bar below zero crashed the reliability plot, and error bars are now clipped at zero.

@@ -69,3 +69,11 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **Why:** with 8 to 48 pipes the first real search put Haiku's 50 percent point beyond the range and Luna's fitted accuracy never fell to the Beyond cutoff (0.20), so no Beyond tasks could be drawn. The dense sampler (#96) makes scenes above 48 pipes buildable.
 - **Date:** 2026-12-04
 - **Source:** `runs/main` fits from the first real run (commit ad3f7e9) and the pilot gate in [technical.md](technical.md).
+
+## Phrasing test: names in the question, not on the image
+
+- **Answer:** the phrasing test no longer draws everyday fixture names on the image. The image is the benchmark image with bare labels such as `F2`, and the casual question names the fixture as `F2 (Kitchen sink)`. This is option 3 from the blocker comment on issue 74.
+- **Why:** the renderer finds no clear spot for a long label in dense scenes. Issue 74 measured 127 of 198 scenes failing even with an extended search, and the first real phrasing run failed on `F1 Laundry tub`.
+- **Effect:** the formal and casual questions now share the same image, so the paired difference measures wording only. The test no longer checks whether names drawn beside labels help or hurt reading.
+- **Date:** 2026-12-05
+- **Checked by:** Dijo-404 (via Claude Code)

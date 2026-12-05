@@ -4,7 +4,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from PIL import Image
 
 from pointbreak import io
 from pointbreak.build import build_task
@@ -69,16 +68,11 @@ def setup(tmp_path, monkeypatch):
     shutil.copy(CONFIG, tmp_path)
     monkeypatch.chdir(tmp_path)
     main, twin, flip = make_benchmark(cfg, tmp_path / "benchmark" / "v1")
-    seen = {"asked": [], "built": []}
-    real_build = build_task
+    seen = {"asked": [], "named": []}
 
-    def fake_build(family, x, index, global_seed, flip=None, name_fixtures=None):
-        # The renderer cannot always place long names (issue 74), so names are checked, not drawn.
-        task = real_build(family, x, index, global_seed, flip=flip)
-        task.scene["names"] = name_fixtures(task.scene)
-        task.image = Image.new("RGB", (8, 8))
-        seen["built"].append((x, index, flip, task.scene["names"]))
-        return task
+    def fake_fill(template, scene, rng):
+        seen["named"].append(scene["names"])
+        return f"{template.text} {prompt.ANSWER_FORMAT_LINE}"
 
     class FakeClient:
         error = None
@@ -96,9 +90,8 @@ def setup(tmp_path, monkeypatch):
             text = "ANSWER: " + (", ".join(answer) or "NONE") if right else "dunno"
             return Response(text=text, usage={}, cached=True, key="k")
 
-    monkeypatch.setattr(mod, "build_task", fake_build)
     monkeypatch.setattr(mod, "load_templates", lambda: TEMPLATES)
-    monkeypatch.setattr(mod, "fill", lambda t, scene, rng: f"{t.text} {prompt.ANSWER_FORMAT_LINE}")
+    monkeypatch.setattr(mod, "fill", fake_fill)
     monkeypatch.setattr(mod, "Client", FakeClient)
     monkeypatch.setattr(mod, "make_backend", lambda provider: provider)
     monkeypatch.setattr(mod, "SqliteCache", dict)
@@ -120,12 +113,11 @@ def test_asks_each_vision_model_both_wordings_on_the_same_image(setup):
             assert all(c[4] == prompt.SYSTEM_PROMPT for c in calls)
 
 
-def test_rebuilds_from_the_task_record_with_seeded_names(setup):
+def test_names_are_seeded_and_the_image_stays_unnamed(setup):
     cfg, main, twin, flip, seen, _ = setup
     mod.run_phrasing(cfg, "main", Mode.replay)
-    assert [b[:3] for b in seen["built"]] == [(X, 3000, None), (X, 3000, flip)]
     expected = assign_names(sorted(main.scene["fixtures"]), np.random.default_rng(main.seed))
-    assert [b[3] for b in seen["built"]] == [expected, expected]
+    assert seen["named"] == [expected, expected]
 
 
 def test_writes_the_report_shape(setup):
@@ -143,14 +135,6 @@ def test_writes_the_report_shape(setup):
     assert all(t["exploratory"] is True for t in haiku["per_template"].values())
     mod.run_phrasing(cfg, "main", Mode.replay)
     assert Path("reports/phrasing.json").read_text() == text
-
-
-def test_a_record_that_does_not_rebuild_raises(setup):
-    cfg, *_, seen, _ = setup
-    cfg.global_seed += 1
-    with pytest.raises(ValueError, match="rebuild"):
-        mod.run_phrasing(cfg, "main", Mode.replay)
-    assert seen["asked"] == []
 
 
 def test_cache_miss_propagates_and_writes_nothing(setup):

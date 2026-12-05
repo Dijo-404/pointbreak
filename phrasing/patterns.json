@@ -1,0 +1,42 @@
+[
+  {
+    "category": "casual tone",
+    "description": "Writers use informal, conversational phrasing such as 'pretty sure', 'no clue', or 'ugh' rather than technical language."
+  },
+  {
+    "category": "missing context",
+    "description": "Many questions omit the make, model, age, or location of the fixture, or describe it only vaguely as 'the thing' or 'this part'."
+  },
+  {
+    "category": "pronouns for parts",
+    "description": "Writers refer to components with generic pronouns like 'this', 'that', or 'it' and rely on attached photos to identify them."
+  },
+  {
+    "category": "everyday fixture names",
+    "description": "Common household names such as 'shower handle', 'drain stopper', 'toilet tank', or 'the hose' are used instead of formal part names like cartridge, trap, or flange."
+  },
+  {
+    "category": "multi-part questions",
+    "description": "A single post often bundles several numbered or bulleted sub-questions covering diagnosis, repair steps, parts, and code compliance."
+  },
+  {
+    "category": "self-diagnosis",
+    "description": "Writers propose their own theories about the cause, such as a clog, a bad seal, or a pressure problem, and ask whether those guesses are right."
+  },
+  {
+    "category": "embedded assumptions",
+    "description": "Questions frequently carry an unstated premise, such as that a fix will be simple or that a part is interchangeable, which later turns out to be wrong."
+  },
+  {
+    "category": "hedged uncertainty",
+    "description": "Phrases like 'I think', 'probably', or 'I'm guessing' signal tentative understanding and invite confirmation or correction."
+  },
+  {
+    "category": "regional and code references",
+    "description": "Questions mention local jurisdictions, national codes, or regional product lines, sometimes without naming the specific edition or amendment."
+  },
+  {
+    "category": "photo-dependent phrasing",
+    "description": "Key details are described only as 'see photo' or 'pictured below', so the question depends on images to be understood."
+  }
+]

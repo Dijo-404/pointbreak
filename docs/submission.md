@@ -19,11 +19,11 @@ Deadline on the form: 06/12/2026 11:55 PM IST. Internal target: submit by 8 PM I
 
 Pointbreak finds the difficulty setting where each multimodal model's accuracy falls to 50%, then ships a benchmark calibrated around that point. A code-driven task factory generates pipe-network plans and asks which fixtures receive water when some valves are closed and some pipes cross without joining. Answers come from graph reachability in code, never from a model. Three independent difficulty dials (network size, crossing rate, photo-style degradation) form a search space. Instead of hand-tuned difficulty, an active-learning loop queries each model at adaptively chosen settings, fits a logistic curve and reports each model's 50% frontier with a bootstrap 95% confidence interval. The output is an Easy, Frontier and Beyond benchmark with counterfactual twins (one valve toggled), a perception-versus-reasoning ablation, deterministic failure attribution and a real-user phrasing test. Everything rebuilds from seeds and replays from a response cache in one Docker command with no API key.
 
-## Technology Stack (draft, 736 characters)
+## Technology Stack (draft, 813 characters)
 
-Python 3.11, uv, Docker, Make, GitHub Actions. Generator: networkx, numpy, Pillow, OpenCV (degradation), Tesseract (label legibility check). Search and statistics: scipy (Sobol sampling), statsmodels (logistic fit), bootstrap and Wilson intervals, pandas, pyarrow. Evaluation: httpx clients for OpenRouter, Anthropic and OpenAI APIs with a SQLite response cache (record, replay, live). Models: Claude Haiku 5.5 and GPT-6 Luna evaluated (IDs to confirm); Claude API for failure summaries and phrasing extraction; Codex for the sandboxed code-arm ablation; Firecrawl for real plumbing questions; ElevenLabs for demo narration. Typer CLI, pydantic config, matplotlib, pytest, ruff. Built with Claude Code agents working from GitHub issues.
+Python 3.11, uv, Docker, Make, GitHub Actions. Generator: networkx, numpy, Pillow, OpenCV (degradation), Tesseract (label legibility check). Search and statistics: scipy (Sobol sampling), statsmodels (logistic fit), bootstrap and Wilson intervals, pandas, pyarrow. Evaluation: httpx clients for OpenRouter and Anthropic (OpenAI backend included) with a SQLite response cache (record, replay, live). Models: anthropic/claude-haiku-5.5 and openai/gpt-6-luna evaluated via OpenRouter; Claude API (claude-haiku-5-5) for failure summaries and phrasing extraction; openai/gpt-5.3-codex via OpenRouter for the sandboxed code-arm ablation; Firecrawl for real plumbing questions; ElevenLabs for demo narration. Typer CLI, pydantic config, matplotlib, pytest, ruff. Built with Claude Code agents working from GitHub issues.
 
-Replace "IDs to confirm" once the model IDs are fixed. Add numbers only after they exist in `reports/`.
+Model IDs match `config.yaml`. Add numbers only after they exist in `reports/`.
 
 ## Deliverables the guide asks for
 
