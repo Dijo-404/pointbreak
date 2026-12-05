@@ -25,12 +25,14 @@ dependencies = [
 [project.optional-dependencies]
 hydraulics = ["wntr"]
 laya = ["laya"]
+mcp = ["mcp>=2,<3"]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
 
 [project.scripts]
 pointbreak = "pointbreak.cli:app"
+pointbreak-mcp = "pointbreak.mcp_server:main"
 
 [build-system]
 requires = ["hatchling"]
