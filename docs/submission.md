@@ -43,12 +43,16 @@ Slides: 1 team name, problem statement and team leader; 2 brief about the idea; 
 
 ## Final checklist
 
-- [ ] Hand check of 10 tasks done and recorded in `README.md`
-- [ ] README headings filled with real numbers only
-- [ ] `make all` passes in Docker on a clean machine
-- [ ] `docs/explanation.md` declares every model and AI tool used
-- [ ] Deck exported to PDF under 5 MB
-- [ ] Demo video uploaded and the link opens without sign-in
-- [ ] Repository is public and the licence is present
-- [ ] Form fields filled, brief and stack within 1024 characters
-- [ ] Submitted by 8 PM IST on 6 Dec
+Owner is the person who does the item. Status is as of 5 Dec 2026. A second person must still verify each item marked done.
+
+- [ ] Hand check of 10 tasks traced by a person and recorded in `README.md`. Owner: teammate, not yet assigned. Status: sheet written, traced answers empty. Evidence: [reports/hand_check.md](../reports/hand_check.md)
+- [ ] Check of the model-written failure summaries against the images. Owner: teammate, not yet assigned. Status: checklist written, boxes empty. Evidence: [reports/summary_check.md](../reports/summary_check.md)
+- [x] README headings filled with real numbers only. Owner: Dijo-404. Status: done, second-person number check pending. Evidence: [README.md](../README.md)
+- [x] `make all` passes in Docker in replay mode. Owner: Dijo-404. Status: passed from a fresh clone with no network. Timing and steps: [docker.md](docker.md)
+- [x] `rebuild-check` passes on 20 tasks, with matching hashes on host and in the container. Owner: Dijo-404. Evidence: [reports/rebuild_check.json](../reports/rebuild_check.json)
+- [x] `docs/explanation.md` declares every model and AI tool used. Owner: Dijo-404. Evidence: [explanation.md](explanation.md)
+- [ ] Deck exported to PDF under 5 MB from the organiser template. Owner: Dijo-404. Status: outline written. Evidence: [deck.md](deck.md)
+- [ ] Demo video recorded and uploaded, and the link opens without sign-in. Owner: Dijo-404. Status: not recorded. Script: [demo/script.md](../demo/script.md)
+- [ ] Repository is public and the licence is present. Owner: Dijo-404. Status: the licence is present (MIT, [LICENSE](../LICENSE)) but the repository is private on GitHub as of 5 Dec, and the form needs a public link. Making it public is the owner's decision.
+- [ ] Form fields filled, brief and stack within 1024 characters. Owner: Dijo-404. Status: drafts above, team name and size still to enter.
+- [ ] Submitted by 8 PM IST on 6 Dec. Owner: Dijo-404. Record the time and the confirmation here.
