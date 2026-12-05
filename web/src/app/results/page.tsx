@@ -144,7 +144,7 @@ export default async function ResultsPage() {
   return (
     <>
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-10 px-4 py-10">
         <header className="space-y-4">
           <Eyebrow>Results · pointbreak benchmark</Eyebrow>
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Results</h1>
@@ -164,7 +164,7 @@ export default async function ResultsPage() {
             { label: "Python", value: meta.python },
             { label: "Haiku model", value: models.haiku.id },
             { label: "Luna model", value: models.luna.id },
-            { label: "Data refreshed", value: "not recorded in results.json" },
+            { label: "Evidence date", value: `${results.evidence.date} (${results.evidence.commit})` },
           ]}
         />
 

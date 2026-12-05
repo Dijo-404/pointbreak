@@ -1,5 +1,6 @@
 import json
 import shutil
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -43,6 +44,12 @@ def tasks() -> list[dict]:
     return out
 
 
+def evidence_date() -> dict:
+    paths = ["benchmark/v1", "reports", "runs/main"]
+    out = subprocess.run(["git", "log", "-1", "--format=%cs %h", "--", *paths], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    return {"date": out[0], "commit": out[1]}
+
+
 def results() -> dict:
     fits = {a: _read(ROOT / "runs" / "main" / a / "fits.json") for a in ("haiku", "luna")}
     manifest = _read(BENCH / "manifest.json")
@@ -50,6 +57,7 @@ def results() -> dict:
     attribution = _read(ROOT / "reports" / "attribution.json")
     return {
         "manifest": {k: manifest[k] for k in ("config_sha256", "git_commit", "global_seed", "python")},
+        "evidence": evidence_date(),
         "models": {a: {"id": manifest["models"][a]["id"]} for a in fits},
         "fits": {
             a: {

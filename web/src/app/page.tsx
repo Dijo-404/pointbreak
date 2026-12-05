@@ -61,7 +61,7 @@ export default async function Home() {
   return (
     <>
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto max-w-6xl space-y-24 px-4 pb-8">
+      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-24 px-4 pb-8">
         <LandingHero fits={fits} facts={facts} signedIn={signedIn} />
 
         <section aria-label="Evidence" className="grid grid-cols-2 divide-x divide-y divide-line border-y border-line md:grid-cols-5 md:divide-y-0">

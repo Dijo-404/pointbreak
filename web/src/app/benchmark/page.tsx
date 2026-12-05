@@ -49,7 +49,7 @@ export default async function BenchmarkPage({
   return (
     <>
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto max-w-6xl space-y-12 px-4 py-10">
+      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-12 px-4 py-10">
         <header className="space-y-4">
           <Eyebrow>Benchmark · {mains.length} main tasks</Eyebrow>
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Benchmark</h1>
@@ -67,7 +67,7 @@ export default async function BenchmarkPage({
             { label: "Main tasks", value: `${mains.length} (${all.length - mains.length} twins)` },
             { label: "Version (commit)", value: m.git_commit.slice(0, 12), title: m.git_commit },
             { label: "Config hash", value: m.config_sha256.slice(0, 12), title: m.config_sha256 },
-            { label: "Data refreshed", value: "not recorded in results.json" },
+            { label: "Evidence date", value: `${results.evidence.date} (${results.evidence.commit})` },
           ]}
         />
 

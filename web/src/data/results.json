@@ -5,6 +5,10 @@
   "global_seed": 20261206,
   "python": "3.11.18"
  },
+ "evidence": {
+  "date": "2026-12-05",
+  "commit": "20c1e36"
+ },
  "models": {
   "haiku": {
    "id": "anthropic/claude-haiku-5.5"

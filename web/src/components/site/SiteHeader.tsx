@@ -38,9 +38,11 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             </ButtonLink>
           ) : (
             <>
-              <ButtonLink href="/login" variant="secondary" className="px-3 py-1.5">
-                Sign in
-              </ButtonLink>
+              <span className="hidden sm:block">
+                <ButtonLink href="/login" variant="secondary" className="px-3 py-1.5">
+                  Sign in
+                </ButtonLink>
+              </span>
               <ButtonLink href="/signup" className="px-3 py-1.5">
                 Run your model
               </ButtonLink>

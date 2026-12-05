@@ -43,7 +43,7 @@ export default async function DocsPage() {
   return (
     <>
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto max-w-6xl px-4 py-10">
+      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl px-4 py-10">
         <header className="mb-10 space-y-4">
           <Eyebrow>Docs</Eyebrow>
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Docs</h1>
