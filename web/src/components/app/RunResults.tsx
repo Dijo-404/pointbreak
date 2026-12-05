@@ -225,6 +225,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                     <button
                       type="button"
                       onClick={() => setOpenId(row.task_id)}
+                      data-cursor="Review task"
                       className="flex items-center gap-3 rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
                       <Image

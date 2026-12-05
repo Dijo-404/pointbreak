@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { cx } from "@/components/ui";
-import { Pet } from "@/components/site/Pet";
 import { useReducedMotion } from "@/components/site/useReducedMotion";
 import type { ChartFit, Pb } from "./fits";
 
@@ -199,19 +198,15 @@ export function PointbreakPanel({
           ))}
         </svg>
 
-        {running ? (
-          <div
+        {running && !fallen ? (
+          <span
             aria-hidden="true"
-            className="pointer-events-none absolute w-9 -translate-x-1/2 -translate-y-full transition-[transform,opacity] duration-700 ease-in"
+            className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink ring-4 ring-ink/20"
             style={{
               left: `${(X(reachN) / W) * 100}%`,
               top: `${(Y(prob(haiku.coef, reachN, d)) / H) * 100}%`,
-              transform: `translate(-50%, ${fallen ? 160 : 0}px)`,
-              opacity: fallen ? 0 : 1,
             }}
-          >
-            <Pet className="w-full" />
-          </div>
+          />
         ) : null}
       </div>
 

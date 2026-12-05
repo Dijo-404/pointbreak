@@ -170,7 +170,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((t) => (
             <li key={t.id}>
-              <Link href={detailHref(t.id)} className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+              <Link href={detailHref(t.id)} data-cursor="Open task" className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                 <Card className="flex h-full flex-col gap-3 p-4 transition-colors group-hover:border-line-strong">
                   <Image
                     src={t.image}

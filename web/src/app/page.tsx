@@ -1,5 +1,6 @@
 import { ButtonLink } from "@/components/ui";
 import { chartFits } from "@/components/charts/fits";
+import { Intro } from "@/components/site/Intro";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { LandingHero } from "@/components/site/LandingHero";
 import { ProductPanel } from "@/components/site/ProductPanel";
@@ -60,6 +61,7 @@ export default async function Home() {
 
   return (
     <>
+      <Intro />
       <SiteHeader signedIn={signedIn} />
       <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-24 px-4 pb-8">
         <LandingHero fits={fits} signedIn={signedIn} />

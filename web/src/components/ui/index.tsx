@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import Link from "next/link";
+import { Mark } from "./Mark";
 
 export function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
@@ -137,11 +138,8 @@ export function Frame({ className, children }: { className?: string; children: R
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-2 font-medium tracking-tight", className)}>
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-        <path d="M2 10h4.5M13.5 10H18" />
-        <circle cx="10" cy="10" r="2" fill="currentColor" stroke="none" />
-      </svg>
+    <span data-logo className={cx("inline-flex items-center gap-[0.5em] font-medium", className)}>
+      <Mark className="size-[1.35em]" />
       Pointbreak
     </span>
   );

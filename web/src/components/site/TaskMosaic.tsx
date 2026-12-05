@@ -22,6 +22,7 @@ export function TaskMosaic({ tasks }: { tasks: MosaicTask[] }) {
               <Link
                 href={`/benchmark?task=${t.id}`}
                 prefetch={false}
+                data-cursor="Open task"
                 className="group relative block aspect-square overflow-hidden rounded-lg border border-line bg-card focus-visible:outline-2 focus-visible:outline-ink"
               >
                 <Image

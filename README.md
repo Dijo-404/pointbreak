@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="Pointbreak logo" width="56" height="56">
+
 # Pointbreak
 
 Find the exact point where each AI model breaks.

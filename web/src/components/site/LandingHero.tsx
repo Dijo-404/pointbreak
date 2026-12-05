@@ -1,93 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ButtonLink, cx } from "@/components/ui";
+import { useState, type CSSProperties } from "react";
+import { ButtonLink } from "@/components/ui";
 import { PointbreakPanel } from "@/components/charts/PointbreakPanel";
 import type { ChartFit } from "@/components/charts/fits";
-import { Pet } from "@/components/site/Pet";
-import { useReducedMotion } from "@/components/site/useReducedMotion";
+import { useIntroWaiting } from "@/lib/intro";
 
-const SEEN_KEY = "pointbreak-intro-seen";
-type Phase = "intro" | "fade" | "done";
+const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
-const keyframes = `
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes pb-pop { from { transform: translateY(60px) scale(.2); opacity: 0 } to { transform: none; opacity: 1 } }
-  @keyframes pb-fill { to { width: 100% } }
-  .pb-pop { animation: pb-pop .7s cubic-bezier(.2,1.6,.4,1) both }
-  .pb-fill { animation: pb-fill 1.5s .3s ease-out forwards }
-}`;
-
-export function LandingHero({
-  fits,
-  signedIn,
-}: {
-  fits: ChartFit[];
-  signedIn: boolean;
-}) {
-  const reduced = useReducedMotion();
-  const [phase, setPhase] = useState<Phase>("intro");
+export function LandingHero({ fits, signedIn }: { fits: ChartFit[]; signedIn: boolean }) {
+  const waiting = useIntroWaiting();
   const [degraded, setDegraded] = useState(true);
-
-  useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(SEEN_KEY) === "1";
-    } catch {
-      seen = false;
-    }
-    if (seen || reduced) {
-      const skip = setTimeout(() => setPhase("done"), 0);
-      return () => clearTimeout(skip);
-    }
-    const fade = setTimeout(() => setPhase("fade"), 1900);
-    const done = setTimeout(() => {
-      setPhase("done");
-      try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-      } catch {
-        // Storage can be blocked; the intro then simply shows again.
-      }
-    }, 2600);
-    return () => {
-      clearTimeout(fade);
-      clearTimeout(done);
-    };
-  }, [reduced]);
 
   const pb = (f: ChartFit) => (degraded ? f.full : f.clean);
   const condition = degraded ? "full degradation" : "clean render";
 
   return (
     <>
-      <style>{keyframes}</style>
-      {phase !== "done" ? (
-        <div
-          role="status"
-          aria-label="Loading"
-          className={cx(
-            "fixed inset-0 z-50 grid place-content-center justify-items-center gap-6 bg-paper transition-opacity duration-700",
-            phase === "fade" && "pointer-events-none opacity-0",
-          )}
-        >
-          <Pet className="pb-pop w-28" />
-          <div className="h-2.5 w-48 overflow-hidden rounded border border-line">
-            <div className="pb-fill h-full w-0 bg-haiku" />
-          </div>
-          <p className="text-sm text-mute">Filling the pipes</p>
-        </div>
-      ) : null}
-
-      <div className={cx("transition-opacity duration-700", phase === "intro" ? "opacity-0" : "opacity-100")}>
+      <div>
         <div className="max-w-3xl pt-8 sm:pt-16">
-          <h1 className="font-display text-4xl leading-[1.08] sm:text-6xl">
+          <h1 className="font-display rise text-4xl leading-[1.08] sm:text-6xl">
             <span className="text-ink">Find the exact point</span> <span className="text-mute">where a vision model stops reading pipes correctly.</span>
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mute">
+          <p className="rise mt-6 max-w-2xl text-lg leading-relaxed text-mute" style={at(1)}>
             Pointbreak draws pipe-network images and asks which fixtures get water. It raises the difficulty until each
             model&apos;s accuracy falls to 50 percent. Every answer is computed from the graph in code, never by a model.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="rise mt-8 flex flex-wrap gap-3" style={at(2)}>
             <ButtonLink href={signedIn ? "/app" : "/signup"}>{signedIn ? "Open the app" : "Run your model"}</ButtonLink>
             <ButtonLink href="/benchmark" variant="secondary">
               Browse the benchmark
@@ -95,7 +34,7 @@ export function LandingHero({
           </div>
         </div>
 
-        <figure className="mt-14 sm:mt-20">
+        <figure className="rise mt-14 sm:mt-20" style={at(3)}>
           <div className="overflow-hidden rounded-xl border border-line-strong bg-card">
             <div className="flex h-10 items-center justify-between border-b border-line px-4 text-xs text-faint">
               <span>Fitted accuracy by pipe count</span>
@@ -105,7 +44,7 @@ export function LandingHero({
               <div className="p-4 sm:p-6">
                 <PointbreakPanel
                   fits={fits}
-                  animate={phase === "done"}
+                  animate={!waiting}
                   degraded={degraded}
                   onDegradedChange={setDegraded}
                 />
