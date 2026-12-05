@@ -70,6 +70,22 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **Date:** 2026-12-04
 - **Source:** `runs/main` fits from the first real run (commit ad3f7e9) and the pilot gate in [technical.md](technical.md).
 
+## Max tokens 600 to 6000
+
+- **Decision:** `settings.max_tokens` is 6000, up from 600.
+- **Why:** both vision models spend hidden reasoning tokens, and those count toward the limit.
+- **Effect:** `max_tokens` is hashed into every cache key, so replay uses only answers recorded at 6000.
+- **Date:** 2026-12-04
+- **Source:** commit ad3f7e9 and the closing comment on issue 31.
+
+## Spend cap 15 to 2 USD
+
+- **Decision:** `budget.max_usd` is 2, down from 15. `max_calls` stays 900.
+- **Why:** not recorded beyond the commit message ("for the real runs"). The credit balance was still unknown at the time (issue 2 and "Model credits" above).
+- **Effect:** `Client` checks both caps against its own count of calls that reach the API, and each stage makes one `Client` per model, so the caps apply to each model in each stage, not to the whole run.
+- **Date:** 2026-12-04
+- **Source:** commit 4fc76ac ("lower max_usd to 2 for the real runs") and `harness/client.py`.
+
 ## Phrasing test: names in the question, not on the image
 
 - **Answer:** the phrasing test no longer draws everyday fixture names on the image. The image is the benchmark image with bare labels such as `F2`, and the casual question names the fixture as `F2 (Kitchen sink)`. This is option 3 from the blocker comment on issue 74.

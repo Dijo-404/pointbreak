@@ -4,9 +4,11 @@
 
 Find the exact point where each AI model breaks.
 
-Innodata AI Hackathon 2026, Track 2 (Visual Task Factory). Submissions close 6 Dec 2026, 11:59 PM IST.
+Innodata AI Hackathon 2026, Track 2 (Visual Task Factory). Submissions close 6 Dec 2026, 11:55 PM IST.
 
 Every number below comes from a file in `reports/`, `runs/` or `benchmark/`. Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) and claim an open issue. The web app is live at https://pointbreak-five.vercel.app (source: [web/](web)). Visitors can read the results and browse the benchmark without an account. With an account, a user adds an OpenRouter key, runs the quick (12 tasks) or full (80 tasks) benchmark on their own model, reviews every task, and exports a research report as Markdown or HTML ([web/README.md](web/README.md)). The old static page is kept in [site/index.html](site/index.html).
+
+Any MCP client (Claude Desktop, Claude Code, Cursor) can fetch tasks, generate new ones and score answers through the `pointbreak-mcp` server: see [docs/mcp.md](docs/mcp.md).
 
 ## Problem statement
 
@@ -18,7 +20,7 @@ Six components in a line with one loop: generator, harness, frontier search, ben
 
 ## How the tasks were made hard and why the models failed
 
-Each task is a pipe network with a source, fixtures, valves and overpasses. The question is which fixtures receive water. Three dials set the difficulty: pipe count (8 to 80), crossing rate (0 to 0.6, the share of overpasses that look like joints) and image degradation (0 to 1). The answer is computed by graph reachability in code, so no model decides what is correct. Above 48 pipes, plain random scenes were mostly trivial, so the sampler repairs valves until the answer depends on the overpasses and between 20% and 80% of fixtures are reached.
+Each task is a pipe network with a source, fixtures, valves and overpasses. The question is which fixtures receive water. Three dials set the difficulty: pipe count (8 to 80), crossing rate (0 to 0.6, overpasses per pipe: a scene gets up to `round(crossing_rate * n_pipes)` overpasses, pipes that cross without joining) and image degradation (0 to 1). The answer is computed by graph reachability in code, so no model decides what is correct. Above 48 pipes, plain random scenes were mostly trivial, so the sampler repairs valves until the answer depends on the overpasses and between 20% and 80% of fixtures are reached.
 
 Failures were sorted into exclusive classes by comparing each wrong answer with the answers a specific misreading would give ([reports/attribution.json](reports/attribution.json)):
 
@@ -58,7 +60,7 @@ Before the search, each model was tried at the easy corner and the hard corner o
 
 All results are for one task family (pipe networks), two vision models and 168 calls per model: 48 Sobol points, 96 adaptive points and 24 held out. The fit uses the 144 non-holdout calls.
 
-**1. Pipe count is the dial that matters.** With 30% of overpasses looking like joints, the model's 50% frontier along pipe count is:
+**1. Pipe count is the dial that matters.** At crossing rate 0.3 (about one overpass per three pipes), the model's 50% frontier along pipe count is:
 
 <!-- table:pointbreaks -->
 | Model | Dial | Degradation | Pointbreak | 95% CI | Status |
@@ -71,7 +73,7 @@ All results are for one task family (pipe networks), two vision models and 168 c
 
 Plots: [accuracy](runs/main/figures/accuracy.png), [contour](runs/main/figures/contour.png), [reliability](runs/main/figures/reliability.png). Luna's frontier sits at fewer pipes than Haiku's. The 95% intervals for the two models overlap, and the intervals for clean and fully degraded images overlap for each model. The fitted coefficients for crossing rate and for degradation have 95% intervals that include zero for both models ([runs/main/haiku/fits.json](runs/main/haiku/fits.json), [runs/main/luna/fits.json](runs/main/luna/fits.json)). We did not show that crossings or image degradation hurt these models. We showed that more pipes do.
 
-**2. The 30 hardest tasks are solvable from the structure.** On 30 Frontier tasks, a model that is given the scene as text, and a Codex model that writes a program over the scene, were compared with the image reading ([reports/ablation.json](reports/ablation.json)):
+**2. The Frontier tasks are solvable from the structure.** On 30 tasks, the 20 Frontier tasks plus 10 of their counterfactual twins, a model that is given the scene as text, and a Codex model that writes a program over the scene, were compared with the image reading ([reports/ablation.json](reports/ablation.json)):
 
 <!-- table:ablation -->
 | Arm | Model | n | Accuracy | Wilson 95% |
@@ -104,7 +106,7 @@ The code arm answers all 30 correctly, so the answers are well defined and the f
 | beyond | acc251d9d56507a3 | 0.24 | 0.17 | [task.json](benchmark/v1/beyond/acc251d9d56507a3/task.json) |
 <!-- /table:tasks -->
 
-**5. Real-user phrasing.** 100 DIY plumbing questions were crawled with Firecrawl ([phrasing/sources.jsonl](phrasing/sources.jsonl)), and Claude extracted wording patterns from them ([phrasing/patterns.json](phrasing/patterns.json), **model-written**). The 8 casual templates are in [phrasing/templates.json](phrasing/templates.json) and were written before the crawl. Each of 30 Frontier tasks was asked twice on the same image, once with the formal question and once with a casual one that names a fixture as `F2 (Kitchen sink)` ([reports/phrasing.json](reports/phrasing.json)). The wording gap is small and not significant for either model (McNemar exact test, p 0.77 for Haiku and 1.0 for Luna). With 30 pairs the test can only detect a large gap, so this shows no big wording effect and not that wording never matters. Names are in the question, not drawn on the image, because the renderer cannot place long labels in dense scenes ([docs/decisions.md](docs/decisions.md)).
+**5. Real-user phrasing.** 100 DIY plumbing questions were crawled with Firecrawl ([phrasing/sources.jsonl](phrasing/sources.jsonl)), and Claude extracted wording patterns from them ([phrasing/patterns.json](phrasing/patterns.json), **model-written**). The 8 casual templates are in [phrasing/templates.json](phrasing/templates.json) and were written before the crawl. Each of 30 tasks (the 20 Frontier tasks plus 10 of their twins) was asked twice on the same image, once with the formal question and once with a casual one that names a fixture as `F2 (Kitchen sink)` ([reports/phrasing.json](reports/phrasing.json)). The wording gap is small and not significant for either model (McNemar exact test, p 0.77 for Haiku and 1.0 for Luna). With 30 pairs the test can only detect a large gap, so this shows no big wording effect and not that wording never matters. Names are in the question, not drawn on the image, because the renderer cannot place long labels in dense scenes ([docs/decisions.md](docs/decisions.md)).
 
 <!-- table:phrasing -->
 | Model | Formal | Casual | Gap | 95% CI | p-value |
@@ -142,7 +144,7 @@ Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byt
 
 Fixed in [config.yaml](config.yaml) and hashed into every response-cache key: temperature 0, 6000 max tokens, images sent as base64 PNG at 1024 px on the long side, prompt version `v1`. The cache key also holds the model id, the provider, the system prompt, the question and the image bytes. The Anthropic request carries no `temperature` field because the model rejects it, and neither OpenRouter model lists `temperature` as supported, so temperature 0 may have no effect on live reruns. Replay from the cache is exact.
 
-Recorded spend is $0.67 for Haiku, $0.83 for Luna and $0.71 for the Codex arm, all through OpenRouter. The Anthropic API does not return a cost, so Claude shows $0 ([reports/metrics.json](reports/metrics.json)). Each process had a $2 cap.
+Recorded spend is $0.67 for Haiku, $0.83 for Luna and $0.71 for the Codex arm, all through OpenRouter. The Anthropic API does not return a cost, so Claude shows $0 ([reports/metrics.json](reports/metrics.json)). Each model had a $2 cap in each stage.
 
 ## Run in Docker
 
@@ -151,7 +153,7 @@ docker build -t pointbreak .
 docker run --rm pointbreak
 ```
 
-The container replays every model call from `cache/responses.db`, so no API key is needed. From a fresh clone with `--network none`, the build took 120 s and the run 428 s and exited 0 ([docs/docker.md](docs/docker.md)). A second person has not repeated this on another machine.
+The container replays every model call from `cache/responses.db`, so no API key is needed. From a fresh clone with `--network none`, the build took 154 s and the run 421 s at commit `cf93f22` and exited 0 ([docs/docker.md](docs/docker.md)). The build context has changed since (`.dockerignore`), and that run has not been repeated on the current tree. A second person has not repeated this on another machine.
 
 ## Reused components
 
@@ -166,9 +168,9 @@ networkx, numpy, scipy, statsmodels, pillow, opencv-python-headless, matplotlib,
 Human decisions that changed a result, with the reasons in [docs/decisions.md](docs/decisions.md):
 
 - **Max tokens 600 to 6000.** Both models are reasoning models and hidden reasoning tokens count toward the limit, so 600 truncated answers.
-- **Pipe range 8 to 48, then 8 to 80.** At 8 to 48 pipes Luna's lowest predicted accuracy was 0.293, above the Beyond cutoff of 0.2, so the Beyond tier could not be filled. We widened the range and wrote the dense-scene sampler ([#101](https://github.com/Dijo-404/pointbreak/pull/101)) because plain scenes above 48 pipes were mostly trivial.
+- **Pipe range 8 to 48, then 8 to 80.** At 8 to 48 pipes Luna's lowest predicted accuracy was 0.293 (first-run fit, commit ad3f7e9, at 48 pipes, crossing rate 0.6 and degradation 1), above the Beyond cutoff of 0.2, so the Beyond tier could not be filled. We widened the range and wrote the dense-scene sampler ([#101](https://github.com/Dijo-404/pointbreak/pull/101)) because plain scenes above 48 pipes were mostly trivial.
 - **Reference model Haiku to Luna** for tiering, because Haiku's fitted accuracy stayed above the Beyond cutoff.
-- **Spend cap** of $2 per process and 900 calls, chosen because each API key has a small budget.
+- **Spend cap** lowered from $15 to $2 before the real runs, while the credit balance was still unknown. The $2 and 900-call caps apply to each model in each stage, not to the whole run.
 - **Phrasing names in the question.** The renderer failed to place everyday fixture names beside labels in dense scenes, so the image keeps bare labels and the question carries the names.
 - **Codex through OpenRouter.** OpenAI's chat endpoint rejects `gpt-5.3-codex` (Responses API only), so the code arm calls `openai/gpt-5.3-codex` on OpenRouter.
 - **Run in pieces.** The host ran out of memory twice during parallel runs, so later runs went one process at a time.
@@ -183,9 +185,9 @@ Human decisions that changed a result, with the reasons in [docs/decisions.md](d
 - Crossing rate and degradation did not show a measurable effect, so the headline is about pipe count only.
 - Scenes above 48 pipes come from the repaired sampler and are not stable against earlier generator versions. Scenes at 48 pipes or fewer are byte-identical to the original sampler.
 - The OCR legibility check is not used. The benchmark was emitted without `tesseract`, and the Docker image leaves it out so replay matches. An audit with `tesseract` 5 in a container flagged 77 of 80 benchmark tasks as having an unreadable label, including [an easy task a person reads without trouble](benchmark/v1/easy/11f122db4d2dd370/image.png), so the check gives false alarms. Label placement is checked by geometry only, and the hand check covers legibility by eye.
-- 14 of the 20 twins reach more than 80% of fixtures, outside the reach band that main tasks must meet. Twins are only checked for an answer change, and opening a valve raises the reach.
+- 14 of the 20 twins sit outside the 20% to 80% reach band that main tasks must meet: 12 reach more than 80% of fixtures and 2 reach none. Twins are only checked for an answer change, and a valve flip can raise or cut the reach.
 - The hand check and the summary check are human steps that are not done yet.
-- Stretch work is code only. The leak-isolation and lowest-pressure question types (`families/pipenet/leak.py`, `pressure.py`) and the item-response fit (`search/irt.py`) exist with tests, but the benchmark uses only the reachability question. The item-response fit was not run on real data: the search runs never evaluated the benchmark items, and two models cannot identify item parameters. The pressure module needs `uv sync --extra hydraulics`, and `wntr` also needs `six`, which `uv.lock` does not list. The Laya cross-check (`attribution/laya.py`, extra `laya`) is tested with a fake predictor only: the real model's weights were not downloaded, so `reports/laya_checks.json` does not exist and no Laya result is claimed anywhere.
+- Stretch work is code only. The leak-isolation and lowest-pressure question types (`families/pipenet/leak.py`, `pressure.py`) and the item-response fit (`search/irt.py`) exist with tests, but the benchmark uses only the reachability question. The item-response fit was not run on real data: the search runs never evaluated the benchmark items, and two models cannot identify item parameters. The MCP server tests that start a client need `uv sync --extra mcp`. The pressure module needs `uv sync --extra hydraulics`, and `wntr` also needs `six`, which `uv.lock` does not list. The Laya cross-check (`attribution/laya.py`, extra `laya`) is tested with a fake predictor only: the real model's weights were not downloaded, so `reports/laya_checks.json` does not exist and no Laya result is claimed anywhere.
 - The failure classifier cannot separate crossing-as-joint from other errors ([#92](https://github.com/Dijo-404/pointbreak/issues/92)).
 
 ## Team contribution

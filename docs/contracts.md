@@ -263,7 +263,7 @@ The default run id is `main`. Run directories hold no timestamps.
 
 ## Response cache
 
-`cache/responses.db` follows the SQLite schema in the technical doc. The settings dict passed to `cache_key` holds the fixed `settings` block from `config.yaml` plus `provider`. `Client` in `replay` mode raises `CacheMiss` on a miss and never touches the network. `BudgetExceeded` stops a run when `max_calls` or `max_usd` is reached.
+`cache/responses.db` follows the SQLite schema in the technical doc. The settings dict passed to `cache_key` holds the fixed `settings` block from `config.yaml` plus `provider`. `Client` in `replay` mode raises `CacheMiss` on a miss and never touches the network. `BudgetExceeded` stops a `Client` when its own `max_calls` or `max_usd` count is reached.
 
 ## Deviations from the technical doc
 

@@ -43,7 +43,7 @@ Source: [config.yaml](../config.yaml). Codex goes through OpenRouter because Ope
 - **Unsearched variation:** layout, fixture and valve placement, label fonts (three DejaVu faces), line width and tint. These come from the seed.
 - **Tiers:** Easy at predicted accuracy 0.8 or higher, Frontier at 0.35 to 0.65, Beyond at 0.2 or lower, 20 tasks each ([benchmark/v1/manifest.json](../benchmark/v1/manifest.json)).
 - **Counterfactual twins:** each Frontier task has a twin that differs by one valve flip, so a model that ignores valves gets one of the pair wrong.
-- **Phrasing test:** 100 crawled plumbing questions give wording patterns (extracted by Claude). 8 casual templates, written before the crawl, are used on 30 Frontier tasks with the same image. The gap is not significant: p 0.77 (Haiku) and 1.0 (Luna) ([reports/phrasing.json](../reports/phrasing.json)).
+- **Phrasing test:** 100 crawled plumbing questions give wording patterns (extracted by Claude). 8 casual templates, written before the crawl, are used on 30 tasks (the 20 Frontier tasks plus 10 of their twins) with the same image. The gap is not significant: p 0.77 (Haiku) and 1.0 (Luna) ([reports/phrasing.json](../reports/phrasing.json)).
 
 Result: only pipe count showed a measurable effect. The 95% intervals for the crossing and degradation coefficients include zero for both models ([runs/main/luna/fits.json](../runs/main/luna/fits.json)).
 
@@ -69,9 +69,9 @@ Result: only pipe count showed a measurable effect. The 95% intervals for the cr
 ## Manual interventions
 
 - Max tokens raised from 600 to 6000, because hidden reasoning tokens count toward the limit.
-- Pipe range widened from 8 to 48 up to 8 to 80, because Luna's lowest predicted accuracy at 48 was 0.293 and the Beyond tier stayed empty ([docs/decisions.md](decisions.md)).
+- Pipe range widened from 8 to 48 up to 8 to 80, because Luna's lowest predicted accuracy was 0.293 (first-run fit, commit ad3f7e9, at 48 pipes, crossing rate 0.6 and degradation 1) and the Beyond tier stayed empty ([docs/decisions.md](decisions.md)).
 - Tiering reference changed from Haiku to Luna.
-- Spend capped at $2 per process ([config.yaml](../config.yaml)). Recorded spend is $0.67 (Haiku), $0.83 (Luna) and $0.71 (Codex) ([reports/metrics.json](../reports/metrics.json)); the Anthropic API returns no cost, so Claude shows $0.
+- Spend capped at $2 for each model in each stage ([config.yaml](../config.yaml)). Recorded spend is $0.67 (Haiku), $0.83 (Luna) and $0.71 (Codex) ([reports/metrics.json](../reports/metrics.json)); the Anthropic API returns no cost, so Claude shows $0.
 - Codex routed through OpenRouter, and `temperature` dropped from Anthropic requests.
 - Runs went one process at a time after the host ran out of memory twice.
 - Phrasing names moved from the image into the question, because the renderer cannot place long labels in dense scenes ([docs/decisions.md](decisions.md)).

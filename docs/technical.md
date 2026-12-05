@@ -21,19 +21,19 @@ Pointbreak finds the difficulty setting where each multimodal model's accuracy f
 **MVP goals by 6 Dec**
 
 - One task family, pipe networks (`pipenet`), with 3 searched parameters.
-- Two models via OpenRouter (Claude Haiku 5.5 and GPT-6 Luna, IDs to confirm), about 170 calls each.
+- Two models via OpenRouter (`anthropic/claude-haiku-5.5` and `openai/gpt-6-luna`), about 170 calls each.
 - A fitted frontier per model with bootstrap CIs, plus the headline plot.
 - At least 10 reported tasks and a full tiered benchmark, all rebuildable from seeds.
 - One Docker command that replays every model call from cache, with no API key.
 
-**Non-goals:** training models, a web UI, 3D rendering, and a second task family before the MVP works.
+**Non-goals:** training models, 3D rendering, and a second task family before the MVP works. A web UI was a non-goal for the MVP; one was added after it and is live at https://pointbreak-five.vercel.app ([decisions.md](decisions.md)).
 
 **Why pipe networks first.** No public entry covers them, and "which fixtures get water?" has an exact answer whose difficulty grows smoothly with network size. Blood-bank labels or bilingual documents plug into the same interface later.
 
 | Rubric criterion | Weight | What Pointbreak shows |
 | --- | --- | --- |
 | Implementation & repeatability | 25% | `make all` in Docker; seed rebuild gives identical SHA-256 hashes; offline replay from the response cache |
-| Validity & validation evidence | 25% | Model-free answers; OCR, blind-baseline and twin validators; Wilson and bootstrap CIs; held-out calibration check |
+| Validity & validation evidence | 25% | Model-free answers; reach, label-placement, blind-baseline and twin validators; Wilson and bootstrap CIs; held-out calibration check |
 | Meaningful variation | 20% | Three independent difficulty axes, randomised layout, fonts and labels, tiers from easy to beyond-frontier, and a formal vs real-user phrasing test |
 | Original approach & engineering judgement | 15% | Adaptive frontier search instead of hand tuning; a named failure mode (crossing vs joint) |
 | Practical impact & communication | 15% | Reading pipe networks is a physical-AI skill for inspection and maintenance; one plot names each model's pointbreak |
@@ -201,13 +201,13 @@ Logging these lets you test later whether any of them also moves accuracy.
 
 The harness sends each task to a model once, caches the raw response forever, and scores it against the code-computed answer. Judges can rerun everything from the cache with no API key.
 
-**Client.** OpenRouter's OpenAI-compatible endpoint (`https://openrouter.ai/api/v1/chat/completions`) via `httpx`. The model IDs `anthropic/claude-haiku-5.5` and `openai/gpt-6-luna` come from other participants' repos; confirm them on your dashboard before the first run.
+**Client.** OpenRouter's OpenAI-compatible endpoint (`https://openrouter.ai/api/v1/chat/completions`) via `httpx`. The model IDs `anthropic/claude-haiku-5.5` and `openai/gpt-6-luna` are the ones in `config.yaml` and the recorded runs ([decisions.md](decisions.md)).
 
-**Providers.** One client interface with three backends: OpenRouter (default), the Anthropic API for Claude and the OpenAI API for Codex. Add `provider` and a `codex` model ID (from your OpenAI dashboard) to `config.yaml`. The provider goes into the cache key, because the same model can answer differently through different routes.
+**Providers.** One client interface with three backends: OpenRouter (default), the Anthropic API for Claude and the OpenAI API. Each model in `config.yaml` names its `provider`. Codex (`openai/gpt-5.3-codex`) goes through OpenRouter, because the OpenAI chat endpoint rejects it ([decisions.md](decisions.md)). The provider goes into the cache key, because the same model can answer differently through different routes.
 
 **Fixed settings**, stored in `config.yaml` and hashed into every cache key:
 
-- `temperature: 0`, `max_tokens: 600`
+- `temperature: 0`, `max_tokens: 6000`
 - Image sent as a base64 PNG data URL at 1024 px on the long side
 - One system prompt holding the legend from section 3, versioned as `prompt_version: v1`
 
@@ -256,7 +256,7 @@ def cache_key(model: str, settings: dict, prompt_version: str, image_png: bytes,
 | `replay` | Return cached | Fail loudly | Judges, CI, Docker default |
 | `live` | Call API anyway | Call API | Checking drift, never for reported numbers |
 
-**Reliability.** `asyncio` with a semaphore of 4 concurrent calls, and up to 5 retries with exponential backoff on 429 and 5xx. Each call's tokens and cost go to the cache row. `max_calls` and `max_usd` in the config stop the run when either is reached.
+**Reliability.** `asyncio` with a semaphore of 3 concurrent calls, and up to 8 retries with exponential backoff on 429 and 5xx. Each call's tokens and cost go to the cache row. `max_calls` and `max_usd` in the config stop a `Client` when either is reached. Each stage makes one `Client` per model.
 
 **Blind baseline.** The same question is sent once per task with the image replaced by a blank image of the same size. Accuracy there should be near zero; if it isn't, the question leaks the answer.
 
@@ -325,7 +325,7 @@ def next_batch(fit_boot, k=24, min_dist=0.1, seed=0):
 
 - **Holdout calibration:** Brier score on the 24 holdout calls, and a 4-bin reliability plot with Wilson intervals.
 - **Interaction test (stretch):** add `x_pipes · x_degr` and keep it if a likelihood-ratio test gives p < 0.05.
-- **Cross-model IRT (stretch):** fit a 2-parameter IRT model on the final benchmark items with `py-irt` to get per-item difficulty.
+- **Cross-model IRT (stretch):** fit a 2-parameter IRT model on the final benchmark items to get per-item difficulty. `search/irt.py` is a numpy and scipy fit, not `py-irt`, and was not run on real data: no benchmark task id appears in `runs/main/*/calls.parquet`, which `run` reads ([decisions.md](decisions.md)).
 
 ### Headline figures
 
@@ -385,7 +385,7 @@ Every task so far uses one tidy template, but real users ask messily. This test 
 
 1. **Crawl (Firecrawl).** Collect 50–100 plumbing questions from DIY Stack Exchange (Home Improvement). Its content is CC BY-SA, so store each question's URL in `phrasing/sources.jsonl` for attribution. Save the raw pages with their crawl date in `phrasing/raw/`, so extraction replays offline.
 2. **Extract (Claude API).** Claude reads the crawled questions and returns phrasing *patterns* as JSON, not rewritten questions: casual tone, missing context, pronouns for parts, everyday fixture names, multi-part questions. A teammate turns these into 8–10 slotted templates (`{valve}`, `{fixture_name}`) and checks that none copies a source sentence.
-3. **Render.** For 30 Frontier-tier settings, render images whose fixtures carry everyday names beside their labels, such as "F3 Kitchen sink". Names come from a fixed list of 12, assigned by seed.
+3. **Name.** For the 30 ablation tasks (the 20 Frontier tasks plus 10 twins), keep the benchmark image with bare labels and name fixtures in the casual question, such as `F3 (Kitchen sink)`. Names come from a fixed list of 12, assigned by seed. They are not drawn on the image, because the renderer cannot place long labels in dense scenes ([decisions.md](decisions.md)).
 4. **Ask both ways.** Each image is asked once with the formal template and once with a seeded real-user template. Both keep the same system-prompt legend and end with the same fixed answer-format line, so only the wording changes.
 5. **Test.** Each model's paired results go into a McNemar test. Report the accuracy gap with its 95% CI and p-value. Per-template gaps are reported too, flagged as exploratory because each template covers few tasks.
 
@@ -400,7 +400,7 @@ Either result is a finding. A gap means formal-template benchmarks overstate rea
 
 ### Added cost
 
-The text arm adds 60 calls, the code arm 30, the Claude summaries about 10 per model and the phrasing test 120 (30 images, 2 phrasings, 2 models) plus a few Claude extraction calls, roughly 235 in total. That brings the run to about 650 calls, still under `max_calls: 900`. ElevenLabs and Firecrawl are billed on their own accounts.
+The text arm adds 60 calls, the code arm 30, the Claude summaries about 10 per model and the phrasing test 120 (30 images, 2 phrasings, 2 models) plus a few Claude extraction calls, roughly 235 in total. [reports/metrics.json](../reports/metrics.json) records 930 model calls: 448 per vision model (178 of them from the discarded first run over 8 to 48 pipes), 30 Codex and 4 Claude. `max_calls: 900` and `max_usd: 2` are checked per `Client`, and each stage makes one `Client` per model, so they cap each model in each stage, not the whole run. Only calls that reach the API count. ElevenLabs and Firecrawl are billed on their own accounts.
 
 ## Benchmark emission
 
@@ -418,7 +418,7 @@ The gaps between tiers are deliberate, so no task sits on a tier boundary. Luna 
 
 **Counterfactual twins.** For each Frontier task, toggle valves one at a time until the reachable fixture set changes, and keep the first such toggle. The twin differs from its original by one valve symbol. A model that answers both the same way is not reading the valve. Tasks with no answer-changing valve are dropped and logged.
 
-**Reported tasks.** The README shows 10 of them: 3 Easy, 4 Frontier (2 with their twins) and 3 Beyond, chosen by fixed seed.
+**Reported tasks.** The README shows 10 of them: 3 Easy, 4 Frontier and 3 Beyond, chosen by fixed seed. The table lists no twins.
 
 **Output layout**
 
@@ -463,7 +463,7 @@ Half the score (25% + 25%) rides on this section, so every check below writes ev
 | --- | --- | --- | --- |
 | Answer independence | Answer is recomputed from scene JSON alone and matches | Abort the run | `reports/answer_check.json` |
 | Trivial-answer guard | 20–80% of fixtures reachable | Resample the scene | `reports/rejections.jsonl` |
-| Label legibility | Tesseract finds every F and V label on the clean render (degradation 0) | Reject the task | `reports/rejections.jsonl` |
+| Label legibility | Tesseract finds every F and V label on the clean render (degradation 0). Not used: it is skipped without `tesseract`, which the Docker image leaves out because it gave false alarms ([decisions.md](decisions.md)); label placement is checked by geometry | Reject the task | `reports/rejections.jsonl` |
 | Twin validity | Twin's answer differs from the original's | Drop the twin | `reports/rejections.jsonl` |
 | Blind baseline | Accuracy with a blank image, 30 tasks per model | Flag if above 10% | `reports/blind_baseline.json` |
 | Rebuild hashes | 20 tasks rebuilt from seed have identical image and JSON hashes | Fail CI | `reports/rebuild_check.json` |
@@ -484,13 +484,14 @@ The rejection log is itself evidence: a factory that throws away bad tasks, and 
 
 ```dockerfile
 FROM python:3.11-slim
-RUN apt-get update && apt-get install -y --no-install-recommends make tesseract-ocr \
+RUN apt-get update && apt-get install -y --no-install-recommends make libfribidi0 \
     && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir uv
 WORKDIR /app
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen
+COPY pyproject.toml uv.lock README.md .python-version ./
+RUN uv sync --frozen --no-install-project
 COPY . .
+RUN uv sync --frozen
 ENV POINTBREAK_MODE=replay
 CMD ["uv", "run", "make", "all"]
 ```
@@ -556,16 +557,20 @@ Every command takes `--mode record|replay|live` and reads `config.yaml`.
 
 ### config.yaml
 
+Excerpt; the full file is [config.yaml](../config.yaml).
+
 ```yaml
 global_seed: 20261206
 family: pipenet
 prompt_version: v1
 models:
-  haiku: anthropic/claude-haiku-5.5      # confirm on dashboard
-  luna: openai/gpt-6-luna                # confirm on dashboard
+  haiku: {id: anthropic/claude-haiku-5.5, provider: openrouter, role: vision}
+  luna: {id: openai/gpt-6-luna, provider: openrouter, role: vision}
+  codex: {id: openai/gpt-5.3-codex, provider: openrouter, role: code}
+  claude: {id: claude-haiku-5-5, provider: anthropic, role: text}
 settings:
   temperature: 0
-  max_tokens: 600
+  max_tokens: 6000
   image_long_side: 1024
 params:
   n_pipes:       {low: 8,   high: 80,  kind: int}
@@ -582,10 +587,10 @@ search:
   lambda: 1.0
 budget:
   max_calls: 900
-  max_usd: 15            # set after checking OpenRouter prices
+  max_usd: 2
 harness:
-  concurrency: 4
-  max_retries: 5
+  concurrency: 3
+  max_retries: 8
 ```
 
 **Libraries:** `networkx`, `numpy`, `scipy` (Sobol), `statsmodels`, `pillow`, `opencv-python-headless`, `matplotlib`, `pytesseract`, `httpx`, `typer`, `pydantic`, `pandas` + `pyarrow`, `pytest`.
@@ -633,23 +638,23 @@ You have about three and a half days, so the plan front-loads the end-to-end pat
 - [ ] Dockerfile, `make all` in replay mode on a clean machine (Harness)
 - [ ] `rebuild-check` passes on 20 tasks (Harness)
 - [ ] README under the required headings, with real numbers only (Story)
-- [ ] Deck, 6–8 slides with the rubric mapping on one slide (Story)
+- [ ] Deck from the organiser's 11-slide template, with the rubric mapping on one slide (Story)
 - [ ] Demo video, 2–3 min: generate a task, show the twin, show the frontier plot (Story)
 - [ ] Submit on the dashboard by 8 PM IST (all)
 
 ### Partner-tool tasks (section 7)
 
 - [ ] Sat: deterministic failure attribution in `report.py` (ML lead)
-- [ ] Sat: text arm and Codex code arm on 30 Frontier tasks, with the sandbox runner (Harness)
+- [ ] Sat: text arm and Codex code arm on the 20 Frontier tasks plus 10 twins, with the sandbox runner (Harness)
 - [ ] Sun morning: Claude-written failure-class summaries, 10 hand-checked (Story)
 - [ ] Sun: demo script from a template, ElevenLabs narration, `ffmpeg` mux (Story)
-- [ ] Sat: Firecrawl crawl, Claude pattern extraction, phrasing test on 30 Frontier tasks (Generator + Harness)
+- [ ] Sat: Firecrawl crawl, Claude pattern extraction, phrasing test on the 20 Frontier tasks plus 10 twins (Generator + Harness)
 
 **Cut list**, in order, if Saturday slips: the interaction test, the second figure, the Claude summaries, the phrasing test, twins (keep 5 instead of 20), then the second model. Keep the text and code arms: they carry the key finding.
 
 ## Budget, risks and open questions
 
-The full run needs about 420 model calls. The biggest risk is a flat accuracy curve, and the 10-call pilot catches it on day two.
+The plan budgeted about 420 model calls for the pilot, search, holdout and blind baseline. [reports/metrics.json](../reports/metrics.json) records 930 model calls, 448 per vision model plus 30 Codex and 4 Claude, including the ablation and phrasing arms and 178 calls per model from the discarded first run over 8 to 48 pipes. The caps in `budget` apply to each model in each stage, not to this total. The biggest risk is a flat accuracy curve, and the 10-call pilot catches it on day two.
 
 ### Call budget
 
@@ -660,8 +665,11 @@ The full run needs about 420 model calls. The biggest risk is a flat accuracy cu
 | Holdout | 24 | 48 |
 | Blind baseline | 30 | 60 |
 | **Total** | **208** | **416** |
+| **Recorded, all stages** | **448** | **896** |
 
-`max_calls: 900` leaves room for smoke tests and one rerun. Estimate cost before the first run as calls × (input tokens × input price + output tokens × output price), using each model's OpenRouter price page. Budget roughly 1,000–1,600 input tokens per call for the image plus prompt, and up to 600 output tokens.
+The recorded 448 per model includes 178 calls per model (pilot 10, search 144, holdout 24) from the discarded first run over 8 to 48 pipes. The shipped run in `runs/main` holds 168 calls per model.
+
+`max_calls: 900` leaves room for smoke tests and one rerun. Estimate cost before the first run as calls × (input tokens × input price + output tokens × output price), using each model's OpenRouter price page. Budget roughly 1,000–1,600 input tokens per call for the image plus prompt, and up to 6000 output tokens.
 
 ### Risks
 
@@ -672,7 +680,7 @@ The full run needs about 420 model calls. The biggest risk is a flat accuracy cu
 | The crossing failure mode doesn't show up | Medium | Report what the data shows; the frontier on `n_pipes` and `degradation` still stands |
 | Rendering is not hash-identical across machines | Medium | Bundled fonts, no system fonts, PNG metadata stripped, rebuild check inside Docker |
 | Logistic fit is poor (curve not sigmoid-shaped) | Low | Holdout Brier score exposes it; add the interaction term or fit per degradation bin |
-| Rate limits slow the search on Saturday | Medium | Concurrency 4, backoff, start the search by Saturday noon |
+| Rate limits slow the search on Saturday | Medium | Concurrency 3, backoff, start the search by Saturday noon |
 | Overpass routing eats the schedule | Medium | Ship with crossing\_rate fixed at 0 first; add overpasses only after end-to-end works |
 
 ### Open questions
@@ -686,5 +694,4 @@ Answered on 3 Dec 2026 from the submission form and organiser guide (details in 
 
 Still open:
 
-- Are `anthropic/claude-haiku-5.5` and `openai/gpt-6-luna` available to us, and what is the Codex model ID?
 - Is a Track 2 format checker mandatory, and how many reported tasks does it expect (10 is assumed)?
