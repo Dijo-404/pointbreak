@@ -19,7 +19,10 @@ export default async function KeysPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="font-display mb-4 text-xl">Your keys</h2>
+          <h2 id="keys-heading" tabIndex={-1} className="font-display mb-4 text-xl focus:outline-none">
+            Your keys
+          </h2>
+          <p id="keys-status" role="status" className="sr-only" />
           {keys.length === 0 ? (
             <p className="text-sm text-mute">No keys yet. Add an OpenRouter key to start a run.</p>
           ) : (

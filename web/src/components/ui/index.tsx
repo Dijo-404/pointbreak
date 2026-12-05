@@ -9,21 +9,23 @@ export function cx(...parts: Array<string | false | null | undefined>) {
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-paper hover:bg-ink/85",
-  secondary: "border border-line-strong text-ink hover:bg-surface-2",
-  ghost: "text-mute hover:bg-ink/5 hover:text-ink",
-  danger: "bg-bad text-paper hover:bg-bad/85",
+  primary: "bg-ink text-paper not-disabled:hover:bg-ink/85",
+  secondary: "border border-line-strong text-ink not-disabled:hover:border-ink/30 not-disabled:hover:bg-surface-3",
+  ghost: "text-mute not-disabled:hover:bg-ink/5 not-disabled:hover:text-ink",
+  danger: "bg-bad text-paper not-disabled:hover:bg-bad/85",
 };
 
 const base =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+
+export const buttonClass = (variant: Variant = "primary") => cx(base, variants[variant]);
 
 export function Button({
   variant = "primary",
   className,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button className={cx(base, variants[variant], className)} {...rest} />;
+  return <button className={cx(buttonClass(variant), className)} {...rest} />;
 }
 
 export function ButtonLink({
@@ -38,7 +40,7 @@ export function ButtonLink({
   children: ReactNode;
 }) {
   return (
-    <Link href={href} className={cx(base, variants[variant], className)}>
+    <Link href={href} className={cx(buttonClass(variant), className)}>
       {children}
     </Link>
   );
@@ -80,7 +82,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 const field =
-  "h-10 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink focus:ring-2 focus:ring-ink/40";
+  "h-10 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink outline-none focus:border-ink focus:ring-2 focus:ring-ink/40 aria-invalid:border-bad aria-invalid:focus:border-bad aria-invalid:focus:ring-bad/40";
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(field, className)} {...rest} />;
@@ -112,14 +114,26 @@ export function PageHeader({ title, lead, actions }: { title: string; lead?: str
   );
 }
 
-export function Notice({ tone = "neutral", children }: { tone?: "neutral" | "bad" | "good" | "warn"; children: ReactNode }) {
+export function Notice({
+  tone = "neutral",
+  role,
+  children,
+}: {
+  tone?: "neutral" | "bad" | "good" | "warn";
+  role?: string;
+  children: ReactNode;
+}) {
   const tones = {
     neutral: "border-line bg-card text-ink",
     bad: "border-bad/30 bg-bad/5 text-bad",
     good: "border-line bg-card text-ink",
     warn: "border-warn/30 bg-warn/5 text-warn",
   };
-  return <div className={cx("rounded-lg border px-4 py-3 text-sm", tones[tone])}>{children}</div>;
+  return (
+    <div role={role ?? (tone === "bad" ? "alert" : undefined)} className={cx("rounded-lg border px-4 py-3 text-sm", tones[tone])}>
+      {children}
+    </div>
+  );
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
@@ -140,7 +154,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span data-logo className={cx("inline-flex items-center gap-[0.5em] font-medium", className)}>
       <Mark className="size-[1.35em]" />
-      Pointbreak
+      <span className="font-pixel">Pointbreak</span>
     </span>
   );
 }
@@ -161,7 +175,7 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-lg border border-line bg-card p-0.5">
+    <div role="group" aria-label={label} data-no-lens className="inline-flex rounded-lg border border-line bg-card p-0.5">
       {options.map((option) => (
         <button
           key={option.value}
@@ -169,7 +183,7 @@ export function Segmented<T extends string>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cx(
-            "rounded-md px-3 py-1 text-sm transition-colors",
+            "min-h-9 rounded-md px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
             option.value === value ? "bg-surface-3 text-ink" : "text-mute hover:text-ink",
           )}
         >

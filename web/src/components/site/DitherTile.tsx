@@ -5,8 +5,8 @@ import { animate } from "animejs";
 import { canHover, clamp, prefersReducedMotion } from "@/lib/motion";
 
 const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
-const LO = [14, 15, 17];
-const HI = [176, 182, 192];
+const LO = "rgb(14 15 17)";
+const HI = "rgb(104 110 120)";
 const hash = (x: number, y: number) => {
   let h = (x * 374761393 + y * 668265263) | 0;
   h = (h ^ (h >>> 13)) * 1274126177;
@@ -25,93 +25,125 @@ export function DitherTile({ children, className }: { children: ReactNode; class
     const ctx = cv.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
 
+    let cell = 3;
     let cols = 0;
     let rows = 0;
-    let cell = 2;
-    let base: ImageData | null = null;
-    let noise: Float32Array = new Float32Array(0);
+    let on = new Uint8Array(0);
+    let open = new Uint8Array(0);
+    let noise = new Float32Array(0);
+    let thr = new Float32Array(0);
     const state = { r: 0, fx: 0.5, fy: 0.5 };
     let anim: ReturnType<typeof animate> | undefined;
     let built = false;
+    let pending = 0;
     let io: IntersectionObserver | undefined;
 
+    const aim = () => {
+      for (let cy = 0; cy < rows; cy++) {
+        for (let cx = 0; cx < cols; cx++) {
+          const i = cy * cols + cx;
+          const d = Math.hypot(cx / cols - state.fx, cy / rows - state.fy) / 1.2;
+          thr[i] = clamp(d * 0.62 + noise[i] * 0.38, 0, 1);
+        }
+      }
+    };
+
     const build = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(1, Math.round(el.clientWidth * dpr));
-      const h = Math.max(1, Math.round(el.clientHeight * dpr));
+      const w = Math.max(1, Math.round(el.clientWidth));
+      const h = Math.max(1, Math.round(el.clientHeight));
       if (!img.naturalWidth) return;
       cv.width = w;
       cv.height = h;
-      cell = Math.max(2, Math.round(2 * dpr));
+      cell = Math.min(w, h) < 160 ? 2 : 3;
       cols = Math.ceil(w / cell);
       rows = Math.ceil(h / cell);
       const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
       const dw = img.naturalWidth * scale;
       const dh = img.naturalHeight * scale;
       ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      const src = ctx.getImageData(0, 0, w, h);
-      base = ctx.createImageData(w, h);
+      const src = ctx.getImageData(0, 0, w, h).data;
+      const lum = new Float32Array(cols * rows);
       noise = new Float32Array(cols * rows);
+      thr = new Float32Array(cols * rows);
+      on = new Uint8Array(cols * rows);
+      open = new Uint8Array(cols * rows);
       for (let cy = 0; cy < rows; cy++) {
         for (let cx = 0; cx < cols; cx++) {
-          let sum = 0;
-          let n = 0;
+          let lo = 255;
           for (let y = cy * cell; y < Math.min(h, (cy + 1) * cell); y++) {
             for (let x = cx * cell; x < Math.min(w, (cx + 1) * cell); x++) {
               const i = (y * w + x) * 4;
-              sum += 0.299 * src.data[i] + 0.587 * src.data[i + 1] + 0.114 * src.data[i + 2];
-              n++;
+              lo = Math.min(lo, 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2]);
             }
           }
-          const ink = 1 - sum / n / 255;
-          const on = ink * ink * 1.15 > BAYER[(cx & 7) + (cy & 7) * 8] / 64;
-          const c = on ? HI : LO;
-          for (let y = cy * cell; y < Math.min(h, (cy + 1) * cell); y++) {
-            for (let x = cx * cell; x < Math.min(w, (cx + 1) * cell); x++) {
-              const i = (y * w + x) * 4;
-              base.data[i] = c[0];
-              base.data[i + 1] = c[1];
-              base.data[i + 2] = c[2];
-              base.data[i + 3] = 255;
-            }
-          }
+          lum[cy * cols + cx] = lo;
           noise[cy * cols + cx] = hash(cx, cy);
         }
       }
-      built = true;
-      render();
-      el.dataset.ready = "";
-    };
-
-    const render = () => {
-      if (!base) return;
-      const out = new ImageData(new Uint8ClampedArray(base.data), base.width, base.height);
-      if (state.r > 0) {
-        const w = base.width;
-        for (let cy = 0; cy < rows; cy++) {
-          for (let cx = 0; cx < cols; cx++) {
-            const d = Math.hypot(cx / cols - state.fx, cy / rows - state.fy) / 1.2;
-            const t = clamp(d * 0.62 + noise[cy * cols + cx] * 0.38, 0, 1);
-            if (state.r <= t) continue;
-            for (let y = cy * cell; y < Math.min(base.height, (cy + 1) * cell); y++) {
-              for (let x = cx * cell; x < Math.min(w, (cx + 1) * cell); x++) out.data[(y * w + x) * 4 + 3] = 0;
-            }
+      const sorted = lum.slice().sort();
+      const paper = sorted[Math.floor(sorted.length * 0.5)];
+      const dark = sorted[Math.floor(sorted.length * 0.04)];
+      // Floor the range so a near-blank tile does not stretch faint grey into ink.
+      const range = Math.max(48, paper - dark);
+      ctx.fillStyle = LO;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = HI;
+      for (let cy = 0; cy < rows; cy++) {
+        for (let cx = 0; cx < cols; cx++) {
+          const ink = clamp((paper - lum[cy * cols + cx]) / range, 0, 1);
+          if (ink > 0.35 || (ink > 0.06 && ink * 0.92 > BAYER[(cx & 7) + (cy & 7) * 8] / 64)) {
+            on[cy * cols + cx] = 1;
+            ctx.fillRect(cx * cell, cy * cell, cell, cell);
           }
         }
       }
-      ctx.putImageData(out, 0, 0);
+      aim();
+      built = true;
+      render();
+      el.dataset.ready = "";
+      if (pending) reveal(1);
+    };
+
+    const render = () => {
+      for (let i = 0; i < open.length; i++) {
+        const want = state.r > thr[i] ? 1 : 0;
+        if (want === open[i]) continue;
+        open[i] = want;
+        const x = (i % cols) * cell;
+        const y = Math.floor(i / cols) * cell;
+        if (want) {
+          ctx.clearRect(x, y, cell, cell);
+        } else {
+          ctx.fillStyle = on[i] ? HI : LO;
+          ctx.fillRect(x, y, cell, cell);
+        }
+      }
     };
 
     const reveal = (to: number, e?: { clientX: number; clientY: number }) => {
+      pending = to;
       if (!built) return;
       if (e) {
         const r = el.getBoundingClientRect();
         state.fx = clamp((e.clientX - r.left) / r.width, 0, 1);
         state.fy = clamp((e.clientY - r.top) / r.height, 0, 1);
+        aim();
       }
       anim?.pause();
       anim = animate(state, { r: to, duration: to ? 620 : 420, ease: to ? "outCubic" : "inCubic", onUpdate: render });
     };
+
+    let resizing = 0;
+    const ro = new ResizeObserver(() => {
+      if (!built) return;
+      clearTimeout(resizing);
+      resizing = window.setTimeout(() => {
+        if (Math.round(el.clientWidth) === cv.width && Math.round(el.clientHeight) === cv.height) return;
+        anim?.pause();
+        build();
+      }, 100);
+    });
+    ro.observe(el);
 
     const ready = () => {
       io = new IntersectionObserver(
@@ -137,6 +169,8 @@ export function DitherTile({ children, className }: { children: ReactNode; class
     target.addEventListener("focusout", leave);
     return () => {
       io?.disconnect();
+      ro.disconnect();
+      clearTimeout(resizing);
       anim?.pause();
       img.removeEventListener("load", ready);
       target.removeEventListener("pointerenter", enter);
@@ -150,7 +184,7 @@ export function DitherTile({ children, className }: { children: ReactNode; class
   return (
     <span ref={root} className={`relative block h-full w-full ${className ?? ""}`}>
       {children}
-      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-0 [[data-ready]>&]:opacity-100" />
+      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-0 [image-rendering:pixelated] [[data-ready]>&]:opacity-100" />
     </span>
   );
 }

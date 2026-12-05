@@ -28,11 +28,15 @@ export async function listKeys(): Promise<ApiKeyRow[]> {
   return (data ?? []) as ApiKeyRow[];
 }
 
-export async function storedTaskIds(runId: string): Promise<Set<string>> {
+export async function tally(runId: string): Promise<{ ids: Set<string>; spent: number }> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("run_results").select("task_id").eq("run_id", runId);
+  const { data, error } = await supabase.from("run_results").select("task_id, cost_usd").eq("run_id", runId);
   if (error) throw new Error(`Could not load results: ${error.message}`);
-  return new Set((data ?? []).map((r) => r.task_id as string));
+  const rows = data ?? [];
+  return {
+    ids: new Set(rows.map((r) => r.task_id as string)),
+    spent: rows.reduce((sum, r) => sum + Number(r.cost_usd ?? 0), 0),
+  };
 }
 
 // Rows exist only for finished tasks, so answers are joined only for finished work.

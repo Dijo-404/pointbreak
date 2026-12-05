@@ -21,15 +21,15 @@ export async function POST(request: NextRequest) {
 
   if (name.length < 1 || name.length > 80) return fail(400, "Name must be 1 to 80 characters.");
   if (!MODEL_RE.test(modelId)) return fail(400, "Model id must look like provider/model.");
-  if (!UUID_RE.test(apiKeyId)) return fail(400, "Pick an API key.");
+  if (!UUID_RE.test(apiKeyId)) return fail(400, "Pick an OpenRouter key.");
   if (scope !== "quick" && scope !== "full") return fail(400, "Scope must be quick or full.");
   if (typeof maxUsd !== "number" || !Number.isFinite(maxUsd) || maxUsd < 0.1 || maxUsd > 25) {
-    return fail(400, "Budget must be between 0.10 and 25 USD.");
+    return fail(400, "Spend cap must be between 0.10 and 25 USD.");
   }
 
   const supabase = await createClient();
   const { data: key } = await supabase.from("api_keys").select("id").eq("id", apiKeyId).maybeSingle();
-  if (!key) return fail(400, "API key not found.");
+  if (!key) return fail(400, "OpenRouter key not found.");
 
   const tasks = pickTasks(scope);
   const { data, error } = await supabase

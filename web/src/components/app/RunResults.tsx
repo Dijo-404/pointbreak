@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { Badge, Card, EvidenceTag, Fig, Select, Stat } from "@/components/ui";
+import { Badge, Button, Card, EvidenceTag, Fig, Field, Select, Stat } from "@/components/ui";
+import { Reel } from "@/components/ui/Reel";
+import { Stagger } from "@/components/app/Enter";
 import { ReviewDialog } from "@/components/app/ReviewDialog";
 import { TierChart } from "@/components/app/TierChart";
 import { formatInterval, formatPct, formatUsd } from "@/components/app/format";
@@ -37,7 +39,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label="Overall accuracy"
-          value={<span className="text-yours">{formatPct(summary.overall.p)}</span>}
+          value={<span className="text-yours"><Reel value={formatPct(summary.overall.p)} /></span>}
           sub={`${summary.correct} of ${summary.n} correct. 95% interval ${formatInterval(summary.overall)}.`}
         />
         {tierOrder.map((name) => {
@@ -46,7 +48,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
             <Stat
               key={name}
               label={`${tierLabel[name]} accuracy`}
-              value={item && item.n > 0 ? formatPct(item.acc.p) : "—"}
+              value={<Reel value={item && item.n > 0 ? formatPct(item.acc.p) : "—"} />}
               sub={item && item.n > 0 ? `${item.correct} of ${item.n}. 95% interval ${formatInterval(item.acc)}.` : "No finished tasks"}
             />
           );
@@ -120,7 +122,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
 
         <Card className="p-6">
           <Fig>Cost, tokens and failures</Fig>
-          <dl className="tabnum mt-4 divide-y divide-line text-sm">
+          <Stagger as="dl" className="tabnum mt-4 divide-y divide-line text-sm">
             <div className="flex justify-between py-2">
               <dt className="text-mute">Cost</dt>
               <dd>{formatUsd(summary.costUsd)}</dd>
@@ -145,7 +147,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
               <dt className="text-mute">Errors</dt>
               <dd>{summary.errors}</dd>
             </div>
-          </dl>
+          </Stagger>
           {summary.tierOrderOk !== null ? (
             <p className="mt-4 text-xs text-mute">
               Tier order {summary.tierOrderOk ? "matches" : "does not match"} the reference models in this run.
@@ -160,9 +162,8 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
             Tasks
           </h2>
           <div className="grid w-full grid-cols-1 gap-3 sm:w-auto sm:grid-cols-3">
-            <label className="eyebrow block">
-              Tier
-              <Select value={tier} onChange={(e) => setTier(e.target.value as "all" | Tier)} className="mt-1 normal-case tracking-normal">
+            <Field label="Tier">
+              <Select id="run-filter-tier" value={tier} onChange={(e) => setTier(e.target.value as "all" | Tier)}>
                 <option value="all">All tiers</option>
                 {tierOrder.map((name) => (
                   <option key={name} value={name}>
@@ -170,39 +171,29 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                   </option>
                 ))}
               </Select>
-            </label>
-            <label className="eyebrow block">
-              Answer
-              <Select
-                value={outcome}
-                onChange={(e) => setOutcome(e.target.value as "all" | "right" | "wrong")}
-                className="mt-1 normal-case tracking-normal"
-              >
+            </Field>
+            <Field label="Answer">
+              <Select value={outcome} onChange={(e) => setOutcome(e.target.value as "all" | "right" | "wrong")}>
                 <option value="all">Correct and wrong</option>
                 <option value="right">Correct only</option>
                 <option value="wrong">Wrong only</option>
               </Select>
-            </label>
-            <label className="eyebrow block">
-              Twin
-              <Select
-                value={twin}
-                onChange={(e) => setTwin(e.target.value as "all" | "twins" | "other")}
-                className="mt-1 normal-case tracking-normal"
-              >
+            </Field>
+            <Field label="Twin">
+              <Select value={twin} onChange={(e) => setTwin(e.target.value as "all" | "twins" | "other")}>
                 <option value="all">All tasks</option>
                 <option value="twins">Twin tasks</option>
                 <option value="other">Not twin tasks</option>
               </Select>
-            </label>
+            </Field>
           </div>
         </div>
 
         <p className="text-xs text-mute">
-          Showing {filtered.length} of {rows.length} tasks. Select a row to review the image, both answers and the
-          model&apos;s reply.
+          Showing {filtered.length} of {rows.length} tasks.
+          {filtered.length > 0 ? " Select a row to review the image, both answers and the model’s reply." : null}
         </p>
-        <p className="text-xs text-mute sm:hidden">Scroll sideways to see every column.</p>
+        <p className="text-xs text-mute lg:hidden">Scroll sideways to see every column.</p>
 
         <div className="overflow-x-auto rounded-xl border border-line bg-card">
           <table className="w-full min-w-[760px] text-left text-sm">
@@ -215,7 +206,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                 <th scope="col" className="eyebrow px-4 py-3 font-normal">Parsed answer and stored answer</th>
               </tr>
             </thead>
-            <tbody>
+            <Stagger as="tbody">
               {filtered.map((row) => (
                 <tr
                   key={row.task_id}
@@ -236,14 +227,15 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                         alt=""
                         width={72}
                         height={48}
-                        className="h-12 w-[72px] rounded border border-line bg-white object-cover"
+                        className="h-12 w-[72px] shrink-0 rounded border border-line bg-white object-cover"
                       />
-                      <span className="font-mono text-xs">{row.task_id}</span>
+                      <span className="whitespace-nowrap font-mono text-xs">{row.task_id}</span>
                     </button>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-mute">{tierLabel[row.tier]}</td>
                   <td className="tabnum min-w-[200px] px-4 py-3 font-mono text-xs text-mute">
-                    {row.params.n_pipes} pipes, crossing {row.params.crossing_rate}, degradation {row.params.degradation}
+                    {row.params.n_pipes} pipes, crossing {row.params.crossing_rate.toFixed(2)}, degradation{" "}
+                    {row.params.degradation.toFixed(2)}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">
                     <Badge tone={row.correct ? "good" : "bad"}>{row.correct ? "Correct" : "Wrong"}</Badge>
@@ -261,7 +253,26 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                   </td>
                 </tr>
               ))}
-            </tbody>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center text-sm text-mute">
+                    <p>No tasks match these filters.</p>
+                    <Button
+                      variant="secondary"
+                      className="mt-3"
+                      onClick={() => {
+                        setTier("all");
+                        setOutcome("all");
+                        setTwin("all");
+                        document.getElementById("run-filter-tier")?.focus();
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  </td>
+                </tr>
+              ) : null}
+            </Stagger>
           </table>
         </div>
       </section>

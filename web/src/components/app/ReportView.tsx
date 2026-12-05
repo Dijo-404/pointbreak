@@ -12,6 +12,7 @@ export function ReportView({ runId, html }: { runId: string; html: string }) {
   const [error, setError] = useState<string | null>(null);
 
   async function save() {
+    if (saving || saved) return;
     setSaving(true);
     setError(null);
     try {
@@ -36,12 +37,14 @@ export function ReportView({ runId, html }: { runId: string; html: string }) {
         <Button variant="secondary" onClick={() => frameRef.current?.contentWindow?.print()}>
           Print / Save as PDF
         </Button>
-        <Button onClick={save} disabled={saving}>
-          {saving ? "Saving..." : "Save to my reports"}
+        <Button onClick={save} aria-disabled={saving || saved !== null || undefined} className="aria-disabled:opacity-50">
+          {saving ? "Saving..." : saved ? "Saved" : "Save to my reports"}
         </Button>
       </div>
 
-      {saved ? <Notice tone="good">Saved “{saved}” to your reports.</Notice> : null}
+      <div role="status" className="empty:hidden">
+        {saved ? <Notice tone="good">Saved “{saved}” to your reports.</Notice> : null}
+      </div>
       {error ? <Notice tone="bad">{error}</Notice> : null}
 
       <section className="frame space-y-4 p-4 sm:p-5">

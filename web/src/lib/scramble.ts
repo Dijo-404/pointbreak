@@ -1,7 +1,10 @@
 import { prefersReducedMotion } from "./motion";
 
 const POOL = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&+=/<>";
-const pick = () => POOL[(Math.random() * POOL.length) | 0];
+const pick = (c: string) => {
+  const g = POOL[(Math.random() * POOL.length) | 0];
+  return c === c.toLowerCase() ? g.toLowerCase() : g;
+};
 const running = new WeakMap<HTMLElement, () => void>();
 
 export function scramble(el: HTMLElement | null, text: string, { duration = 520, rate = 50 } = {}) {
@@ -9,9 +12,11 @@ export function scramble(el: HTMLElement | null, text: string, { duration = 520,
   running.get(el)?.();
   el.textContent = text;
   if (prefersReducedMotion() || !text) return () => {};
-  const width = el.getBoundingClientRect().width;
+  const rect = el.getBoundingClientRect();
   el.style.display = "inline-block";
-  el.style.width = `${width}px`;
+  el.style.width = `${rect.width}px`;
+  el.style.height = `${rect.height}px`;
+  el.style.overflow = "hidden";
   const chars = [...text];
   const lock = chars.map(() => 0.3 + Math.random() * 0.7);
   const t0 = performance.now();
@@ -19,6 +24,8 @@ export function scramble(el: HTMLElement | null, text: string, { duration = 520,
   let raf = 0;
   const reset = () => {
     el.style.width = "";
+    el.style.height = "";
+    el.style.overflow = "";
     el.style.display = "";
     running.delete(el);
   };
@@ -26,7 +33,7 @@ export function scramble(el: HTMLElement | null, text: string, { duration = 520,
     const p = Math.min(1, (t - t0) / duration);
     if (t - lastSwap >= rate || p === 1) {
       lastSwap = t;
-      el.textContent = chars.map((c, i) => (c === " " || p >= lock[i] ? c : pick())).join("");
+      el.textContent = chars.map((c, i) => (c === " " || p >= lock[i] ? c : pick(c))).join("");
     }
     if (p < 1) raf = requestAnimationFrame(tick);
     else reset();

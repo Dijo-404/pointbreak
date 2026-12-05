@@ -1,12 +1,15 @@
 import { ButtonLink } from "@/components/ui";
 import { chartFits } from "@/components/charts/fits";
 import { Intro } from "@/components/site/Intro";
-import { HowItWorks } from "@/components/site/HowItWorks";
+import { HowItWorksSection } from "@/components/site/HowItWorksSection";
 import { LandingHero } from "@/components/site/LandingHero";
 import { ProductPanel } from "@/components/site/ProductPanel";
+import { Reveal } from "@/components/site/Reveal";
+import { ScrambleTitle } from "@/components/site/ScrambleTitle";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { type MosaicTask, TaskMosaic } from "@/components/site/TaskMosaic";
+import { Reel } from "@/components/ui/Reel";
 import { getUser } from "@/lib/supabase/server";
 import bench from "@/data/benchmark.server.json";
 import results from "@/data/results.json";
@@ -27,7 +30,7 @@ const evidence = [
   { label: "Answer check", value: `${answersOk} of ${validators.answerCheck.checked}` },
   { label: "Blind baseline", value: `${Math.round(blindMax * 100)}%`, sub: "blank image scores zero" },
   { label: "Mutations caught", value: `${validators.mutation.killed} of ${validators.mutation.total}` },
-  { label: "Parse failures", value: `${parseFails} of ${searchCalls}`, sub: "search calls, counted as wrong" },
+  { label: "Parse failures", value: `${parseFails} of ${searchCalls}`, sub: "fit and holdout calls, counted as wrong" },
 ];
 
 const facts = [
@@ -36,7 +39,7 @@ const facts = [
   { label: "Calls recorded per model", value: `${metrics.haiku.calls}` },
   { label: "Fit sample", value: `${results.fits.haiku.n} per model` },
   { label: "Benchmark size", value: `${main.length} tasks + ${twinCount} twins` },
-  { label: "Reference models", value: "Haiku, Luna" },
+  { label: "Tiering model", value: "Luna" },
   { label: "Pipe range", value: `${range.nPipes[0]} to ${range.nPipes[1]}` },
 ];
 
@@ -63,14 +66,16 @@ export default async function Home() {
     <>
       <Intro />
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-24 px-4 pb-8">
+      <main id="main" tabIndex={-1} className="outline-none mx-auto w-full min-w-0 max-w-6xl space-y-24 px-4 pb-8">
         <LandingHero fits={fits} signedIn={signedIn} />
 
         <section aria-label="Evidence" className="grid grid-cols-2 divide-x divide-y divide-line border-y border-line md:grid-cols-5 md:divide-y-0">
           {evidence.map((e) => (
             <div key={e.label} className="space-y-1.5 px-4 py-5">
               <p className="text-sm text-mute">{e.label}</p>
-              <p className="font-display tabnum text-3xl">{e.value}</p>
+              <p className="font-display tabnum text-3xl">
+                <Reel value={e.value} />
+              </p>
               {e.sub ? <p className="text-xs text-faint">{e.sub}</p> : null}
             </div>
           ))}
@@ -84,30 +89,30 @@ export default async function Home() {
               crosses 50 percent, so the breaking point is found rather than picked.
             </span>
           </p>
-          <dl className="divide-y divide-line self-start border-y border-line text-sm">
+          <Reveal as="dl" each className="divide-y divide-line self-start border-y border-line text-sm">
             {facts.map((f) => (
               <div key={f.label} className="flex items-baseline justify-between gap-6 py-3">
                 <dt className="text-mute">{f.label}</dt>
                 <dd className="tabnum text-right">{f.value}</dd>
               </div>
             ))}
-          </dl>
+          </Reveal>
         </section>
 
-        <HowItWorks />
+        <HowItWorksSection />
 
         <section aria-labelledby="mosaic" className="space-y-8">
-          <h2 id="mosaic" className="font-display max-w-2xl text-3xl sm:text-4xl">
+          <ScrambleTitle id="mosaic" className="font-display max-w-2xl text-3xl sm:text-4xl">
             Every main task, easy to beyond.
-          </h2>
+          </ScrambleTitle>
           <TaskMosaic tasks={mosaicTasks} />
         </section>
 
         <section aria-labelledby="product" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
-          <div className="space-y-8">
-            <h2 id="product" className="font-display text-3xl sm:text-4xl">
+          <Reveal className="space-y-8">
+            <ScrambleTitle id="product" className="font-display text-3xl sm:text-4xl">
               A result you can check, task by task.
-            </h2>
+            </ScrambleTitle>
             <ul className="divide-y divide-line border-y border-line">
               {features.map((f) => (
                 <li key={f.title} className="space-y-1.5 py-5">
@@ -122,24 +127,28 @@ export default async function Home() {
                 See the results
               </ButtonLink>
             </div>
-          </div>
+          </Reveal>
           <ProductPanel />
         </section>
 
-        <section aria-label="Get started" className="flex flex-col items-start gap-6 border-t border-line pt-16 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-xl space-y-3">
-            <h2 className="font-display text-3xl sm:text-4xl">Run your model on the benchmark.</h2>
-            <p className="text-sm leading-relaxed text-mute">
-              Your key stays encrypted on the server. Set a spend cap and stop at any point. Results show intervals and
-              the limits, not just a score.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <ButtonLink href={signedIn ? "/app/runs/new" : "/signup"} className="h-10">Run your model</ButtonLink>
-            <ButtonLink href="/docs" variant="secondary" className="h-10">
-              Read the docs
-            </ButtonLink>
-          </div>
+        <section aria-label="Get started" className="border-t border-line pt-16">
+          <Reveal each className="flex flex-col items-start gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-xl space-y-3">
+              <ScrambleTitle as="h2" className="font-display text-3xl sm:text-4xl">
+                Run your model on the benchmark.
+              </ScrambleTitle>
+              <p className="text-sm leading-relaxed text-mute">
+                Your key stays encrypted on the server. Set a spend cap and stop at any point. Results show intervals and
+                the limits, not just a score.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <ButtonLink href={signedIn ? "/app/runs/new" : "/signup"} className="h-10">Run your model</ButtonLink>
+              <ButtonLink href="/docs" variant="secondary" className="h-10">
+                Read the docs
+              </ButtonLink>
+            </div>
+          </Reveal>
         </section>
       </main>
       <SiteFooter />

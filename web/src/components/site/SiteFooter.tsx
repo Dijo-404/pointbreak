@@ -24,7 +24,7 @@ const columns = [
   },
 ];
 
-const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 export function SiteFooter() {
   return (
@@ -45,7 +45,7 @@ export function SiteFooter() {
                 <ul className="text-sm">
                   {c.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className={`inline-flex min-h-10 items-center text-mute transition-colors hover:text-ink ${focus}`}>
+                      <Link href={l.href} className={`inline-flex min-h-10 items-center rounded-sm text-mute transition-colors hover:text-ink ${focus}`}>
                         {l.label}
                       </Link>
                     </li>
@@ -55,11 +55,14 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
-        <p className="mt-10 max-w-3xl border-t border-line pt-5 text-xs leading-relaxed text-faint">
-          Limits: parse failures count as wrong, the benchmark has one task family and two models, and scenes above 48
-          pipes are not stable against earlier generator versions. Pointbreak intervals overlap, and the crossing and
-          degradation coefficients include zero.
-        </p>
+        <div className="mt-10 border-t border-line pt-5">
+          <p className="max-w-3xl text-xs leading-relaxed text-faint">
+            Limits: parse failures count as wrong, the benchmark has one task family and two models, and scenes above 48
+            pipes are not stable against earlier generator versions. Each model&apos;s clean and degraded pointbreak intervals
+            overlap, as do the two models under the same condition, and the crossing and degradation coefficients include
+            zero.
+          </p>
+        </div>
       </div>
     </footer>
   );

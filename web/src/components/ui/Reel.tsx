@@ -1,19 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { animate, stagger } from "animejs";
 import { prefersReducedMotion } from "@/lib/motion";
+
+const cell = "inline-block h-[1em] leading-none align-bottom";
 
 function Digit({ d }: { d: number }) {
   const [first] = useState(d);
   return (
-    <span className="relative inline-block h-[1em] w-[1ch] overflow-hidden align-bottom leading-none">
+    <span className={`${cell} relative w-[1ch] overflow-hidden`}>
       <span
         data-strip
         data-d={d}
         data-cur={first}
         className="flex flex-col will-change-transform"
-        style={{ transform: `translateY(${-first * 10}%)` }}
+        style={{ transform: `translateY(${-first * 10}%)`, "--d": d } as CSSProperties}
       >
         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
           <span key={n} className="block h-[1em] leading-none">
@@ -56,6 +58,10 @@ export function Reel({ value, className, gap = 70 }: { value: string; className?
       const anim = run();
       return () => void anim.pause();
     }
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      shown.current = true;
+      return settle();
+    }
     strips.forEach((s) => ((s.dataset.cur = "0"), (s.style.transform = "translateY(0%)")));
     let anim: ReturnType<typeof run> | undefined;
     const io = new IntersectionObserver(
@@ -75,9 +81,12 @@ export function Reel({ value, className, gap = 70 }: { value: string; className?
   }, [value, gap]);
 
   return (
-    <span ref={root} aria-label={value} className={className}>
-      <span aria-hidden="true">
-        {[...value].map((c, i) => (/\d/.test(c) ? <Digit key={i} d={Number(c)} /> : <span key={i} className="whitespace-pre">{c}</span>))}
+    <span ref={root} className={className}>
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true" className="select-none">
+        {[...value].map((c, i) =>
+          /\d/.test(c) ? <Digit key={i} d={Number(c)} /> : <span key={i} className={`${cell} whitespace-pre`}>{c}</span>,
+        )}
       </span>
     </span>
   );

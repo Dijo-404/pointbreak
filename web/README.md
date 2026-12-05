@@ -21,3 +21,10 @@ Environment: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPAB
 - Benchmark data and results come from `scripts/export_web.py`, which reads `benchmark/v1` and `reports/` in the repository root.
 
 Contract and file ownership: `docs/CONTRACT.md`. Tests: `npm test`.
+
+## Credits
+
+- Cursor artwork: the hand and arrow cursors come from the Figma Community file "Cursors", via exteestudio's Venom Button (as credited in the portfolio this site borrows its pointer from).
+- Geist Pixel Square (`src/app/fonts/GeistPixel-Square.woff2`): by Vercel and basement.studio, licensed under the SIL Open Font License 1.1. The license is in `src/app/fonts/OFL.txt`.
+- Lenis (smooth scroll), MIT licensed.
+- anime.js (2D animation for the intro, charts and counters), MIT licensed.

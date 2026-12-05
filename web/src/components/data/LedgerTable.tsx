@@ -1,6 +1,11 @@
+"use client";
+
+import { useRef } from "react";
+import { animate, stagger, utils } from "animejs";
 import { EvidenceTag } from "@/components/ui";
 import { IntervalBar } from "./IntervalPlot";
 import { ScrollBox } from "./ScrollBox";
+import { useEnter } from "./useEnter";
 import type { LedgerRow, Unit } from "./types";
 
 const scale: Record<Unit, [number, number] | null> = {
@@ -14,7 +19,22 @@ const scale: Record<Unit, [number, number] | null> = {
 const color = (model: string) =>
   model === "Haiku" ? "var(--haiku)" : model === "Luna" ? "var(--luna)" : "var(--mute)";
 
+const ENTER_ROWS = 14;
+
+const firstRows = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>("tr")).slice(0, ENTER_ROWS);
+
+function hideRows(el: HTMLElement) {
+  utils.set(firstRows(el), { opacity: 0 });
+}
+
+function playRows(el: HTMLElement) {
+  return [animate(firstRows(el), { opacity: [0, 1], duration: 500, ease: "outExpo", delay: stagger(45) })];
+}
+
 export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
+  const body = useRef<HTMLTableSectionElement>(null);
+  useEnter(body, hideRows, playRows);
+
   return (
     <ScrollBox>
       <table className="tabnum w-full min-w-[44rem] text-left text-sm">
@@ -31,7 +51,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
             <th scope="col" className="px-3 py-2.5 font-medium">Source file</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={body}>
           {rows.map((r) => {
             const s = scale[r.unit];
             return (
@@ -43,7 +63,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                   <div className="font-medium" style={{ color: color(r.model) }}>
                     {r.model}
                   </div>
-                  {r.modelId ? <div className="wrap-break-word font-mono text-[11px] text-mute">{r.modelId}</div> : null}
+                  {r.modelId ? <div className="wrap-break-word font-mono text-xs text-mute">{r.modelId}</div> : null}
                 </td>
                 <td className="px-3 py-2.5 font-medium">{r.valueText}</td>
                 <td className="px-3 py-2.5">
@@ -65,7 +85,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                 <td className="px-3 py-2.5">
                   <EvidenceTag kind={r.evidence} />
                 </td>
-                <td className="max-w-[16rem] wrap-break-word px-3 py-2.5 font-mono text-[11px] text-mute">{r.source.replace(/([._])/g, "$1​")}</td>
+                <td className="max-w-[16rem] wrap-break-word px-3 py-2.5 font-mono text-xs text-mute">{r.source.replace(/([._])/g, "$1​")}</td>
               </tr>
             );
           })}

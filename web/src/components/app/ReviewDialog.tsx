@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { animate, utils } from "animejs";
 import { Badge, Button } from "@/components/ui";
 import { formatUsd } from "@/components/app/format";
+import { prefersReducedMotion } from "@/lib/motion";
 import type { ReviewRow } from "@/lib/types";
 
 type Props = {
@@ -15,15 +17,43 @@ type Props = {
 
 export function ReviewDialog({ row, rows, onClose, onOpen }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const motion = useRef<{ pause: () => unknown } | undefined>(undefined);
+  const [kept, setKept] = useState(row);
+  if (row && row !== kept) setKept(row);
+  const body = row ?? kept;
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (row && !dialog.open) dialog.showModal();
-    if (!row && dialog.open) dialog.close();
+    const reduced = prefersReducedMotion();
+    motion.current?.pause();
+    if (row) {
+      delete dialog.dataset.closing;
+      if (!dialog.open) {
+        dialog.showModal();
+        if (!reduced) utils.set(dialog, { opacity: 0, scale: 0.98 });
+      }
+      motion.current = reduced ? undefined : animate(dialog, { opacity: 1, scale: 1, duration: 240, ease: "outExpo" });
+    } else if (dialog.open) {
+      if (reduced) {
+        dialog.close();
+        return;
+      }
+      dialog.dataset.closing = "";
+      motion.current = animate(dialog, {
+        opacity: 0,
+        scale: 0.98,
+        duration: 160,
+        ease: "inQuad",
+        onComplete: () => dialog.close(),
+      });
+    }
   }, [row]);
 
+  useEffect(() => () => void motion.current?.pause(), []);
+
   const onBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target !== event.currentTarget) return;
     const box = event.currentTarget.getBoundingClientRect();
     const outside =
       event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
@@ -49,17 +79,33 @@ export function ReviewDialog({ row, rows, onClose, onOpen }: Props) {
     <dialog
       ref={ref}
       onClose={onClose}
+      onCancel={(event) => {
+        if (prefersReducedMotion()) return;
+        event.preventDefault();
+        onClose();
+      }}
       onClick={onBackdropClick}
       onKeyDown={trapTab}
+      data-lenis-prevent
       aria-labelledby="review-title"
-      className="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[90vh] overflow-auto rounded-xl border border-line bg-card p-0 text-ink backdrop:bg-paper/70"
+      className="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[90vh] overflow-auto overscroll-contain rounded-xl border border-line bg-card p-0 text-ink backdrop:bg-paper/70 backdrop:transition-opacity backdrop:duration-[240ms] starting:open:backdrop:opacity-0 data-[closing]:backdrop:opacity-0"
     >
-      {row ? <ReviewBody row={row} rows={rows} onOpen={onOpen} /> : null}
+      {body ? <ReviewBody row={body} rows={rows} onOpen={onOpen} onClose={onClose} /> : null}
     </dialog>
   );
 }
 
-function ReviewBody({ row, rows, onOpen }: { row: ReviewRow; rows: ReviewRow[]; onOpen: (taskId: string) => void }) {
+function ReviewBody({
+  row,
+  rows,
+  onOpen,
+  onClose,
+}: {
+  row: ReviewRow;
+  rows: ReviewRow[];
+  onOpen: (taskId: string) => void;
+  onClose: () => void;
+}) {
   const parsed = row.parsed ?? [];
   const missed = row.answer.filter((item) => !parsed.includes(item));
   const extra = parsed.filter((item) => !row.answer.includes(item));
@@ -78,20 +124,18 @@ function ReviewBody({ row, rows, onOpen }: { row: ReviewRow; rows: ReviewRow[]; 
             <Badge tone={row.correct ? "good" : "bad"}>{row.correct ? "Correct" : "Wrong"}</Badge>
           </div>
         </div>
-        <form method="dialog">
-          <Button variant="secondary" type="submit">
-            Close
-          </Button>
-        </form>
+        <Button variant="secondary" onClick={onClose}>
+          Close
+        </Button>
       </div>
 
       <Image
         src={row.image}
         alt={`Pipe network image for task ${row.task_id}`}
-        width={1200}
-        height={800}
-        sizes="(min-width: 768px) 900px, 100vw"
-        className="h-auto w-full rounded-lg border border-line bg-white"
+        width={480}
+        height={480}
+        sizes="480px"
+        className="mx-auto h-auto max-h-[50vh] w-auto max-w-full rounded-lg border border-line bg-white"
       />
 
       <p className="text-sm leading-relaxed">{row.question}</p>

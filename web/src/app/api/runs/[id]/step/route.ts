@@ -7,7 +7,7 @@ import { fail, readBody, UUID_RE } from "@/lib/http";
 import { askModel, ProviderError } from "@/lib/eval/openrouter";
 import { SYSTEM_PROMPT } from "@/lib/eval/prompt";
 import { parse, score } from "@/lib/eval/parse";
-import { getRun, storedTaskIds } from "@/lib/runs";
+import { getRun, tally } from "@/lib/runs";
 import { adminClient } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/supabase/server";
 import type { BenchTask, Run, StepResponse } from "@/lib/types";
@@ -65,20 +65,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return fail(500, "Could not read the stored key.");
   }
 
-  const stored = await storedTaskIds(id);
   const done: StepResponse["done"] = [];
   const failed: StepResponse["failed"] = [];
-  let spent = Number(run.spent_usd);
   let fatal: string | null = null;
 
   for (const taskId of taskIds) {
-    if (stored.has(taskId)) continue;
+    const before = await tally(id);
+    if (before.ids.has(taskId)) continue;
     const task = run.task_ids.includes(taskId) ? getTask(taskId) : undefined;
     if (!task) {
       failed.push({ taskId, error: "Task is not part of this run." });
       continue;
     }
-    if (spent >= Number(run.max_usd)) break;
+    if (before.spent >= Number(run.max_usd)) break;
 
     let reply: Awaited<ReturnType<typeof askModel>>;
     try {
@@ -111,26 +110,22 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       failed.push({ taskId, error: "Could not save the result." });
       continue;
     }
-    stored.add(taskId);
-    spent += reply.costUsd ?? 0;
     done.push({ taskId, correct, parseFail: parsed === null, costUsd: reply.costUsd });
   }
 
-  const complete = run.task_ids.every((t) => stored.has(t));
-  const overBudget = spent >= Number(run.max_usd);
+  const t = await tally(id);
+  const complete = run.task_ids.every((task) => t.ids.has(task));
+  const overBudget = t.spent >= Number(run.max_usd);
   const status = fatal ? "failed" : complete ? "done" : overBudget ? "paused" : "running";
   const error = fatal ?? (status === "paused" ? "budget cap reached" : null);
   const finished = status === "done" || status === "failed";
+  // Parallel steps race here: counters never move backwards and a stale step cannot revive or reopen a run.
+  await admin.from("runs").update({ spent_usd: t.spent, n_done: t.ids.size }).eq("id", id).lte("n_done", t.ids.size);
   await admin
     .from("runs")
-    .update({
-      status,
-      spent_usd: spent,
-      n_done: stored.size,
-      error,
-      finished_at: finished ? new Date().toISOString() : null,
-    })
-    .eq("id", id);
+    .update({ status, error, finished_at: finished ? new Date().toISOString() : null })
+    .eq("id", id)
+    .in("status", finished ? ["queued", "running", "paused"] : ["queued", "running"]);
 
   const fresh = await getRun(id);
   const response: StepResponse = { done, failed, run: fresh ?? run };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { Button, Field, Input, Notice } from "@/components/ui";
 import type { AuthState } from "@/app/(auth)/actions";
 
@@ -13,6 +13,11 @@ type Props = {
 export function AuthForm({ mode, next, action }: Props) {
   const [state, formAction, pending] = useActionState(action, null);
   const signup = mode === "signup";
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state?.error) formRef.current?.querySelector<HTMLInputElement>("input[name=password]")?.focus();
+  }, [state]);
 
   if (state?.checkEmail) {
     return (
@@ -26,7 +31,7 @@ export function AuthForm({ mode, next, action }: Props) {
   }
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form ref={formRef} action={formAction} className="space-y-5">
       <input type="hidden" name="next" value={next} />
       <Field label="Email">
         <Input name="email" type="email" autoComplete="email" defaultValue={state?.email} required />
@@ -41,9 +46,7 @@ export function AuthForm({ mode, next, action }: Props) {
         />
       </Field>
       {state?.error ? (
-        <Notice tone="bad">
-          <span role="alert">{state.error}</span>
-        </Notice>
+        <Notice tone="bad">{state.error}</Notice>
       ) : null}
       <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "Working..." : signup ? "Create account" : "Sign in"}
