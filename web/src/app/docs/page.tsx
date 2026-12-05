@@ -33,16 +33,16 @@ const toc = [
   { id: "offline", label: "Reproduce offline" },
 ];
 
-const h2 = "font-display text-2xl tracking-tight scroll-mt-6";
+const h2 = "font-display text-2xl tracking-tight scroll-mt-30 sm:scroll-mt-24";
 
 function Section({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-6">
+    <section id={id} className="scroll-mt-30 sm:scroll-mt-24">
       <Reveal>{children}</Reveal>
     </section>
   );
 }
-const p = "mt-3 max-w-3xl leading-relaxed";
+const p = "mt-3 max-w-3xl leading-relaxed xl:max-w-[68ch]";
 const list = "mt-3 list-disc space-y-2 pl-5";
 
 export default async function DocsPage() {
@@ -63,7 +63,7 @@ export default async function DocsPage() {
           </p>
         </header>
 
-        <div className="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10">
+        <div className="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10 print:grid-cols-1">
           <Contents items={toc} label="On this page" />
 
           <article className="min-w-0 space-y-12 pb-10">
@@ -118,8 +118,8 @@ export default async function DocsPage() {
                 from the source. A valve that is closed blocks flow. The answer is the set of fixtures reached by water.
               </p>
               <p className={p}>
-                The model sees the image and the question, then replies with its reasoning and a final line such as
-                <code className="mx-1 font-mono text-sm">ANSWER: F2, F5</code>.
+                The model sees the image and the question, then replies with its reasoning and a final line such as{" "}
+                <code className="font-mono text-sm">ANSWER: F2, F5</code>.
               </p>
             </Section>
 
@@ -198,7 +198,7 @@ export default async function DocsPage() {
                 <dd className="tabnum">{meta.seed}</dd>
               </dl>
               <p className="mt-4 text-sm text-mute">Suggested citation:</p>
-              <pre data-lenis-prevent className="mt-2 overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-line bg-card p-4 font-mono text-xs">
+              <pre data-lenis-prevent className="mt-2 overflow-x-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-line bg-card p-4 font-mono text-xs">
                 {citation}
               </pre>
               <div className="mt-4">
@@ -252,7 +252,7 @@ export default async function DocsPage() {
                 <li>Parse failures count as wrong.</li>
                 <li>The benchmark has one task family and two reference models.</li>
                 <li>Scenes above 48 pipes are not stable against earlier generator versions.</li>
-                <li>The intervals on the pointbreaks overlap, so they are estimates, not measured thresholds.</li>
+                <li>Some pointbreak intervals overlap, so they are estimates, not measured thresholds.</li>
                 <li>Model-written text, such as failure summaries, has not yet been checked by a person.</li>
               </ul>
             </Section>

@@ -19,7 +19,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         <Link
           href="/"
           aria-label="Pointbreak home"
-          className={`inline-flex h-9 items-center justify-self-start rounded-full border border-line px-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper ${focus}`}
+          className={`inline-flex h-10 items-center justify-self-start rounded-full border border-line px-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper ${focus}`}
         >
           <Logo />
         </Link>
@@ -29,18 +29,18 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         <div className="flex items-center justify-self-end gap-2 sm:gap-4">
           <PaletteKey />
           {signedIn ? (
-            <ButtonLink href="/app" className="px-3 py-1.5">
+            <ButtonLink href="/app" className="h-10">
               Open app
             </ButtonLink>
           ) : (
             <>
               <Link
                 href="/login"
-                className={`hidden rounded-full px-2 py-1 text-sm text-mute transition-colors hover:text-ink sm:block ${focus}`}
+                className={`hidden min-h-10 items-center rounded-full px-2 text-sm text-mute transition-colors hover:text-ink sm:inline-flex ${focus}`}
               >
                 Sign in
               </Link>
-              <ButtonLink href="/signup" className="px-3 py-1.5">
+              <ButtonLink href="/signup" className="h-10">
                 Run your model
               </ButtonLink>
             </>

@@ -136,7 +136,7 @@ export function Pointer() {
       goal.k = 1;
       wake();
     };
-    const onScroll = () => {
+    const recheck = () => {
       dirty = true;
       wake();
     };
@@ -152,15 +152,20 @@ export function Pointer() {
     document.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerdown", onDown, { passive: true });
     document.addEventListener("pointerup", onUp, { passive: true });
-    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    const observer = new MutationObserver(recheck);
+    document.addEventListener("scroll", recheck, { passive: true, capture: true });
+    document.addEventListener("close", recheck, true);
     document.addEventListener("mouseout", onLeave);
+    observer.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("blur", () => onLeave({ relatedTarget: null } as MouseEvent));
     return () => {
       cancelAnimationFrame(raf);
+      observer.disconnect();
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("pointerup", onUp);
-      document.removeEventListener("scroll", onScroll, { capture: true });
+      document.removeEventListener("scroll", recheck, { capture: true });
+      document.removeEventListener("close", recheck, true);
       document.removeEventListener("mouseout", onLeave);
     };
   }, []);

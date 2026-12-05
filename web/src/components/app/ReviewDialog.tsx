@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { animate, utils } from "animejs";
 import { Badge, Button } from "@/components/ui";
 import { formatUsd } from "@/components/app/format";
@@ -52,6 +52,29 @@ export function ReviewDialog({ row, rows, onClose, onOpen }: Props) {
 
   useEffect(() => () => void motion.current?.pause(), []);
 
+  const onBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target !== event.currentTarget) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const outside =
+      event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+    if (outside) onClose();
+  };
+
+  const trapTab = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (event.key !== "Tab") return;
+    const stops = event.currentTarget.querySelectorAll<HTMLElement>("button, [tabindex='0']");
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === event.currentTarget)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   return (
     <dialog
       ref={ref}
@@ -61,6 +84,8 @@ export function ReviewDialog({ row, rows, onClose, onOpen }: Props) {
         event.preventDefault();
         onClose();
       }}
+      onClick={onBackdropClick}
+      onKeyDown={trapTab}
       data-lenis-prevent
       aria-labelledby="review-title"
       className="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[90vh] overflow-auto rounded-xl border border-line bg-card p-0 text-ink backdrop:bg-paper/70 backdrop:transition-opacity backdrop:duration-[240ms] starting:open:backdrop:opacity-0 data-[closing]:backdrop:opacity-0"

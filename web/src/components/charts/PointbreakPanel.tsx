@@ -7,8 +7,6 @@ import { useReducedMotion } from "@/components/site/useReducedMotion";
 import { canHover, clamp, lerp } from "@/lib/motion";
 import type { ChartFit, Pb } from "./fits";
 
-const W = 720;
-const H = 360;
 const L = 48;
 const R = 16;
 const T = 16;
@@ -21,20 +19,23 @@ const DRAW = 2200;
 const STEP = 350;
 const MORPH = 700;
 
-const X = (n: number) => L + ((n - LO) / (HI - LO)) * (W - L - R);
-const Y = (p: number) => T + (1 - p) * (H - T - B);
-
 function prob(c: number[], n: number, d: number) {
   const z = c[0] + (c[1] * (n - LO)) / (HI - LO) + c[2] * CROSS + c[3] * d;
   return 1 / (1 + Math.exp(-z));
 }
 
-function curve(c: number[], d: number) {
-  let s = "";
-  for (let n = LO; n <= HI; n++) {
-    s += `${n === LO ? "M" : "L"}${X(n).toFixed(1)} ${Y(prob(c, n, d)).toFixed(1)}`;
-  }
-  return s;
+function frame(W: number) {
+  const H = Math.max(240, Math.round(W / 2));
+  const X = (n: number) => L + ((n - LO) / (HI - LO)) * (W - L - R);
+  const Y = (p: number) => T + (1 - p) * (H - T - B);
+  const curve = (c: number[], d: number) => {
+    let s = "";
+    for (let n = LO; n <= HI; n++) {
+      s += `${n === LO ? "M" : "L"}${X(n).toFixed(1)} ${Y(prob(c, n, d)).toFixed(1)}`;
+    }
+    return s;
+  };
+  return { W, H, X, Y, curve };
 }
 
 function at(f: ChartFit, m: number): Pb {
@@ -74,8 +75,25 @@ export function PointbreakPanel({
   const head = useRef({ v: 1 });
   const wrap = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [W, setW] = useState(720);
+  const { H, X, Y, curve } = frame(W);
+  const geo = useRef(frame(720));
+
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const fit = () => {
+      geo.current = frame(el.clientWidth);
+      setW(el.clientWidth);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const paint = useCallback(() => {
+    const { X, Y, curve } = geo.current;
     const m = state.current.m;
     const v = head.current.v;
     const q = (k: string) => wrap.current?.querySelector<SVGElement>(`[data-k="${k}"]`) ?? undefined;
@@ -102,6 +120,7 @@ export function PointbreakPanel({
 
   useLayoutEffect(() => {
     if (!running) return;
+    const { X, Y } = geo.current;
     const q = (k: string) => wrap.current?.querySelector<SVGElement>(`[data-k="${k}"]`) ?? undefined;
     head.current.v = 0;
     paint();
@@ -130,6 +149,8 @@ export function PointbreakPanel({
       tl.pause();
     };
   }, [running, fits, haiku, paint]);
+
+  useEffect(() => paint(), [W, paint]);
 
   useEffect(() => {
     const target = degraded ? 1 : 0;
@@ -163,6 +184,7 @@ export function PointbreakPanel({
     const write = () => {
       raf = 0;
       if (!ev) return;
+      const { W, X, Y } = geo.current;
       const sr = svgEl.getBoundingClientRect();
       const br = box.getBoundingClientRect();
       const sx = ((ev.clientX - sr.left) / sr.width) * W;
@@ -238,7 +260,7 @@ export function PointbreakPanel({
               aria-pressed={degraded === o.value}
               onClick={() => setDegraded(o.value)}
               className={cx(
-                "rounded-md px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-ink",
+                "min-h-10 rounded-md px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-ink",
                 degraded === o.value ? "bg-surface-3 text-ink" : "text-mute hover:text-ink",
               )}
             >
@@ -274,11 +296,11 @@ export function PointbreakPanel({
             </g>
           ))}
           {[10, 20, 30, 40, 50, 60, 70, 80].map((v) => (
-            <text key={v} x={X(v)} y={H - 14} textAnchor="middle" className="fill-mute text-[12px] tabnum">
+            <text key={v} x={X(v)} y={H - 22} textAnchor="middle" className="fill-mute text-[12px] tabnum">
               {v}
             </text>
           ))}
-          <text x={(L + W - R) / 2} y={H} textAnchor="middle" className="fill-mute text-[12px]">
+          <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" className="fill-mute text-[12px]">
             pipes in the network
           </text>
 
@@ -336,7 +358,7 @@ export function PointbreakPanel({
             );
           })}
 
-          {fits.map((f) => (
+          {W >= 640 && fits.map((f) => (
             <text
               key={`end-${f.key}`}
               data-k={`end-${f.key}`}

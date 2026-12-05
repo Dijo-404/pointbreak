@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { animate, stagger, utils } from "animejs";
 import { EvidenceTag } from "@/components/ui";
 import { IntervalBar } from "./IntervalPlot";
+import { ScrollBox } from "./ScrollBox";
 import { useEnter } from "./useEnter";
 import type { LedgerRow, Unit } from "./types";
 
@@ -35,8 +36,8 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
   useEnter(body, hideRows, playRows);
 
   return (
-    <div data-lenis-prevent className="overflow-x-auto rounded-xl border border-line">
-      <table className="tabnum w-full min-w-[60rem] text-left text-sm">
+    <ScrollBox>
+      <table className="tabnum w-full min-w-[44rem] text-left text-sm">
         <caption className="sr-only">
           Headline measurements with model, value, 95% interval, evidence label and source key in results.json
         </caption>
@@ -62,7 +63,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                   <div className="font-medium" style={{ color: color(r.model) }}>
                     {r.model}
                   </div>
-                  {r.modelId ? <div className="break-all font-mono text-[11px] text-mute">{r.modelId}</div> : null}
+                  {r.modelId ? <div className="wrap-break-word font-mono text-[11px] text-mute">{r.modelId}</div> : null}
                 </td>
                 <td className="px-3 py-2.5 font-medium">{r.valueText}</td>
                 <td className="px-3 py-2.5">
@@ -84,12 +85,12 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                 <td className="px-3 py-2.5">
                   <EvidenceTag kind={r.evidence} />
                 </td>
-                <td className="max-w-[16rem] break-all px-3 py-2.5 font-mono text-[11px] text-mute">{r.source}</td>
+                <td className="max-w-[16rem] wrap-break-word px-3 py-2.5 font-mono text-[11px] text-mute">{r.source.replace(/([._])/g, "$1​")}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
-    </div>
+    </ScrollBox>
   );
 }

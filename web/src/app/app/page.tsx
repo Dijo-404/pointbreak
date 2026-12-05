@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink, Eyebrow, Fig, Frame, PageHeader, Stat } from "@/components/ui";
 import { RunStatusBadge } from "@/components/app/StatusBadge";
@@ -6,6 +7,8 @@ import { Reel } from "@/components/ui/Reel";
 import { formatDate, formatPct, formatUsd, scopeLabel } from "@/components/app/format";
 import { getReviewRows, listRuns } from "@/lib/runs";
 import { summarizeRun } from "@/lib/summary";
+
+export const metadata: Metadata = { title: "Runs | Pointbreak" };
 
 export default async function RunsPage() {
   const runs = await listRuns();
@@ -73,57 +76,84 @@ export default async function RunsPage() {
           </div>
         </Frame>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line bg-card">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-line">
-              <tr>
-                <th scope="col" className="eyebrow px-4 py-3 font-normal">Name</th>
-                <th scope="col" className="eyebrow px-4 py-3 font-normal">Model</th>
-                <th scope="col" className="eyebrow px-4 py-3 font-normal">Scope</th>
-                <th scope="col" className="eyebrow px-4 py-3 font-normal">Status</th>
-                <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Accuracy</th>
-                <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Spent</th>
-                <th scope="col" className="eyebrow px-4 py-3 font-normal">Date</th>
-              </tr>
-            </thead>
-            <Stagger as="tbody">
-              {runs.map((run, index) => {
-                const acc = accuracy.get(run.id) ?? null;
-                return (
-                  <tr key={run.id} className="border-b border-line last:border-0 hover:bg-surface-2">
-                    <td className="px-4 py-3">
-                      <Link
-                        href={`/app/runs/${run.id}`}
-                        className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-                      >
-                        {run.name}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-mute">{run.model_id}</td>
-                    <td className="px-4 py-3 text-mute">{scopeLabel(run.scope)}</td>
-                    <td className="px-4 py-3">
-                      <RunStatusBadge status={run.status} />
-                    </td>
-                    <td className="px-4 py-3">
-                      {acc == null ? (
-                        <span className="block text-right text-mute">—</span>
-                      ) : (
-                        <div className="flex items-center justify-end gap-3">
-                          <span className="tabnum">{formatPct(acc)}</span>
-                          <span aria-hidden="true" className="h-1 w-16 overflow-hidden rounded-full bg-surface-3">
-                            <Grow className="h-full rounded-full bg-yours" style={{ width: `${acc * 100}%` }} delay={200 + index * 40} />
-                          </span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="tabnum px-4 py-3 text-right">{formatUsd(run.spent_usd)}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-mute">{formatDate(run.created_at)}</td>
-                  </tr>
-                );
-              })}
-            </Stagger>
-          </table>
-        </div>
+        <>
+          <Stagger as="ul" className="divide-y divide-line rounded-xl border border-line bg-card sm:hidden">
+            {runs.map((run) => {
+              const acc = accuracy.get(run.id) ?? null;
+              return (
+                <li key={run.id} className="space-y-2 p-4">
+                  <Link
+                    href={`/app/runs/${run.id}`}
+                    className="wrap-anywhere font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                  >
+                    {run.name}
+                  </Link>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-mute">
+                    <RunStatusBadge status={run.status} />
+                    <span className="font-mono">{run.model_id}</span>
+                    <span>{scopeLabel(run.scope)}</span>
+                  </div>
+                  <p className="tabnum text-xs text-mute">
+                    Accuracy {acc == null ? "—" : formatPct(acc)}, spent {formatUsd(run.spent_usd)}, {formatDate(run.created_at)}
+                  </p>
+                </li>
+              );
+            })}
+          </Stagger>
+
+          <div className="hidden overflow-x-auto rounded-xl border border-line bg-card sm:block">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="border-b border-line">
+                <tr>
+                  <th scope="col" className="eyebrow px-4 py-3 font-normal">Name</th>
+                  <th scope="col" className="eyebrow px-4 py-3 font-normal">Model</th>
+                  <th scope="col" className="eyebrow px-4 py-3 font-normal">Scope</th>
+                  <th scope="col" className="eyebrow px-4 py-3 font-normal">Status</th>
+                  <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Accuracy</th>
+                  <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Spent</th>
+                  <th scope="col" className="eyebrow px-4 py-3 font-normal">Date</th>
+                </tr>
+              </thead>
+              <Stagger as="tbody">
+                {runs.map((run, index) => {
+                  const acc = accuracy.get(run.id) ?? null;
+                  return (
+                    <tr key={run.id} className="border-b border-line last:border-0 hover:bg-surface-2">
+                      <td className="min-w-[200px] max-w-[320px] px-4 py-3">
+                        <Link
+                          href={`/app/runs/${run.id}`}
+                          title={run.name}
+                          className="block truncate font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                        >
+                          {run.name}
+                        </Link>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-mute">{run.model_id}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-mute">{scopeLabel(run.scope)}</td>
+                      <td className="px-4 py-3">
+                        <RunStatusBadge status={run.status} />
+                      </td>
+                      <td className="px-4 py-3">
+                        {acc == null ? (
+                          <span className="block text-right text-mute">—</span>
+                        ) : (
+                          <div className="flex items-center justify-end gap-3">
+                            <span className="tabnum">{formatPct(acc)}</span>
+                            <span aria-hidden="true" className="h-1 w-16 overflow-hidden rounded-full bg-surface-3">
+                              <Grow className="h-full rounded-full bg-yours" style={{ width: `${acc * 100}%` }} delay={200 + index * 40} />
+                            </span>
+                          </div>
+                        )}
+                      </td>
+                      <td className="tabnum px-4 py-3 text-right">{formatUsd(run.spent_usd)}</td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-mute">{formatDate(run.created_at)}</td>
+                    </tr>
+                  );
+                })}
+              </Stagger>
+            </table>
+          </div>
+        </>
       )}
     </>
   );

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   title: "Pointbreak: where vision models break on pipe networks",
   description:
     "Find the exact difficulty where a multimodal model stops reading pipe-network images correctly. Answers come from graph reachability in code.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#08090a",
+  colorScheme: "dark",
 };
 
 const introScript = `(function(){var d=document.documentElement;try{if(location.pathname==="/"&&!sessionStorage.getItem("pb-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="on";setTimeout(function(){if(d.dataset.intro==="on"||d.dataset.intro==="reveal")d.dataset.intro="done"},6500)}}catch(e){}})()`;

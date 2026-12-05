@@ -6,7 +6,7 @@ export function MetaBar({ items }: { items: Array<{ label: string; value: ReactN
       {items.map((i) => (
         <div key={i.label} className="bg-card p-3">
           <dt className="eyebrow">{i.label}</dt>
-          <dd className="mt-1 break-all font-mono text-xs text-ink" title={i.title}>
+          <dd className="mt-1 wrap-break-word font-mono text-xs text-ink" title={i.title}>
             {i.value}
           </dd>
         </div>

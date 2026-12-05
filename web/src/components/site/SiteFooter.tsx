@@ -42,10 +42,10 @@ export function SiteFooter() {
             {columns.map((c) => (
               <div key={c.title} className="space-y-3">
                 <p className="text-sm text-ink">{c.title}</p>
-                <ul className="space-y-2 text-sm">
+                <ul className="text-sm">
                   {c.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className={`text-mute transition-colors hover:text-ink ${focus}`}>
+                      <Link href={l.href} className={`inline-flex min-h-10 items-center text-mute transition-colors hover:text-ink ${focus}`}>
                         {l.label}
                       </Link>
                     </li>

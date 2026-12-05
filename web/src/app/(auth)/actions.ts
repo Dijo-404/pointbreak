@@ -21,7 +21,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "Email or password is not right." };
+  if (error) return { error: "Email or password is not right.", email };
 
   redirect(next);
 }
@@ -40,7 +40,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
       emailRedirectTo: origin ? `${origin}/auth/callback?next=${encodeURIComponent(next)}` : undefined,
     },
   });
-  if (error) return { error: error.message };
+  if (error) return { error: error.message, email };
   if (!data.session) return { checkEmail: true, email };
 
   redirect(next);

@@ -89,7 +89,7 @@ export function NavLinks({ items }: { items: Item[] }) {
               onPointerEnter={(e) => e.pointerType !== "touch" && setHover(i)}
               onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHover(i)}
               onBlur={() => setHover(null)}
-              className={`group/link block rounded-full px-2.5 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:px-3.5 md:py-1.5 ${
+              className={`group/link flex min-h-10 items-center rounded-full px-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:px-3.5 ${
                 i === active || hover === i ? "text-ink" : "text-mute"
               }`}
             >
@@ -109,7 +109,7 @@ export function PaletteKey() {
       onClick={() => window.dispatchEvent(new Event("pb:palette"))}
       aria-label="Open the command menu"
       aria-keyshortcuts="Control+K Meta+K"
-      className="group/key inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-xs text-faint transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      className="group/key inline-flex h-10 items-center gap-1.5 rounded-full px-2 text-xs text-faint transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
     >
       <kbd className="grid h-[22px] min-w-[22px] place-items-center rounded-md border border-line-strong bg-ink/[0.06] px-1 font-sans text-[11px] leading-none shadow-[inset_0_-2px_0_rgba(242,243,245,0.1)] transition-[transform,background-color,color] group-hover/key:bg-ink group-hover/key:text-paper group-focus-visible/key:bg-ink group-focus-visible/key:text-paper group-active/key:translate-y-px">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">

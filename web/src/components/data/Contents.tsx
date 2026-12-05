@@ -8,30 +8,29 @@ export function Contents({ items, label = "Contents" }: { items: Array<{ id: str
   const [active, setActive] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) visible.add(e.target.id);
-          else visible.delete(e.target.id);
-        }
-        const first = items.find((i) => visible.has(i.id));
-        if (first) setActive(first.id);
-      },
-      { rootMargin: "-15% 0px -70% 0px" },
-    );
-    for (const i of items) {
-      const el = document.getElementById(i.id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    const update = () => {
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const passed = items.filter((i) => {
+        const el = document.getElementById(i.id);
+        return el !== null && el.getBoundingClientRect().top < 180;
+      });
+      const current = atEnd ? items.at(-1) : passed.at(-1);
+      setActive(current?.id ?? items[0]?.id ?? "");
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [items]);
 
   return (
     <nav
       aria-label={label}
       data-lenis-prevent
-      className="no-print mb-8 lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:self-start"
+      className="no-print mb-8 lg:sticky lg:top-[88px] lg:mb-0 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:self-start"
     >
       <p className="eyebrow mb-3">{label}</p>
       <ol className="flex flex-wrap gap-x-4 gap-y-1 text-sm lg:flex-col lg:gap-0">
@@ -45,7 +44,7 @@ export function Contents({ items, label = "Contents" }: { items: Array<{ id: str
               }}
               aria-current={active === i.id ? "location" : undefined}
               className={cx(
-                "block py-1 transition-colors lg:border-l-2 lg:pl-3",
+                "flex min-h-10 items-center py-1 transition-colors lg:min-h-0 lg:border-l-2 lg:pl-3",
                 active === i.id ? "text-ink lg:border-ink" : "text-mute hover:text-ink lg:border-transparent",
               )}
             >

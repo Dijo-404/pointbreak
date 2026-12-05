@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, stagger, utils } from "animejs";
-import { Badge, Button, Card, Segmented, cx } from "@/components/ui";
+import { Badge, Button, Card, Notice, Segmented, cx } from "@/components/ui";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { Tier } from "@/lib/types";
 import { saveText, toCsv } from "./download";
+import { ScrollBox } from "./ScrollBox";
 import type { PublicTask } from "./types";
 
 type View = "grid" | "table";
@@ -86,20 +87,32 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
   const waiting = useRef<HTMLElement[]>([]);
   const entered = useRef(false);
 
-  const update = (patch: Record<string, string | null>) => {
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("task") && !window.location.hash) {
+      document.getElementById("detail")?.scrollIntoView();
+    }
+  }, []);
+
+  const update = (patch: Record<string, string | null>, mode: "push" | "replace" = "push") => {
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(patch)) {
       if (v === null || v === "") next.delete(k);
       else next.set(k, v);
     }
     const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    router[mode](qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
   const onSearch = (value: string) => {
     setDraft(value);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => update({ q: value.trim() || null }), 250);
+    timer.current = window.setTimeout(() => update({ q: value.trim() || null }, "replace"), 250);
+  };
+
+  const clearFilters = () => {
+    window.clearTimeout(timer.current);
+    setDraft("");
+    update({ q: null, tier: null });
   };
 
   const onSort = (key: SortKey) => {
@@ -192,7 +205,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
               value={draft}
               onChange={(e) => onSearch(e.target.value)}
               placeholder="e.g. 0d49"
-              className="w-56 rounded-lg border border-line bg-card px-3 py-1.5 text-sm outline-none focus:border-ink/50 focus:ring-2 focus:ring-ink/10"
+              className="w-56 rounded-lg border border-line bg-card px-3 py-1.5 text-sm outline-none focus:border-ink/50 focus:ring-2 focus:ring-ink/10 min-h-10 sm:min-h-0"
             />
           </label>
         </div>
@@ -209,7 +222,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
             aria-pressed={tier === t.value}
             onClick={() => update({ tier: t.value === "all" ? null : t.value })}
             className={cx(
-              "rounded-md border px-3 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+              "min-h-10 rounded-md border px-3 py-1 text-sm transition-colors sm:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
               tier === t.value ? "border-ink bg-ink text-paper" : "border-line bg-card text-mute hover:text-ink",
             )}
           >
@@ -221,7 +234,16 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
         </p>
       </div>
 
-      {view === "grid" ? (
+      {shown.length === 0 ? (
+        <Notice>
+          <p>No tasks match {draft.trim() ? `“${draft.trim()}”` : "these filters"}.</p>
+          <div className="mt-3">
+            <Button variant="secondary" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          </div>
+        </Notice>
+      ) : view === "grid" ? (
         <ul ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((t) => (
             <li key={t.id} data-id={t.id}>
@@ -238,7 +260,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm">{t.id}</span>
                     <Badge tone="accent">{label(t.tier)}</Badge>
-                    {t.hasTwin ? <Badge tone="warn">Has twin</Badge> : null}
+                    {t.hasTwin ? <Badge>Has twin</Badge> : null}
                   </div>
                   <dl className="tabnum grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                     <dt className="text-mute">Pipes</dt>
@@ -269,7 +291,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
           ))}
         </ul>
       ) : (
-        <div data-lenis-prevent className="overflow-x-auto rounded-xl border border-line">
+        <ScrollBox>
           <table className="tabnum w-full min-w-[60rem] text-left text-sm">
             <caption className="sr-only">Benchmark tasks, sortable by column</caption>
             <thead className="bg-surface-2 text-xs font-medium text-mute">
@@ -300,7 +322,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
                     <Link href={detailHref(t.id)} className="font-mono text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                       {t.id}
                     </Link>
-                    {t.hasTwin ? <span className="ml-2 text-xs text-warn">twin</span> : null}
+                    {t.hasTwin ? <span className="ml-2 text-xs text-mute">twin</span> : null}
                   </td>
                   <td className="px-3 py-2">{label(t.tier)}</td>
                   <td className="px-3 py-2 text-right">{t.pipes}</td>
@@ -318,7 +340,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       )}
     </div>
   );

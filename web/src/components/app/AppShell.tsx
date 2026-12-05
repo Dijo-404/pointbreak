@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AccountMenu } from "@/components/app/AccountMenu";
 import { Button, Logo } from "@/components/ui";
 import { NavLinks, PaletteKey, useScrolled } from "@/components/site/NavLinks";
 import { navItems } from "@/components/site/navItems";
@@ -21,18 +22,18 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
           <Link
             href="/"
             aria-label="Pointbreak home"
-            className={`inline-flex h-9 items-center justify-self-start rounded-full border border-line px-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper ${focus}`}
+            className={`inline-flex h-10 items-center justify-self-start rounded-full border border-line px-3.5 text-[15px] transition-colors hover:bg-ink hover:text-paper ${focus}`}
           >
             <Logo />
           </Link>
           <div className="col-span-2 row-start-2 flex justify-center md:col-span-1 md:col-start-2 md:row-start-auto">
             <NavLinks items={navItems(true)} />
           </div>
-          <div className="flex items-center justify-self-end gap-2">
+          <div className="relative flex items-center justify-self-end gap-2">
             <PaletteKey />
-            <details className="relative">
+            <AccountMenu>
               <summary
-                className={`cursor-pointer list-none rounded-lg border border-line px-3 py-1.5 text-sm text-mute hover:border-line-strong hover:text-ink ${focus}`}
+                className={`inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-line px-3 text-sm text-mute hover:border-line-strong hover:text-ink ${focus}`}
               >
                 Account
               </summary>
@@ -45,7 +46,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
                   </Button>
                 </form>
               </div>
-            </details>
+            </AccountMenu>
           </div>
         </div>
       </header>

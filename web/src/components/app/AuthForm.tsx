@@ -29,7 +29,7 @@ export function AuthForm({ mode, next, action }: Props) {
     <form action={formAction} className="space-y-5">
       <input type="hidden" name="next" value={next} />
       <Field label="Email">
-        <Input name="email" type="email" autoComplete="email" required />
+        <Input name="email" type="email" autoComplete="email" defaultValue={state?.email} required />
       </Field>
       <Field label="Password" hint={signup ? "At least 8 characters." : undefined}>
         <Input

@@ -84,7 +84,7 @@ export default async function BenchmarkPage({
           </section>
         ) : null}
 
-        <section id="explorer" aria-labelledby="explorer-title" className="scroll-mt-24 space-y-5">
+        <section id="explorer" aria-labelledby="explorer-title" className="scroll-mt-32 space-y-5 md:scroll-mt-24">
           <ScrambleTitle id="explorer-title" className="font-display text-2xl">Tasks</ScrambleTitle>
           <Suspense fallback={<p className="text-sm text-mute">Loading tasks</p>}>
             <BenchExplorer tasks={rows} />
