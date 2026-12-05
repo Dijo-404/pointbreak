@@ -19,7 +19,11 @@ def tasks() -> list[dict]:
     out = []
     images = WEB / "public" / "benchmark"
     images.mkdir(parents=True, exist_ok=True)
-    folders = [(t, p.parent) for t in ("easy", "frontier", "beyond") for p in sorted((BENCH / t).glob("*/task.json"))]
+    folders = [
+        (t, p.parent)
+        for t in ("easy", "frontier", "beyond")
+        for p in sorted((BENCH / t).glob("*/task.json"))
+    ]
     folders += [("twin", p.parent) for p in sorted((BENCH / "frontier").glob("*/twin/task.json"))]
     for kind, folder in folders:
         rec = _read(folder / "task.json")
@@ -46,17 +50,23 @@ def tasks() -> list[dict]:
 
 def evidence_date() -> dict:
     paths = ["benchmark/v1", "reports", "runs/main"]
-    out = subprocess.run(["git", "log", "-1", "--format=%cs %h", "--", *paths], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    cmd = ["git", "log", "-1", "--format=%cs %h", "--", *paths]
+    out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
     return {"date": out[0], "commit": out[1]}
 
 
 def results() -> dict:
     fits = {a: _read(ROOT / "runs" / "main" / a / "fits.json") for a in ("haiku", "luna")}
     manifest = _read(BENCH / "manifest.json")
-    rej = Counter(json.loads(line)["kind"] for line in (ROOT / "reports" / "rejections.jsonl").read_text().splitlines() if line)
+    lines = (ROOT / "reports" / "rejections.jsonl").read_text().splitlines()
+    rej = Counter(json.loads(line)["kind"] for line in lines if line)
     attribution = _read(ROOT / "reports" / "attribution.json")
+    rebuild = _read(ROOT / "reports" / "rebuild_check.json")
+    mutation = _read(ROOT / "reports" / "mutation.json")
     return {
-        "manifest": {k: manifest[k] for k in ("config_sha256", "git_commit", "global_seed", "python")},
+        "manifest": {
+            k: manifest[k] for k in ("config_sha256", "git_commit", "global_seed", "python")
+        },
         "evidence": evidence_date(),
         "models": {a: {"id": manifest["models"][a]["id"]} for a in fits},
         "fits": {
@@ -86,9 +96,9 @@ def results() -> dict:
         "attributionSummaries": _read(ROOT / "reports" / "attribution_summaries.json"),
         "validators": {
             "answerCheck": _read(ROOT / "reports" / "answer_check.json"),
-            "rebuild": {"n": _read(ROOT / "reports" / "rebuild_check.json")["n"], "ok": _read(ROOT / "reports" / "rebuild_check.json")["ok"]},
+            "rebuild": {k: rebuild[k] for k in ("n", "ok")},
             "blindBaseline": _read(ROOT / "reports" / "blind_baseline.json"),
-            "mutation": {k: _read(ROOT / "reports" / "mutation.json")[k] for k in ("killed", "total")},
+            "mutation": {k: mutation[k] for k in ("killed", "total")},
             "rejections": dict(rej),
         },
         "metrics": _read(ROOT / "reports" / "metrics.json"),

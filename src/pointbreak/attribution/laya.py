@@ -34,7 +34,8 @@ def _predictor():
         from laya import Router
     except ImportError as exc:
         raise ImportError("install the laya extra (uv sync --extra laya)") from exc
-    # the card's Router takes no revision, so REVISION is recorded but the weights are not pinned at load
+    # the card's Router takes no revision,
+    # so REVISION is recorded but the weights are not pinned at load
     return Router()
 
 
