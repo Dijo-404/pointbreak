@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ButtonLink, Button, Card, Notice, PageHeader } from "@/components/ui";
+import { ButtonLink, Button, Card, Eyebrow, Notice, PageHeader } from "@/components/ui";
 import { RunResults } from "@/components/app/RunResults";
 import { RunStatusBadge } from "@/components/app/StatusBadge";
 import { api, errorMessage } from "@/components/app/api";
@@ -132,6 +132,7 @@ export function RunRunner({ runId }: { runId: string }) {
 
   return (
     <>
+      <Eyebrow className="mb-3">Run</Eyebrow>
       <PageHeader
         title={run.name}
         lead={`${run.model_id} · ${scopeLabel(run.scope)}`}
@@ -154,15 +155,23 @@ export function RunRunner({ runId }: { runId: string }) {
         ) : null}
         {run.status === "cancelled" ? <Notice>This run was cancelled.</Notice> : null}
 
-        <Card>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="tabnum text-2xl font-display">
-                {run.n_done} of {total} tasks done
-              </p>
-              <p className="tabnum mt-1 text-sm text-mute">
-                {formatUsd(run.spent_usd)} spent of {formatUsd(run.max_usd)} cap
-              </p>
+        <Card className="p-6">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="grid gap-6 sm:grid-cols-2 sm:gap-12">
+              <div>
+                <Eyebrow>Tasks done</Eyebrow>
+                <p className="tabnum font-display mt-2 text-4xl">
+                  <span className="text-yours">{run.n_done}</span>
+                  <span className="text-mute"> of {total}</span>
+                </p>
+              </div>
+              <div>
+                <Eyebrow>Spend vs cap</Eyebrow>
+                <p className="tabnum font-display mt-2 text-4xl">
+                  {formatUsd(run.spent_usd)}
+                  <span className="text-mute"> of {formatUsd(run.max_usd)}</span>
+                </p>
+              </div>
             </div>
             <div className="flex flex-wrap gap-3">
               {running ? (
@@ -191,9 +200,9 @@ export function RunRunner({ runId }: { runId: string }) {
             aria-valuemin={0}
             aria-valuemax={total}
             aria-valuenow={run.n_done}
-            className="mt-5 h-2 overflow-hidden rounded-full bg-black/5"
+            className="mt-6 h-1.5 overflow-hidden rounded-full bg-surface-3"
           >
-            <div className="h-2 rounded-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-yours transition-[width] duration-500" style={{ width: `${pct}%` }} />
           </div>
 
           {running ? (

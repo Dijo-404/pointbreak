@@ -1,9 +1,16 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
-import { Badge, Card, Notice, PageHeader, Stat } from "@/components/ui";
-import { IntervalChart, type IntervalRow } from "@/components/charts/IntervalChart";
+import { ChartDownload } from "@/components/data/ChartDownload";
+import { Contents } from "@/components/data/Contents";
+import { IntervalPlot, type PlotRow } from "@/components/data/IntervalPlot";
+import { LedgerExport } from "@/components/data/LedgerExport";
+import { LedgerTable } from "@/components/data/LedgerTable";
+import { MetaBar } from "@/components/data/MetaBar";
+import { citation, ledger, meta } from "@/components/data/ledger";
 import { PointbreakPanel } from "@/components/charts/PointbreakPanel";
 import { chartFits } from "@/components/charts/fits";
+import { Badge, Card, EvidenceTag, Eyebrow, Fig, Notice, Stat } from "@/components/ui";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { getUser } from "@/lib/supabase/server";
@@ -14,11 +21,10 @@ export const metadata: Metadata = {
   description: "Pointbreaks, fitted coefficients, ablation, failure attribution, validators and limits for the Pointbreak benchmark.",
 };
 
-const HAIKU = "#0e7c8f";
-const LUNA = "#c9821a";
-const CODEX = "#5d6d78";
+const COLOR = { haiku: "var(--haiku)", luna: "var(--luna)", codex: "var(--mute)" } as const;
 
 const sections = [
+  { id: "ledger", label: "Results ledger" },
   { id: "headline", label: "Headline pointbreaks" },
   { id: "coefficients", label: "Fitted coefficients" },
   { id: "pilot", label: "Pilot" },
@@ -35,58 +41,58 @@ const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
 const range = (lo: number, hi: number, digits = 2) => `${lo.toFixed(digits)} to ${hi.toFixed(digits)}`;
 
 const coefNames = ["Intercept", "Pipe count (full 8 to 80 range)", "Crossing rate (0 to 0.6 scale)", "Degradation (0 to 1)"];
-const coefRows = (key: "haiku" | "luna", color: string): IntervalRow[] =>
+const coefRows = (key: "haiku" | "luna"): PlotRow[] =>
   results.fits[key].coef.map((v, i) => ({
     label: coefNames[i],
     value: v,
     lo: results.fits[key].ci95[i][0],
     hi: results.fits[key].ci95[i][1],
-    color,
+    color: COLOR[key],
     text: `${v.toFixed(2)}, 95% ${range(results.fits[key].ci95[i][0], results.fits[key].ci95[i][1])}`,
   }));
 const coefTicks = [-8, -6, -4, -2, 0, 2, 4, 6].map((v) => ({ value: v, label: String(v) }));
 
 const ab = results.ablation;
-const ablationRows: IntervalRow[] = [
+const ablationRows: PlotRow[] = [
   {
     label: "Haiku, image",
     value: ab.vision.haiku.accuracy,
     lo: ab.vision.haiku.wilson[0],
     hi: ab.vision.haiku.wilson[1],
-    color: HAIKU,
-    text: `${pct(ab.vision.haiku.accuracy)} of ${ab.vision.haiku.n}, 95% ${range(ab.vision.haiku.wilson[0], ab.vision.haiku.wilson[1], 2)}`,
+    color: COLOR.haiku,
+    text: `${pct(ab.vision.haiku.accuracy)} of ${ab.vision.haiku.n}, 95% ${range(ab.vision.haiku.wilson[0], ab.vision.haiku.wilson[1])}`,
   },
   {
     label: "Luna, image",
     value: ab.vision.luna.accuracy,
     lo: ab.vision.luna.wilson[0],
     hi: ab.vision.luna.wilson[1],
-    color: LUNA,
-    text: `${pct(ab.vision.luna.accuracy)} of ${ab.vision.luna.n}, 95% ${range(ab.vision.luna.wilson[0], ab.vision.luna.wilson[1], 2)}`,
+    color: COLOR.luna,
+    text: `${pct(ab.vision.luna.accuracy)} of ${ab.vision.luna.n}, 95% ${range(ab.vision.luna.wilson[0], ab.vision.luna.wilson[1])}`,
   },
   {
     label: "Haiku, text",
     value: ab.text.haiku.accuracy,
     lo: ab.text.haiku.wilson[0],
     hi: ab.text.haiku.wilson[1],
-    color: HAIKU,
-    text: `${pct(ab.text.haiku.accuracy)} of ${ab.text.haiku.n}, 95% ${range(ab.text.haiku.wilson[0], ab.text.haiku.wilson[1], 2)}`,
+    color: COLOR.haiku,
+    text: `${pct(ab.text.haiku.accuracy)} of ${ab.text.haiku.n}, 95% ${range(ab.text.haiku.wilson[0], ab.text.haiku.wilson[1])}`,
   },
   {
     label: "Luna, text",
     value: ab.text.luna.accuracy,
     lo: ab.text.luna.wilson[0],
     hi: ab.text.luna.wilson[1],
-    color: LUNA,
-    text: `${pct(ab.text.luna.accuracy)} of ${ab.text.luna.n}, 95% ${range(ab.text.luna.wilson[0], ab.text.luna.wilson[1], 2)}`,
+    color: COLOR.luna,
+    text: `${pct(ab.text.luna.accuracy)} of ${ab.text.luna.n}, 95% ${range(ab.text.luna.wilson[0], ab.text.luna.wilson[1])}`,
   },
   {
     label: "Codex, code (one model, not compared)",
     value: ab.code.codex.accuracy,
     lo: ab.code.codex.wilson[0],
     hi: ab.code.codex.wilson[1],
-    color: CODEX,
-    text: `${pct(ab.code.codex.accuracy)} of ${ab.code.codex.n}, 95% ${range(ab.code.codex.wilson[0], ab.code.codex.wilson[1], 2)}`,
+    color: COLOR.codex,
+    text: `${pct(ab.code.codex.accuracy)} of ${ab.code.codex.n}, 95% ${range(ab.code.codex.wilson[0], ab.code.codex.wilson[1])}`,
   },
 ];
 const pctTicks = [0, 0.25, 0.5, 0.75, 1].map((v) => ({ value: v, label: pct(v) }));
@@ -108,7 +114,7 @@ function ClassCounts({ model, data }: { model: string; data: Record<string, numb
       <ul className="tabnum mt-2 space-y-1 text-sm">
         {Object.entries(data).map(([k, v]) => (
           <li key={k} className="flex justify-between gap-4">
-            <span>{classNames[k] ?? k}</span>
+            <span className="text-mute">{classNames[k] ?? k}</span>
             <span>{v}</span>
           </li>
         ))}
@@ -124,30 +130,80 @@ export default async function ResultsPage() {
   const models = results.models;
   const m = results.metrics;
 
+  const evidenceCells = [
+    { label: "Answer check", value: v.answerCheck.ok ? "Pass" : "Fail", sub: `${v.answerCheck.checked} answers, ${v.answerCheck.mismatches.length} mismatches` },
+    { label: "Rebuild hashes", value: v.rebuild.ok ? "Pass" : "Fail", sub: `${v.rebuild.n} scenes rebuilt from seeds` },
+    { label: "Mutation test", value: `${v.mutation.killed} of ${v.mutation.total}`, sub: "Deliberate bugs caught" },
+    {
+      label: "Blind baseline",
+      value: `${pct(v.blindBaseline.haiku.accuracy)} / ${pct(v.blindBaseline.luna.accuracy)}`,
+      sub: `Haiku / Luna, n=${v.blindBaseline.haiku.n}, not flagged`,
+    },
+  ];
+
   return (
     <>
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto max-w-6xl px-4 py-10">
-        <PageHeader
-          title="Results"
-          lead="Every number on this page comes from the published results file. Intervals are 95% unless stated. Where intervals overlap, the difference is not confirmed."
+      <main id="main" className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+        <header className="space-y-4">
+          <Eyebrow>Results · pointbreak benchmark</Eyebrow>
+          <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Results</h1>
+          <p className="max-w-2xl text-base leading-relaxed">
+            <span className="text-ink">Every number on this page comes from the published results file.</span>{" "}
+            <span className="text-mute">
+              Intervals are 95% unless stated. Where intervals overlap, the difference is not confirmed.
+            </span>
+          </p>
+        </header>
+
+        <MetaBar
+          items={[
+            { label: "Version (commit)", value: meta.commit.slice(0, 12), title: meta.commit },
+            { label: "Config hash", value: meta.configSha256.slice(0, 12), title: meta.configSha256 },
+            { label: "Global seed", value: meta.seed },
+            { label: "Python", value: meta.python },
+            { label: "Haiku model", value: models.haiku.id },
+            { label: "Luna model", value: models.luna.id },
+            { label: "Data refreshed", value: "not recorded in results.json" },
+          ]}
         />
 
+        <section aria-label="Evidence strip" className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {evidenceCells.map((c) => (
+            <div key={c.label} className="flex flex-col gap-2 bg-card p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="eyebrow">{c.label}</span>
+                <EvidenceTag kind="measured" />
+              </div>
+              <div className="font-display tabnum text-2xl">{c.value}</div>
+              <div className="text-xs text-mute">{c.sub}</div>
+            </div>
+          ))}
+        </section>
+
         <div className="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10">
-          <nav aria-label="Contents" className="no-print mb-8 lg:sticky lg:top-6 lg:mb-0 lg:self-start">
-            <p className="mb-2 text-xs uppercase tracking-wide text-mute">Contents</p>
-            <ol className="flex flex-wrap gap-x-4 gap-y-1 text-sm lg:flex-col">
-              {sections.map((s) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`} className="text-mute hover:text-ink">
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <Contents items={sections} label="Contents" />
 
           <div className="min-w-0 space-y-16">
+            <section id="ledger" aria-labelledby="ledger-title" className="scroll-mt-6 space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <h2 id="ledger-title" className="font-display text-2xl">Results ledger</h2>
+                  <p className="max-w-3xl text-sm text-mute">
+                    One row per headline measurement. Evidence says how much stands behind each number: estimated
+                    values are fitted curves, measured values are counts and checks, predicted values are set in the
+                    benchmark design. See{" "}
+                    <Link href="/docs#evidence" className="text-accent hover:underline">
+                      how the labels are read
+                    </Link>
+                    .
+                  </p>
+                </div>
+                <LedgerExport rows={ledger} citation={citation} meta={{ commit: meta.commit, config_sha256: meta.configSha256, seed: meta.seed }} />
+              </div>
+              <LedgerTable rows={ledger} />
+            </section>
+
             <section id="headline" aria-labelledby="headline-title" className="scroll-mt-6 space-y-5">
               <h2 id="headline-title" className="font-display text-2xl">Headline pointbreaks</h2>
               <p className="max-w-3xl text-sm text-mute">
@@ -155,7 +211,10 @@ export default async function ResultsPage() {
                 crossing rate of 0.3. The 95% intervals overlap between the two models and between clean and degraded
                 images.
               </p>
-              <PointbreakPanel fits={fits} animate={false} variant="full" />
+              <Fig n="1.1">Pointbreak curves, Haiku and Luna, clean and degraded renders</Fig>
+              <ChartDownload name="pointbreak-curves.png">
+                <PointbreakPanel fits={fits} animate={false} variant="full" />
+              </ChartDownload>
             </section>
 
             <section id="coefficients" aria-labelledby="coef-title" className="scroll-mt-6 space-y-5">
@@ -164,20 +223,15 @@ export default async function ResultsPage() {
                 Only pipe count shows an effect. Crossing and degradation include zero in their 95% intervals, so
                 neither is a confirmed effect. Each model was fitted on {results.fits.haiku.n} calls.
               </p>
-              <div className="grid gap-8 xl:grid-cols-2">
+              <Fig n="1.2">Fitted coefficients with 95% intervals, dashed line at zero</Fig>
+              <div className="grid gap-6 xl:grid-cols-2">
                 {(["haiku", "luna"] as const).map((k) => (
                   <Card key={k}>
-                    <h3 className="font-medium" style={{ color: k === "haiku" ? HAIKU : LUNA }}>
+                    <h3 className="font-medium" style={{ color: COLOR[k] }}>
                       {k === "haiku" ? "Haiku" : "Luna"} ({models[k].id})
                     </h3>
                     <div className="mt-4">
-                      <IntervalChart
-                        rows={coefRows(k, k === "haiku" ? HAIKU : LUNA)}
-                        min={-8}
-                        max={6}
-                        ticks={coefTicks}
-                        zero
-                      />
+                      <IntervalPlot rows={coefRows(k)} min={-8} max={6} ticks={coefTicks} zero />
                     </div>
                   </Card>
                 ))}
@@ -190,30 +244,30 @@ export default async function ResultsPage() {
                 A small early check with 5 easy and 5 hard tasks per model. It is too small to read on its own. It
                 shows the accuracy drop from easy to hard that the main run tests.
               </p>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-line">
                 <table className="tabnum w-full min-w-[30rem] text-left text-sm">
                   <caption className="sr-only">Pilot accuracy by model and difficulty</caption>
-                  <thead className="border-b border-line text-mute">
+                  <thead className="bg-surface-2 text-xs uppercase tracking-wider text-mute">
                     <tr>
-                      <th scope="col" className="py-2 font-medium">Model</th>
-                      <th scope="col" className="py-2 font-medium">Easy</th>
-                      <th scope="col" className="py-2 font-medium">Hard</th>
-                      <th scope="col" className="py-2 font-medium">Flat across tiers</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">Model</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">Easy</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">Hard</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">Flat across tiers</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(["haiku", "luna"] as const).map((k) => (
-                      <tr key={k} className="border-b border-line/60">
-                        <th scope="row" className="py-2 font-medium" style={{ color: k === "haiku" ? HAIKU : LUNA }}>
+                      <tr key={k} className="border-t border-line">
+                        <th scope="row" className="px-3 py-2.5 font-medium" style={{ color: COLOR[k] }}>
                           {k === "haiku" ? "Haiku" : "Luna"}
                         </th>
-                        <td className="py-2">
+                        <td className="px-3 py-2.5">
                           {pct(results.pilot[k].easy.accuracy)} ({results.pilot[k].easy.n} tasks)
                         </td>
-                        <td className="py-2">
+                        <td className="px-3 py-2.5">
                           {pct(results.pilot[k].hard.accuracy)} ({results.pilot[k].hard.n} tasks)
                         </td>
-                        <td className="py-2">{results.pilot[k].flat ? "Yes" : "No"}</td>
+                        <td className="px-3 py-2.5">{results.pilot[k].flat ? "Yes" : "No"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -230,8 +284,9 @@ export default async function ResultsPage() {
                 {pct(ab.text.haiku.accuracy)}), but the two intervals still overlap slightly. The code arm was run on one
                 model only.
               </p>
+              <Fig n="2.1">Ablation accuracy with 95% Wilson intervals, by arm</Fig>
               <Card>
-                <IntervalChart rows={ablationRows} min={0} max={1} ticks={pctTicks} bars />
+                <IntervalPlot rows={ablationRows} min={0} max={1} ticks={pctTicks} bars />
               </Card>
             </section>
 
@@ -278,8 +333,7 @@ export default async function ResultsPage() {
                         </div>
                         <p className="mt-2 text-sm">{s.summary}</p>
                         <p className="mt-3 text-xs text-mute">
-                          Example tasks:{" "}
-                          <span className="font-mono">{s.examples.slice(0, 4).join(", ")}</span>
+                          Example tasks: <span className="font-mono">{s.examples.slice(0, 4).join(", ")}</span>
                         </p>
                       </Card>
                     </li>
@@ -294,34 +348,34 @@ export default async function ResultsPage() {
                 The same tasks were asked in a formal and a casual wording, with n=30. Gap is formal minus casual. Neither
                 model shows a significant gap at this sample size.
               </p>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-line">
                 <table className="tabnum w-full min-w-[36rem] text-left text-sm">
                   <caption className="sr-only">Formal and casual accuracy with the gap, interval and p-value</caption>
-                  <thead className="border-b border-line text-mute">
+                  <thead className="bg-surface-2 text-xs uppercase tracking-wider text-mute">
                     <tr>
-                      <th scope="col" className="py-2 font-medium">Model</th>
-                      <th scope="col" className="py-2 font-medium">Formal</th>
-                      <th scope="col" className="py-2 font-medium">Casual</th>
-                      <th scope="col" className="py-2 font-medium">Gap</th>
-                      <th scope="col" className="py-2 font-medium">95% interval on gap</th>
-                      <th scope="col" className="py-2 font-medium">p-value</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">Model</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">Formal</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">Casual</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">Gap</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">95% interval on gap</th>
+                      <th scope="col" className="px-3 py-2.5 font-medium">p-value</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(["haiku", "luna"] as const).map((k) => {
                       const p = results.phrasing[k];
                       return (
-                        <tr key={k} className="border-b border-line/60">
-                          <th scope="row" className="py-2 font-medium" style={{ color: k === "haiku" ? HAIKU : LUNA }}>
+                        <tr key={k} className="border-t border-line">
+                          <th scope="row" className="px-3 py-2.5 font-medium" style={{ color: COLOR[k] }}>
                             {k === "haiku" ? "Haiku" : "Luna"}
                           </th>
-                          <td className="py-2">{pct(p.formal)}</td>
-                          <td className="py-2">{pct(p.casual)}</td>
-                          <td className="py-2">{(p.gap * 100).toFixed(1)} points</td>
-                          <td className="py-2">
+                          <td className="px-3 py-2.5">{pct(p.formal)}</td>
+                          <td className="px-3 py-2.5">{pct(p.casual)}</td>
+                          <td className="px-3 py-2.5">{(p.gap * 100).toFixed(1)} points</td>
+                          <td className="px-3 py-2.5">
                             {(p.ci95[0] * 100).toFixed(0)} to {(p.ci95[1] * 100).toFixed(0)} points
                           </td>
-                          <td className="py-2">{p.p_value.toFixed(2)}</td>
+                          <td className="px-3 py-2.5">{p.p_value.toFixed(2)}</td>
                         </tr>
                       );
                     })}
@@ -368,13 +422,14 @@ export default async function ResultsPage() {
                 <Stat label="Haiku Brier score" value={results.calibration.haiku.brier.toFixed(3)} />
                 <Stat label="Luna Brier score" value={results.calibration.luna.brier.toFixed(3)} />
               </div>
+              <Fig n="3.1">Reliability diagram, predicted against observed accuracy</Fig>
               <Image
                 src="/figures/reliability.png"
                 alt="Reliability diagram comparing predicted accuracy with observed accuracy for Haiku and Luna."
                 width={800}
                 height={500}
                 loading="lazy"
-                className="h-auto w-full max-w-2xl rounded-xl border border-line bg-card"
+                className="h-auto w-full max-w-2xl rounded-xl border border-line"
               />
             </section>
 

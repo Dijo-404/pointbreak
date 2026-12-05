@@ -38,13 +38,19 @@ export function PointbreakPanel({
   fits,
   animate,
   variant = "hero",
+  degraded: degradedProp,
+  onDegradedChange,
 }: {
   fits: ChartFit[];
   animate: boolean;
   variant?: "hero" | "full";
+  degraded?: boolean;
+  onDegradedChange?: (value: boolean) => void;
 }) {
   const reduced = useReducedMotion();
-  const [degraded, setDegraded] = useState(true);
+  const [ownDegraded, setOwnDegraded] = useState(true);
+  const degraded = degradedProp ?? ownDegraded;
+  const setDegraded = onDegradedChange ?? setOwnDegraded;
   const [t, setT] = useState(0);
   const running = animate && !reduced;
 
@@ -88,14 +94,14 @@ export function PointbreakPanel({
               onClick={() => setDegraded(o.value)}
               className={cx(
                 "rounded-md px-3 py-1.5 transition focus-visible:outline-2 focus-visible:outline-accent",
-                degraded === o.value ? "bg-ink text-paper" : "text-mute hover:text-ink",
+                degraded === o.value ? "bg-surface-3 text-ink" : "text-mute hover:text-ink",
               )}
             >
               {o.text}
             </button>
           ))}
         </div>
-        <ul className="flex gap-4 text-sm">
+        <ul className="flex flex-wrap gap-4 text-sm">
           {fits.map((f) => (
             <li key={f.key} className="flex items-center gap-2">
               <span className="inline-block h-0.5 w-5" style={{ background: f.color }} aria-hidden="true" />
@@ -140,7 +146,7 @@ export function PointbreakPanel({
                 y={T}
                 width={X(p.hi) - X(p.lo)}
                 height={H - T - B}
-                fill={f.color}
+                style={{ fill: f.color }}
                 fillOpacity={0.12}
               />
             );
@@ -151,7 +157,7 @@ export function PointbreakPanel({
               key={`curve-${f.key}`}
               d={curve(f.coef, d)}
               fill="none"
-              stroke={f.color}
+              style={{ stroke: f.color }}
               strokeWidth={3}
               pathLength={1}
               strokeDasharray={1}
@@ -165,7 +171,7 @@ export function PointbreakPanel({
             const above = f.key === "haiku";
             return (
               <g key={`pb-${f.key}`} opacity={shown >= at ? 1 : 0}>
-                <circle cx={X(p.value)} cy={Y(0.5)} r={7} fill={f.color} stroke="#fff" strokeWidth={3} />
+                <circle cx={X(p.value)} cy={Y(0.5)} r={7} style={{ fill: f.color, stroke: "var(--card)" }} strokeWidth={3} />
                 <text
                   x={X(p.value)}
                   y={Y(0.5) + (above ? -16 : 26)}
@@ -215,26 +221,7 @@ export function PointbreakPanel({
         effect is confirmed.
       </p>
 
-      {variant === "hero" ? (
-        <dl className="grid gap-3 sm:grid-cols-2">
-          {fits.map((f) => {
-            const p = pbOf(f);
-            return (
-              <div key={f.key} className="rounded-xl border border-line bg-card p-4">
-                <dt className="text-sm text-mute">
-                  {f.name} pointbreak, {degraded ? "full degradation" : "clean render"}
-                </dt>
-                <dd className="font-display tabnum mt-1 text-3xl" style={{ color: f.color }}>
-                  {p.value.toFixed(0)} pipes
-                </dd>
-                <dd className="tabnum text-xs text-mute">
-                  95% interval {p.lo.toFixed(0)} to {p.hi.toFixed(0)}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      ) : (
+      {variant === "full" ? (
         <div className="overflow-x-auto">
           <table className="tabnum w-full min-w-[28rem] text-left text-sm">
             <caption className="sr-only">Pointbreak in pipes with 95% intervals, by model and image condition</caption>
@@ -269,7 +256,7 @@ export function PointbreakPanel({
             </tbody>
           </table>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -28,7 +28,7 @@ export function ReviewDialog({ row, rows, onClose, onOpen }: Props) {
       ref={ref}
       onClose={onClose}
       aria-labelledby="review-title"
-      className="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[90vh] overflow-auto rounded-xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-ink/40"
+      className="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[90vh] overflow-auto rounded-xl border border-line bg-card p-0 text-ink backdrop:bg-paper/70"
     >
       {row ? <ReviewBody row={row} rows={rows} onOpen={onOpen} /> : null}
     </dialog>
@@ -86,7 +86,7 @@ function ReviewBody({ row, rows, onOpen }: { row: ReviewRow; rows: ReviewRow[]; 
           </ul>
         </div>
         <div>
-          <h3 className="text-sm font-medium">Model answer</h3>
+          <h3 className="text-sm font-medium text-yours">Model answer</h3>
           {row.parsed ? (
             <ul className="mt-2 flex flex-wrap gap-2">
               {parsed.map((item) => (
@@ -111,7 +111,7 @@ function ReviewBody({ row, rows, onOpen }: { row: ReviewRow; rows: ReviewRow[]; 
         <pre
           tabIndex={0}
           aria-label="Model output"
-          className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-paper p-3 font-mono text-xs leading-relaxed"
+          className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs leading-relaxed"
         >
           {row.response ?? "No reply stored."}
         </pre>

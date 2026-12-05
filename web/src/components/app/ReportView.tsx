@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button, Notice } from "@/components/ui";
+import { Button, Fig, Notice } from "@/components/ui";
 import { api, errorMessage } from "@/components/app/api";
 import { linkButton } from "@/components/app/format";
 
@@ -44,13 +44,16 @@ export function ReportView({ runId, html }: { runId: string; html: string }) {
       {saved ? <Notice tone="good">Saved “{saved}” to your reports.</Notice> : null}
       {error ? <Notice tone="bad">{error}</Notice> : null}
 
-      <iframe
-        ref={frameRef}
-        title="Report preview"
-        srcDoc={html}
-        sandbox="allow-same-origin"
-        className="min-h-[75vh] w-full rounded-xl border border-line bg-white"
-      />
+      <section className="frame space-y-4 p-4 sm:p-5">
+        <Fig n="2.1">Report preview (always light for printing)</Fig>
+        <iframe
+          ref={frameRef}
+          title="Report preview"
+          srcDoc={html}
+          sandbox="allow-same-origin"
+          className="min-h-[75vh] w-full rounded-md border border-line bg-white"
+        />
+      </section>
     </>
   );
 }

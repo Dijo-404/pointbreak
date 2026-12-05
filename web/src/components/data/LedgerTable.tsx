@@ -1,0 +1,75 @@
+import { EvidenceTag } from "@/components/ui";
+import { IntervalBar } from "./IntervalPlot";
+import type { LedgerRow, Unit } from "./types";
+
+const scale: Record<Unit, [number, number] | null> = {
+  pipes: [8, 80],
+  share: [0, 1],
+  points: [-40, 40],
+  score: null,
+  count: null,
+};
+
+const color = (model: string) =>
+  model === "Haiku" ? "var(--haiku)" : model === "Luna" ? "var(--luna)" : "var(--mute)";
+
+export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
+  return (
+    <div className="overflow-x-auto rounded-xl border border-line">
+      <table className="tabnum w-full min-w-[60rem] text-left text-sm">
+        <caption className="sr-only">
+          Headline measurements with model, value, 95% interval, evidence label and source key in results.json
+        </caption>
+        <thead className="bg-surface-2 text-xs uppercase tracking-wider text-mute">
+          <tr>
+            <th scope="col" className="px-3 py-2.5 font-medium">Measurement</th>
+            <th scope="col" className="px-3 py-2.5 font-medium">Model</th>
+            <th scope="col" className="px-3 py-2.5 font-medium">Value</th>
+            <th scope="col" className="px-3 py-2.5 font-medium">95% interval</th>
+            <th scope="col" className="px-3 py-2.5 font-medium">Evidence</th>
+            <th scope="col" className="px-3 py-2.5 font-medium">Source file</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const s = scale[r.unit];
+            return (
+              <tr key={`${r.source}-${r.model}-${r.measurement}`} className="border-t border-line align-top">
+                <th scope="row" className="px-3 py-2.5 font-normal">
+                  {r.measurement}
+                </th>
+                <td className="px-3 py-2.5">
+                  <div className="font-medium" style={{ color: color(r.model) }}>
+                    {r.model}
+                  </div>
+                  {r.modelId ? <div className="break-all font-mono text-[11px] text-mute">{r.modelId}</div> : null}
+                </td>
+                <td className="px-3 py-2.5 font-medium">{r.valueText}</td>
+                <td className="px-3 py-2.5">
+                  <div className="flex items-center gap-3">
+                    {s && r.lo !== null && r.hi !== null ? (
+                      <IntervalBar
+                        lo={r.lo}
+                        hi={r.hi}
+                        value={r.value}
+                        min={s[0]}
+                        max={s[1]}
+                        color={color(r.model)}
+                        label={`${r.measurement}, ${r.model}: ${r.interval}`}
+                      />
+                    ) : null}
+                    <span className="text-mute">{r.interval}</span>
+                  </div>
+                </td>
+                <td className="px-3 py-2.5">
+                  <EvidenceTag kind={r.evidence} />
+                </td>
+                <td className="max-w-[16rem] break-all px-3 py-2.5 font-mono text-[11px] text-mute">{r.source}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -38,12 +38,14 @@ export function IntervalChart({
           <svg viewBox={`0 0 ${W} 28`} className="h-7 w-full text-mute" role="img" aria-label={`${r.label}: ${r.text}`}>
             {zero ? <line x1={x(0)} x2={x(0)} y1={0} y2={28} stroke="currentColor" strokeDasharray="3 3" /> : null}
             {bars ? (
-              <rect x={x(min)} y={6} width={x(r.value) - x(min)} height={16} fill={r.color} fillOpacity={0.2} />
+              <rect x={x(min)} y={6} width={x(r.value) - x(min)} height={16} style={{ fill: r.color }} fillOpacity={0.2} />
             ) : null}
-            <line x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} stroke={r.color} strokeWidth={2} />
-            <line x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} stroke={r.color} strokeWidth={2} />
-            <line x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} stroke={r.color} strokeWidth={2} />
-            <circle cx={x(r.value)} cy={14} r={4} fill={r.color} />
+            <g style={{ stroke: r.color }} strokeWidth={2}>
+              <line x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} />
+              <line x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} />
+              <line x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} />
+            </g>
+            <circle cx={x(r.value)} cy={14} r={4} style={{ fill: r.color }} />
           </svg>
         </div>
       ))}

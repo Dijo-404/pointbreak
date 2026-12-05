@@ -95,28 +95,31 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
       <fieldset className="space-y-3">
         <legend className="mb-1 text-sm font-medium">Scope</legend>
         <div className="grid gap-3 sm:grid-cols-2">
-          {scopes.map((option) => (
-            <label
-              key={option.value}
-              className={cx(
-                "block cursor-pointer rounded-xl border bg-card p-4 transition",
-                scope === option.value ? "border-accent ring-2 ring-accent/20" : "border-line hover:bg-paper",
-              )}
-            >
-              <span className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="scope"
-                  value={option.value}
-                  checked={scope === option.value}
-                  onChange={() => setScope(option.value)}
-                  className="accent-accent"
-                />
-                <span className="font-medium">{option.title}</span>
-              </span>
-              <span className="mt-2 block text-sm text-mute">{option.detail}</span>
-            </label>
-          ))}
+          {scopes.map((option) => {
+            const selected = scope === option.value;
+            return (
+              <label
+                key={option.value}
+                className={cx(
+                  "block cursor-pointer rounded-xl border p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+                  selected ? "border-yours bg-surface-2" : "border-line bg-card hover:border-line-strong",
+                )}
+              >
+                <span className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="scope"
+                    value={option.value}
+                    checked={selected}
+                    onChange={() => setScope(option.value)}
+                    className="accent-yours"
+                  />
+                  <span className={cx("font-medium", selected && "text-yours")}>{option.title}</span>
+                </span>
+                <span className="mt-2 block text-sm text-mute">{option.detail}</span>
+              </label>
+            );
+          })}
         </div>
         <p className="text-xs text-mute">
           These are estimates. Time and cost depend on the model you choose.

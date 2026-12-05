@@ -1,0 +1,102 @@
+export type PlotRow = {
+  label: string;
+  value: number;
+  lo: number;
+  hi: number;
+  color: string;
+  text: string;
+};
+
+const W = 480;
+const PAD = 12;
+
+export function IntervalPlot({
+  rows,
+  min,
+  max,
+  ticks,
+  zero = false,
+  bars = false,
+}: {
+  rows: PlotRow[];
+  min: number;
+  max: number;
+  ticks: Array<{ value: number; label: string }>;
+  zero?: boolean;
+  bars?: boolean;
+}) {
+  const x = (v: number) => PAD + ((v - min) / (max - min)) * (W - 2 * PAD);
+
+  return (
+    <div className="space-y-2">
+      {rows.map((r) => (
+        <div key={r.label} className="grid grid-cols-[8.5rem_1fr] items-center gap-3 sm:grid-cols-[12rem_1fr]">
+          <div className="text-sm">
+            {r.label}
+            <span className="tabnum block text-xs text-mute">{r.text}</span>
+          </div>
+          <svg viewBox={`0 0 ${W} 28`} className="h-7 w-full" role="img" aria-label={`${r.label}: ${r.text}`}>
+            {zero ? (
+              <line x1={x(0)} x2={x(0)} y1={0} y2={28} strokeDasharray="3 3" style={{ stroke: "var(--mute)" }} />
+            ) : null}
+            {bars ? (
+              <rect x={x(min)} y={6} width={x(r.value) - x(min)} height={16} fillOpacity={0.25} style={{ fill: r.color }} />
+            ) : null}
+            <g strokeWidth={2} style={{ stroke: r.color }}>
+              <line x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} />
+              <line x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} />
+              <line x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} />
+            </g>
+            <circle cx={x(r.value)} cy={14} r={4} style={{ fill: r.color }} />
+          </svg>
+        </div>
+      ))}
+      <div className="grid grid-cols-[8.5rem_1fr] gap-3 sm:grid-cols-[12rem_1fr]">
+        <span />
+        <svg viewBox={`0 0 ${W} 22`} className="h-5 w-full" aria-hidden="true">
+          {ticks.map((t) => (
+            <text key={t.value} x={x(t.value)} y={14} textAnchor="middle" className="fill-mute text-[11px] tabnum">
+              {t.label}
+            </text>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+export function IntervalBar({
+  lo,
+  hi,
+  value,
+  min,
+  max,
+  color,
+  label,
+}: {
+  lo: number;
+  hi: number;
+  value: number | null;
+  min: number;
+  max: number;
+  color: string;
+  label: string;
+}) {
+  const at = (v: number) => `${Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))}%`;
+  return (
+    <div role="img" aria-label={label} className="relative h-3 w-32 shrink-0">
+      <div className="absolute inset-x-0 inset-y-1 rounded-full bg-surface-3" />
+      {min < 0 && max > 0 ? <div className="absolute inset-y-0 w-px bg-mute/50" style={{ left: at(0) }} /> : null}
+      <div
+        className="absolute inset-y-0.5 rounded-full opacity-60"
+        style={{ left: at(lo), width: `calc(${at(hi)} - ${at(lo)})`, background: color }}
+      />
+      {value === null ? null : (
+        <div
+          className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card"
+          style={{ left: at(value), background: color }}
+        />
+      )}
+    </div>
+  );
+}

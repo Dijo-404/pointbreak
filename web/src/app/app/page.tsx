@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ButtonLink, Card, PageHeader, Stat } from "@/components/ui";
+import { ButtonLink, Eyebrow, Fig, Frame, PageHeader, Stat } from "@/components/ui";
 import { RunStatusBadge } from "@/components/app/StatusBadge";
 import { formatDate, formatPct, formatUsd, scopeLabel } from "@/components/app/format";
 import { getReviewRows, listRuns } from "@/lib/runs";
@@ -23,13 +23,14 @@ export default async function RunsPage() {
 
   return (
     <>
+      <Eyebrow className="mb-3">Dashboard</Eyebrow>
       <PageHeader
         title="Runs"
         lead="Each run asks one model the same pipe-network questions and scores its answers."
         actions={<ButtonLink href="/app/runs/new">New run</ButtonLink>}
       />
 
-      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Runs" value={runs.length} />
         <Stat label="Finished" value={finished.length} />
         <Stat label="Spent" value={formatUsd(spent)} />
@@ -37,67 +38,88 @@ export default async function RunsPage() {
       </div>
 
       {runs.length === 0 ? (
-        <Card className="p-8">
+        <Frame className="p-8 sm:p-10">
           <h2 className="font-display text-2xl">Three steps to your first report</h2>
-          <ol className="mt-6 grid gap-6 sm:grid-cols-3">
+          <ol className="mt-8 grid gap-8 sm:grid-cols-3">
             <li>
-              <p className="font-medium">1. Add a key</p>
+              <Eyebrow>Step 1</Eyebrow>
+              <p className="mt-2 font-medium">Add a key</p>
               <p className="mt-1 text-sm text-mute">
                 Add an OpenRouter key on the{" "}
-                <Link href="/app/keys" className="text-accent underline underline-offset-2">
+                <Link href="/app/keys" className="text-ink underline underline-offset-4 hover:text-yours">
                   Keys page
                 </Link>
                 .
               </p>
             </li>
             <li>
-              <p className="font-medium">2. Start a run</p>
+              <Eyebrow>Step 2</Eyebrow>
+              <p className="mt-2 font-medium">Start a run</p>
               <p className="mt-1 text-sm text-mute">
                 Pick a model and a scope. Quick takes a few minutes. Full covers all 80 tasks.
               </p>
             </li>
             <li>
-              <p className="font-medium">3. Read the report</p>
+              <Eyebrow>Step 3</Eyebrow>
+              <p className="mt-2 font-medium">Read the report</p>
               <p className="mt-1 text-sm text-mute">
                 Results show accuracy by tier, twin consistency and every answer you can review.
               </p>
             </li>
           </ol>
-        </Card>
+          <div className="mt-10 border-t border-line pt-6">
+            <Fig n="0.1">Your runs will appear in a table here</Fig>
+          </div>
+        </Frame>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-line bg-card">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-line text-xs uppercase tracking-wide text-mute">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="border-b border-line">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">Name</th>
-                <th scope="col" className="px-4 py-3 font-medium">Model</th>
-                <th scope="col" className="px-4 py-3 font-medium">Scope</th>
-                <th scope="col" className="px-4 py-3 font-medium">Status</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">Accuracy</th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">Spent</th>
-                <th scope="col" className="px-4 py-3 font-medium">Date</th>
+                <th scope="col" className="eyebrow px-4 py-3 font-normal">Name</th>
+                <th scope="col" className="eyebrow px-4 py-3 font-normal">Model</th>
+                <th scope="col" className="eyebrow px-4 py-3 font-normal">Scope</th>
+                <th scope="col" className="eyebrow px-4 py-3 font-normal">Status</th>
+                <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Accuracy</th>
+                <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Spent</th>
+                <th scope="col" className="eyebrow px-4 py-3 font-normal">Date</th>
               </tr>
             </thead>
             <tbody>
-              {runs.map((run) => (
-                <tr key={run.id} className="border-b border-line last:border-0">
-                  <td className="px-4 py-3">
-                    <Link href={`/app/runs/${run.id}`} className="font-medium text-accent underline underline-offset-2">
-                      {run.name}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-xs">{run.model_id}</td>
-                  <td className="px-4 py-3">{scopeLabel(run.scope)}</td>
-                  <td className="px-4 py-3">
-                    <RunStatusBadge status={run.status} />
-                  </td>
-                  <td className="tabnum px-4 py-3 text-right">
-                    {run.status === "done" ? formatPct(accuracy.get(run.id)) : "—"}
-                  </td>
-                  <td className="tabnum px-4 py-3 text-right">{formatUsd(run.spent_usd)}</td>
-                  <td className="px-4 py-3 text-mute">{formatDate(run.created_at)}</td>
-                </tr>
-              ))}
+              {runs.map((run) => {
+                const acc = accuracy.get(run.id) ?? null;
+                return (
+                  <tr key={run.id} className="border-b border-line last:border-0 hover:bg-surface-2">
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/app/runs/${run.id}`}
+                        className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:text-yours"
+                      >
+                        {run.name}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-mute">{run.model_id}</td>
+                    <td className="px-4 py-3 text-mute">{scopeLabel(run.scope)}</td>
+                    <td className="px-4 py-3">
+                      <RunStatusBadge status={run.status} />
+                    </td>
+                    <td className="px-4 py-3">
+                      {acc == null ? (
+                        <span className="block text-right text-mute">—</span>
+                      ) : (
+                        <div className="flex items-center justify-end gap-3">
+                          <span className="tabnum">{formatPct(acc)}</span>
+                          <span aria-hidden="true" className="h-1 w-16 overflow-hidden rounded-full bg-surface-3">
+                            <span className="block h-full rounded-full bg-yours" style={{ width: `${acc * 100}%` }} />
+                          </span>
+                        </div>
+                      )}
+                    </td>
+                    <td className="tabnum px-4 py-3 text-right">{formatUsd(run.spent_usd)}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-mute">{formatDate(run.created_at)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

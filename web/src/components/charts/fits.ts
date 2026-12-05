@@ -11,7 +11,7 @@ export type ChartFit = {
   full: Pb;
 };
 
-const colors = { haiku: "#0e7c8f", luna: "#c9821a" } as const;
+const colors = { haiku: "var(--haiku)", luna: "var(--luna)" } as const;
 
 function pointbreak(fit: (typeof results.fits)["haiku"], degradation: number): Pb {
   const pb = fit.pointbreaks.find((p) => p.at.degradation === degradation);

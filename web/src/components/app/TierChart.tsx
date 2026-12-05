@@ -55,9 +55,9 @@ export function TierChart({ tiers }: { tiers: TierSummary[] }) {
               y2={rowY(item.acc.lo)}
               strokeWidth={4}
               strokeLinecap="round"
-              style={{ stroke: "var(--ink)", opacity: 0.35 }}
+              style={{ stroke: "var(--yours)", opacity: 0.35 }}
             />
-            <circle cx={cx} cy={rowY(item.acc.p)} r={7} style={{ fill: "var(--ink)" }}>
+            <circle cx={cx} cy={rowY(item.acc.p)} r={7} style={{ fill: "var(--yours)" }}>
               <title>{`${label[name]}: ${formatPct(item.acc.p)} (${item.correct} of ${item.n})`}</title>
             </circle>
             <line

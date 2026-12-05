@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { cx } from "@/components/ui";
+import { ButtonLink, Eyebrow, Fig, Frame, cx } from "@/components/ui";
 import { PointbreakPanel } from "@/components/charts/PointbreakPanel";
 import type { ChartFit } from "@/components/charts/fits";
 import { Pet } from "@/components/site/Pet";
@@ -18,9 +18,18 @@ const keyframes = `
   .pb-fill { animation: pb-fill 1.5s .3s ease-out forwards }
 }`;
 
-export function LandingHero({ fits }: { fits: ChartFit[] }) {
+export function LandingHero({
+  fits,
+  facts,
+  signedIn,
+}: {
+  fits: ChartFit[];
+  facts: Array<{ label: string; value: string }>;
+  signedIn: boolean;
+}) {
   const reduced = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("intro");
+  const [degraded, setDegraded] = useState(true);
 
   useEffect(() => {
     let seen = false;
@@ -48,6 +57,9 @@ export function LandingHero({ fits }: { fits: ChartFit[] }) {
     };
   }, [reduced]);
 
+  const pb = (f: ChartFit) => (degraded ? f.full : f.clean);
+  const condition = degraded ? "full degradation" : "clean render";
+
   return (
     <>
       <style>{keyframes}</style>
@@ -70,21 +82,82 @@ export function LandingHero({ fits }: { fits: ChartFit[] }) {
 
       <div
         className={cx(
-          "space-y-8 transition-opacity duration-700",
+          "relative isolate overflow-hidden transition-opacity duration-700",
           phase === "intro" ? "opacity-0" : "opacity-100",
         )}
       >
-        <div className="max-w-3xl">
-          <h1 className="font-display text-4xl leading-tight sm:text-5xl">
-            Find the exact point where a model <em>breaks</em>.
+        <div aria-hidden="true" className="grid-bg pointer-events-none absolute inset-0 -z-10" />
+        <div aria-hidden="true" className="glow pointer-events-none absolute inset-0 -z-10" />
+
+        <div className="max-w-3xl pt-6 sm:pt-10">
+          <Eyebrow>Pointbreak / Benchmark v1</Eyebrow>
+          <h1 className="font-display mt-4 text-4xl leading-[1.08] tracking-tight sm:text-6xl">
+            <span className="text-ink">Find the exact point</span>{" "}
+            <span className="text-mute">where a model </span>
+            <em className="text-ink">breaks.</em>
           </h1>
-          <p className="mt-4 text-lg text-mute">
+          <p className="mt-5 max-w-2xl text-lg text-mute">
             Pointbreak draws pipe-network images and asks which fixtures get water. It raises the difficulty dials until
             each model&apos;s accuracy drops to 50 percent. Each answer is computed from the graph in code, never by a
             model.
           </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href={signedIn ? "/app" : "/signup"}>
+              {signedIn ? "Open the app" : "Run your model"}
+            </ButtonLink>
+            <ButtonLink href="/benchmark" variant="secondary">
+              Browse the benchmark
+            </ButtonLink>
+          </div>
         </div>
-        <PointbreakPanel fits={fits} animate={phase === "done"} />
+
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <figure className="space-y-3">
+            <Frame className="sm:p-6">
+              <PointbreakPanel
+                fits={fits}
+                animate={phase === "done"}
+                degraded={degraded}
+                onDegradedChange={setDegraded}
+              />
+            </Frame>
+            <figcaption>
+              <Fig n="0.1">Pointbreak curves, fitted accuracy against pipe count</Fig>
+            </figcaption>
+          </figure>
+
+          <dl className="frame rounded-sm text-sm">
+            <div className="flex items-center justify-between px-4 py-3">
+              <dt className="eyebrow">Spec sheet</dt>
+              <dd className="eyebrow">Real numbers</dd>
+            </div>
+            {facts.map((f) => (
+              <div key={f.label} className="flex items-baseline justify-between gap-4 border-t border-line px-4 py-2.5">
+                <dt className="eyebrow shrink-0">{f.label}</dt>
+                <dd className="tabnum text-right">{f.value}</dd>
+              </div>
+            ))}
+            {fits.map((f) => (
+              <div key={f.key} className="border-t border-line px-4 py-3">
+                <div className="flex items-baseline justify-between gap-4">
+                  <dt className="eyebrow" style={{ color: f.color }}>
+                    {f.name} pointbreak
+                  </dt>
+                  <dd className="font-display tabnum text-2xl" style={{ color: f.color }}>
+                    {pb(f).value.toFixed(0)} pipes
+                  </dd>
+                </div>
+                <p className="tabnum mt-1 text-right text-xs text-mute">
+                  {condition}, 95% interval {pb(f).lo.toFixed(0)} to {pb(f).hi.toFixed(0)}
+                </p>
+              </div>
+            ))}
+            <p className="border-t border-line px-4 py-3 text-xs text-mute">
+              Intervals overlap between models and between conditions. Crossing and degradation coefficients include
+              zero.
+            </p>
+          </dl>
+        </div>
       </div>
     </>
   );

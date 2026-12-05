@@ -1,0 +1,270 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useRef, useState } from "react";
+import { Badge, Button, Card, Segmented, cx } from "@/components/ui";
+import type { Tier } from "@/lib/types";
+import { saveText, toCsv } from "./download";
+import type { PublicTask } from "./types";
+
+type View = "grid" | "table";
+type TierFilter = "all" | Tier;
+type SortKey = "id" | "tier" | "pipes" | "crossing" | "degradation" | "valves" | "fixtures" | "haiku" | "luna";
+
+const TIERS: Array<{ value: TierFilter; label: string }> = [
+  { value: "all", label: "All" },
+  { value: "easy", label: "Easy" },
+  { value: "frontier", label: "Frontier" },
+  { value: "beyond", label: "Beyond" },
+];
+const TIER_RANK: Record<Tier, number> = { easy: 0, frontier: 1, beyond: 2 };
+const SORT_KEYS: SortKey[] = ["id", "tier", "pipes", "crossing", "degradation", "valves", "fixtures", "haiku", "luna"];
+const COLUMNS: Array<{ key: SortKey; label: string; align?: "right" }> = [
+  { key: "id", label: "ID" },
+  { key: "tier", label: "Tier" },
+  { key: "pipes", label: "Pipes", align: "right" },
+  { key: "crossing", label: "Crossing", align: "right" },
+  { key: "degradation", label: "Degradation", align: "right" },
+  { key: "valves", label: "Valves", align: "right" },
+  { key: "fixtures", label: "Fixtures", align: "right" },
+  { key: "haiku", label: "Haiku predicted" },
+  { key: "luna", label: "Luna predicted" },
+];
+
+const numeric: Record<Exclude<SortKey, "id">, (t: PublicTask) => number> = {
+  tier: (t) => TIER_RANK[t.tier],
+  pipes: (t) => t.pipes,
+  crossing: (t) => t.crossing,
+  degradation: (t) => t.degradation,
+  valves: (t) => t.valves,
+  fixtures: (t) => t.fixtures,
+  haiku: (t) => t.haiku,
+  luna: (t) => t.luna,
+};
+
+const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
+const label = (tier: Tier) => tier[0].toUpperCase() + tier.slice(1);
+
+function PredictedBar({ value, color, name }: { value: number; color: string; name: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <div role="img" aria-label={`${name} predicted accuracy ${pct(value)}`} className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-3">
+        <div className="h-full rounded-full" style={{ width: pct(value), background: color }} />
+      </div>
+      <span className="w-9 text-right">{pct(value)}</span>
+    </div>
+  );
+}
+
+export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+
+  const view: View = params.get("view") === "table" ? "table" : "grid";
+  const tier: TierFilter = TIERS.some((t) => t.value === params.get("tier")) ? (params.get("tier") as TierFilter) : "all";
+  const sort: SortKey = SORT_KEYS.find((k) => k === params.get("sort")) ?? "id";
+  const dir = params.get("dir") === "desc" ? "desc" : "asc";
+  const [draft, setDraft] = useState(params.get("q") ?? "");
+  const timer = useRef<number | undefined>(undefined);
+
+  const update = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === null || v === "") next.delete(k);
+      else next.set(k, v);
+    }
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+
+  const onSearch = (value: string) => {
+    setDraft(value);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => update({ q: value.trim() || null }), 250);
+  };
+
+  const onSort = (key: SortKey) => {
+    const nextDir = sort === key && dir === "asc" ? "desc" : "asc";
+    update({ sort: key === "id" && nextDir === "asc" ? null : key, dir: nextDir === "asc" ? null : nextDir });
+  };
+
+  const shown = useMemo(() => {
+    const needle = draft.trim().toLowerCase();
+    const list = tasks.filter((t) => (tier === "all" || t.tier === tier) && (!needle || t.id.includes(needle)));
+    const sign = dir === "asc" ? 1 : -1;
+    return list.sort((a, b) => {
+      if (sort === "id") return a.id.localeCompare(b.id) * sign;
+      return (numeric[sort](a) - numeric[sort](b)) * sign;
+    });
+  }, [tasks, tier, draft, sort, dir]);
+
+  const detailHref = (id: string) => {
+    const next = new URLSearchParams(params.toString());
+    next.set("task", id);
+    return `${pathname}?${next.toString()}#detail`;
+  };
+
+  const exportCsv = () =>
+    saveText(
+      "pointbreak-benchmark-tasks.csv",
+      toCsv([
+        ["id", "tier", "has_twin", "pipes", "crossing_rate", "degradation", "valves", "fixtures", "overpasses", "predicted_haiku", "predicted_luna"],
+        ...shown.map((t) => [t.id, t.tier, t.hasTwin ? "yes" : "no", t.pipes, t.crossing, t.degradation, t.valves, t.fixtures, t.overpasses, t.haiku, t.luna]),
+      ]),
+      "text/csv",
+    );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <Segmented
+            label="View"
+            value={view}
+            options={[
+              { value: "grid", label: "Grid" },
+              { value: "table", label: "Table" },
+            ]}
+            onChange={(v) => update({ view: v === "table" ? "table" : null })}
+          />
+          <label className="block">
+            <span className="mb-1 block text-xs text-mute">Search by ID</span>
+            <input
+              type="search"
+              value={draft}
+              onChange={(e) => onSearch(e.target.value)}
+              placeholder="e.g. 0d49"
+              className="w-56 rounded-lg border border-line bg-card px-3 py-1.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </label>
+        </div>
+        <Button variant="secondary" onClick={exportCsv} disabled={shown.length === 0}>
+          Export CSV ({shown.length})
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tier filter">
+        {TIERS.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            aria-pressed={tier === t.value}
+            onClick={() => update({ tier: t.value === "all" ? null : t.value })}
+            className={cx(
+              "rounded-full border px-3 py-1 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              tier === t.value ? "border-ink bg-ink text-paper" : "border-line bg-card text-mute hover:text-ink",
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+        <p role="status" className="ml-auto text-sm text-mute">
+          Showing {shown.length} of {tasks.length} tasks. Predicted accuracy is an estimate, not a measured score.
+        </p>
+      </div>
+
+      {view === "grid" ? (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((t) => (
+            <li key={t.id}>
+              <Link href={detailHref(t.id)} className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <Card className="flex h-full flex-col gap-3 p-4 transition group-hover:border-line-strong">
+                  <Image
+                    src={t.image}
+                    alt={`Pipe network ${t.id}, ${t.pipes} pipes, ${t.fixtures} fixtures`}
+                    width={1024}
+                    height={1024}
+                    loading="lazy"
+                    className="aspect-square w-full rounded-lg bg-white object-contain"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-sm">{t.id}</span>
+                    <Badge tone="accent">{label(t.tier)}</Badge>
+                    {t.hasTwin ? <Badge tone="warn">Has twin</Badge> : null}
+                  </div>
+                  <dl className="tabnum grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                    <dt className="text-mute">Pipes</dt>
+                    <dd>{t.pipes}</dd>
+                    <dt className="text-mute">Crossing rate</dt>
+                    <dd>{t.crossing.toFixed(2)}</dd>
+                    <dt className="text-mute">Degradation</dt>
+                    <dd>{t.degradation.toFixed(2)}</dd>
+                    <dt className="text-mute">Valves, fixtures</dt>
+                    <dd>
+                      {t.valves}, {t.fixtures}
+                    </dd>
+                  </dl>
+                  <div className="tabnum mt-auto space-y-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-haiku">Haiku predicted</span>
+                      <PredictedBar value={t.haiku} color="var(--haiku)" name="Haiku" />
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-luna">Luna predicted</span>
+                      <PredictedBar value={t.luna} color="var(--luna)" name="Luna" />
+                    </div>
+                  </div>
+                  <span className="text-sm text-accent">Open details</span>
+                </Card>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-line">
+          <table className="tabnum w-full min-w-[60rem] text-left text-sm">
+            <caption className="sr-only">Benchmark tasks, sortable by column</caption>
+            <thead className="bg-surface-2 text-xs uppercase tracking-wider text-mute">
+              <tr>
+                {COLUMNS.map((c) => (
+                  <th
+                    key={c.key}
+                    scope="col"
+                    aria-sort={sort === c.key ? (dir === "asc" ? "ascending" : "descending") : "none"}
+                    className={cx("px-3 py-2.5 font-medium", c.align === "right" && "text-right")}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSort(c.key)}
+                      className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                      {c.label}
+                      <span aria-hidden="true">{sort === c.key ? (dir === "asc" ? "↑" : "↓") : ""}</span>
+                    </button>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((t) => (
+                <tr key={t.id} className="border-t border-line">
+                  <td className="px-3 py-2">
+                    <Link href={detailHref(t.id)} className="font-mono text-accent hover:underline">
+                      {t.id}
+                    </Link>
+                    {t.hasTwin ? <span className="ml-2 text-xs text-warn">twin</span> : null}
+                  </td>
+                  <td className="px-3 py-2">{label(t.tier)}</td>
+                  <td className="px-3 py-2 text-right">{t.pipes}</td>
+                  <td className="px-3 py-2 text-right">{t.crossing.toFixed(2)}</td>
+                  <td className="px-3 py-2 text-right">{t.degradation.toFixed(2)}</td>
+                  <td className="px-3 py-2 text-right">{t.valves}</td>
+                  <td className="px-3 py-2 text-right">{t.fixtures}</td>
+                  <td className="px-3 py-2">
+                    <PredictedBar value={t.haiku} color="var(--haiku)" name="Haiku" />
+                  </td>
+                  <td className="px-3 py-2">
+                    <PredictedBar value={t.luna} color="var(--luna)" name="Luna" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
