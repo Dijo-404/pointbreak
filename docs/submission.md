@@ -48,7 +48,7 @@ Owner is the person who does the item. Status is as of 5 Dec 2026. A second pers
 - [ ] Hand check of 10 tasks traced by a person and recorded in `README.md`. Owner: teammate, not yet assigned. Status: sheet written, traced answers empty. Evidence: [reports/hand_check.md](../reports/hand_check.md)
 - [ ] Check of the model-written failure summaries against the images. Owner: teammate, not yet assigned. Status: checklist written, boxes empty. Evidence: [reports/summary_check.md](../reports/summary_check.md)
 - [x] README headings filled with real numbers only. Owner: Dijo-404. Status: done, second-person number check pending. Evidence: [README.md](../README.md)
-- [x] `make all` passes in Docker in replay mode. Owner: Dijo-404. Status: passed from a fresh clone with `--network none`, repeated at commit `cf93f22` in 154 s build and 421 s run. The build context has changed since (`.dockerignore`), and that run has not been repeated on the current tree. Details: [docker.md](docker.md)
+- [x] `make all` passes in Docker in replay mode. Owner: Dijo-404. Status: passed from a fresh clone with `--network none`, repeated at commit `cb4ed4f` in 162 s build and 529 s run, with every generated report byte-identical to the committed one except the test log. Details: [docker.md](docker.md)
 - [x] `rebuild-check` passes on 20 tasks, with matching hashes on host and in the container. Owner: Dijo-404. Evidence: [reports/rebuild_check.json](../reports/rebuild_check.json)
 - [x] `docs/explanation.md` declares every model and AI tool used. Owner: Dijo-404. Evidence: [explanation.md](explanation.md)
 - [ ] Deck exported to PDF under 5 MB from the organiser template. Owner: Dijo-404. Status: outline written. Evidence: [deck.md](deck.md)

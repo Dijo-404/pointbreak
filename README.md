@@ -153,7 +153,7 @@ docker build -t pointbreak .
 docker run --rm pointbreak
 ```
 
-The container replays every model call from `cache/responses.db`, so no API key is needed. From a fresh clone with `--network none`, the build took 154 s and the run 421 s at commit `cf93f22` and exited 0 ([docs/docker.md](docs/docker.md)). The build context has changed since (`.dockerignore`), and that run has not been repeated on the current tree. A second person has not repeated this on another machine.
+The container replays every model call from `cache/responses.db`, so no API key is needed. From a fresh clone with `--network none`, the build took 162 s and the run 529 s at commit `cb4ed4f` and exited 0, and every file in `reports/` except `test_log.txt` came out byte-identical to the committed copy ([docs/docker.md](docs/docker.md)). A second person has not repeated this on another machine.
 
 ## Reused components
 
