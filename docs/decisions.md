@@ -93,3 +93,11 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **Check:** `features.check("raqm")` is true on both after the change, and the prepared PNG of pilot task `939d165d2ecf8622` has the same hash on the host and in the container.
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)
+
+## Stretch modules: IRT without py-irt, pressure needs six
+
+- **IRT:** `search/irt.py` is a small numpy and scipy fit of a two-parameter model. It does not use `py-irt`, which pulls in torch and would bloat the Docker image, so the `irt` extra from issue 41 was not added. It was not run on real data. Benchmark task ids do not appear in `runs/main/*/calls.parquet`, so no item has a response from both models, and `run` raises instead of writing an empty report. With two models the item parameters would be set mostly by the priors anyway.
+- **Pressure:** `wntr` 1.5.0 imports `six`, which `uv.lock` does not list. The tests skip without the `hydraulics` extra and pass with it plus `six`. The lock needs an upstream fix.
+- **PipeNet:** `answer` now raises `ValueError` for a question that is not the formal one or a stretch question, instead of ignoring the text. Every caller in the repository passes a stored task question. The default `question_types=("reach",)` is byte-identical to before (tested).
+- **Date:** 2026-12-05
+- **Checked by:** Dijo-404 (via Claude Code)

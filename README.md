@@ -183,6 +183,7 @@ Human decisions that changed a result, with the reasons in [docs/decisions.md](d
 - The OCR legibility check is not used. The benchmark was emitted without `tesseract`, and the Docker image leaves it out so replay matches. An audit with `tesseract` 5 in a container flagged 77 of 80 benchmark tasks as having an unreadable label, including [an easy task a person reads without trouble](benchmark/v1/easy/11f122db4d2dd370/image.png), so the check gives false alarms. Label placement is checked by geometry only, and the hand check covers legibility by eye.
 - 14 of the 20 twins reach more than 80% of fixtures, outside the reach band that main tasks must meet. Twins are only checked for an answer change, and opening a valve raises the reach.
 - The hand check and the summary check are human steps that are not done yet.
+- Stretch work is code only. The leak-isolation and lowest-pressure question types (`families/pipenet/leak.py`, `pressure.py`) and the item-response fit (`search/irt.py`) exist with tests, but the benchmark uses only the reachability question. The item-response fit was not run on real data: the search runs never evaluated the benchmark items, and two models cannot identify item parameters. The pressure module needs `uv sync --extra hydraulics`, and `wntr` also needs `six`, which `uv.lock` does not list.
 - The failure classifier cannot separate crossing-as-joint from other errors ([#92](https://github.com/Dijo-404/pointbreak/issues/92)).
 
 ## Team contribution
