@@ -149,7 +149,7 @@ docker build -t pointbreak .
 docker run --rm pointbreak
 ```
 
-The container replays every model call from `cache/responses.db`, so no API key is needed.
+The container replays every model call from `cache/responses.db`, so no API key is needed. On the development machine the build took 107 s and the run 406 s ([docs/docker.md](docs/docker.md)). A second person has not repeated this on a clean machine.
 
 ## Reused components
 
@@ -180,7 +180,8 @@ Human decisions that changed a result, with the reasons in [docs/decisions.md](d
 - The blind baseline passed (0% for both models), so there is no sign the question leaks the answer. The pilot curves are not flat.
 - Crossing rate and degradation did not show a measurable effect, so the headline is about pipe count only.
 - Scenes above 48 pipes come from the repaired sampler and are not stable against earlier generator versions. Scenes at 48 pipes or fewer are byte-identical to the original sampler.
-- The OCR legibility check needs `tesseract`, which was not installed, so it was skipped. Label placement is checked by geometry only.
+- The OCR legibility check is not used. The benchmark was emitted without `tesseract`, and the Docker image leaves it out so replay matches. An audit with `tesseract` 5 in a container flagged 77 of 80 benchmark tasks as having an unreadable label, including [an easy task a person reads without trouble](benchmark/v1/easy/11f122db4d2dd370/image.png), so the check gives false alarms. Label placement is checked by geometry only, and the hand check covers legibility by eye.
+- 14 of the 20 twins reach more than 80% of fixtures, outside the reach band that main tasks must meet. Twins are only checked for an answer change, and opening a valve raises the reach.
 - The hand check and the summary check are human steps that are not done yet.
 - The failure classifier cannot separate crossing-as-joint from other errors ([#92](https://github.com/Dijo-404/pointbreak/issues/92)).
 

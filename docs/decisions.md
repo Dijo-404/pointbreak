@@ -77,3 +77,19 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **Effect:** the formal and casual questions now share the same image, so the paired difference measures wording only. The test no longer checks whether names drawn beside labels help or hurt reading.
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)
+
+## OCR legibility check is not used
+
+- **Answer:** the Docker image no longer installs `tesseract-ocr`, so the legibility check is skipped there and on the development machine, as it was when the benchmark was emitted.
+- **Why:** with `tesseract` installed, `make all` in Docker rejected almost every candidate in `emit` and then crashed on an unbuildable scene. An audit of the finished benchmark in a container with `tesseract` flagged 77 of 80 tasks as having an unreadable label, including easy task `11f122db4d2dd370`, whose labels are plainly readable. The check gives false alarms.
+- **Effect:** replay in Docker rebuilds the same benchmark as the host. Legibility is covered by the geometric label-placement check and by the hand check.
+- **Date:** 2026-12-05
+- **Checked by:** Dijo-404 (via Claude Code)
+
+## Docker image needs fribidi for identical images
+
+- **Answer:** the Dockerfile installs `libfribidi0`. Without it Pillow has no `raqm` text layout in the container, labels render with different pixels, and every cache key changes, so replay fails with `CacheMiss`.
+- **Why:** the host renders with `raqm`, `fribidi` and `harfbuzz`, and the recorded runs were made there. The slim base image has none of them. Forcing the basic layout everywhere would have changed every recorded image and invalidated the cache.
+- **Check:** `features.check("raqm")` is true on both after the change, and the prepared PNG of pilot task `939d165d2ecf8622` has the same hash on the host and in the container.
+- **Date:** 2026-12-05
+- **Checked by:** Dijo-404 (via Claude Code)

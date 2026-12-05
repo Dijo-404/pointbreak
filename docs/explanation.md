@@ -24,7 +24,7 @@ Python 3.11 with: networkx 3.6.1, numpy 2.4.6, scipy 1.17.1, statsmodels 0.15.0,
 
 Fonts: DejaVu Sans, Sans Mono and Serif 2.35, under the Bitstream Vera licence, unmodified ([assets/fonts/LICENSES.md](../assets/fonts/LICENSES.md)).
 
-Docker: base image `python:3.11-slim` for the main image, with `tesseract-ocr` added, and for the code-arm sandbox (networkx 3.6.1 only, no network, non-root user).
+Docker: base image `python:3.11-slim` for the main image (with `make`), and for the code-arm sandbox (networkx 3.6.1 only, no network, non-root user).
 
 ## Model choices
 
@@ -56,7 +56,7 @@ Result: only pipe count showed a measurable effect. The 95% intervals for the cr
 - **Codex** (`gpt-5.3-codex`) writes a program per task for the code arm. The generated code runs in a sandbox with no network ([reports/ablation.json](../reports/ablation.json)).
 - **Firecrawl** crawled 100 plumbing questions for the phrasing test. Claude extracted the wording patterns from them (**model-written**).
 - **ElevenLabs** voices the demo narration. The script in `demo/script.md` is written by us.
-- **Tesseract** checks label legibility in Docker. It was not installed on the development machine, so that check was skipped there.
+- **Tesseract** is wired in as a label-legibility check but is not used: an audit flagged 77 of 80 benchmark tasks as unreadable, including ones a person reads easily, so the image leaves it out.
 
 ## Limitations
 
