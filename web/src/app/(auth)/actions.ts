@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthState = { error?: string; checkEmail?: boolean; email?: string } | null;
@@ -12,11 +13,6 @@ function readFields(formData: FormData) {
     password: String(formData.get("password") ?? ""),
     next: safeNext(formData.get("next")),
   };
-}
-
-function safeNext(value: FormDataEntryValue | null) {
-  const path = typeof value === "string" ? value : "";
-  return path.startsWith("/") && !/^\/[/\\]/.test(path) ? path : "/app";
 }
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
