@@ -1,34 +1,34 @@
 {
   "claude": {
     "cached_calls": 0,
-    "calls": 0,
-    "completion_tokens": 0,
+    "calls": 3,
+    "completion_tokens": 1205,
     "parse_fail": 0,
-    "prompt_tokens": 0,
+    "prompt_tokens": 14791,
     "usd": 0.0
   },
   "codex": {
     "cached_calls": 0,
-    "calls": 0,
-    "completion_tokens": 0,
+    "calls": 30,
+    "completion_tokens": 40348,
     "parse_fail": 0,
-    "prompt_tokens": 0,
-    "usd": 0.0
+    "prompt_tokens": 82492,
+    "usd": 0.709233
   },
   "haiku": {
     "cached_calls": 0,
-    "calls": 358,
-    "completion_tokens": 968044,
+    "calls": 418,
+    "completion_tokens": 1110630,
     "parse_fail": 11,
-    "prompt_tokens": 520733,
-    "usd": 0.5360953
+    "prompt_tokens": 668440,
+    "usd": 0.622159
   },
   "luna": {
     "cached_calls": 0,
-    "calls": 358,
-    "completion_tokens": 1231341,
+    "calls": 418,
+    "completion_tokens": 1389282,
     "parse_fail": 28,
-    "prompt_tokens": 454068,
-    "usd": 0.67240215
+    "prompt_tokens": 573432,
+    "usd": 0.76628865
   }
 }
