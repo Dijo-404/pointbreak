@@ -101,8 +101,8 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
               <label
                 key={option.value}
                 className={cx(
-                  "block cursor-pointer rounded-xl border p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
-                  selected ? "border-yours bg-surface-2" : "border-line bg-card hover:border-line-strong",
+                  "block cursor-pointer rounded-xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+                  selected ? "border-ink/60 bg-surface-2" : "border-line bg-card hover:border-line-strong",
                 )}
               >
                 <span className="flex items-center gap-2">
@@ -112,9 +112,9 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
                     value={option.value}
                     checked={selected}
                     onChange={() => setScope(option.value)}
-                    className="accent-yours"
+                    className="accent-white"
                   />
-                  <span className={cx("font-medium", selected && "text-yours")}>{option.title}</span>
+                  <span className={"font-medium"}>{option.title}</span>
                 </span>
                 <span className="mt-2 block text-sm text-mute">{option.detail}</span>
               </label>

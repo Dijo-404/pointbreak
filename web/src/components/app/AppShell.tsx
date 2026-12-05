@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { Button, Logo } from "@/components/ui";
 
 const navLinks = [
   { href: "/app", label: "Runs" },
@@ -10,7 +9,7 @@ const navLinks = [
   { href: "/docs", label: "Docs" },
 ];
 
-const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
 
 export function AppShell({ email, children }: { email: string; children: ReactNode }) {
   return (
@@ -18,8 +17,8 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
       <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-8">
-            <Link href="/" className={`font-display text-xl ${focus}`}>
-              Pointbreak
+            <Link href="/" aria-label="Pointbreak home" className={`text-[15px] ${focus}`}>
+              <Logo />
             </Link>
             <nav aria-label="Main" className="flex items-center gap-5 text-sm">
               {navLinks.map((link) => (
@@ -30,7 +29,6 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
             </nav>
           </div>
           <div className="flex items-center gap-2">
-            <ThemeToggle />
             <details className="relative">
               <summary
                 className={`cursor-pointer list-none rounded-lg border border-line px-3 py-1.5 text-sm text-mute hover:border-line-strong hover:text-ink ${focus}`}
@@ -38,7 +36,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
                 Account
               </summary>
               <div className="absolute right-0 z-10 mt-2 w-64 rounded-xl border border-line bg-card p-4">
-                <p className="eyebrow">Signed in as</p>
+                <p className="text-xs text-faint">Signed in as</p>
                 <p className="mt-1 truncate text-sm">{email}</p>
                 <form action="/auth/signout" method="post" className="mt-4">
                   <Button type="submit" variant="secondary" className="w-full">

@@ -93,7 +93,7 @@ export function PointbreakPanel({
               aria-pressed={degraded === o.value}
               onClick={() => setDegraded(o.value)}
               className={cx(
-                "rounded-md px-3 py-1.5 transition focus-visible:outline-2 focus-visible:outline-accent",
+                "rounded-md px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-ink",
                 degraded === o.value ? "bg-surface-3 text-ink" : "text-mute hover:text-ink",
               )}
             >

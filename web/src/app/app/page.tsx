@@ -23,7 +23,6 @@ export default async function RunsPage() {
 
   return (
     <>
-      <Eyebrow className="mb-3">Dashboard</Eyebrow>
       <PageHeader
         title="Runs"
         lead="Each run asks one model the same pipe-network questions and scores its answers."
@@ -46,7 +45,7 @@ export default async function RunsPage() {
               <p className="mt-2 font-medium">Add a key</p>
               <p className="mt-1 text-sm text-mute">
                 Add an OpenRouter key on the{" "}
-                <Link href="/app/keys" className="text-ink underline underline-offset-4 hover:text-yours">
+                <Link href="/app/keys" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                   Keys page
                 </Link>
                 .
@@ -68,7 +67,7 @@ export default async function RunsPage() {
             </li>
           </ol>
           <div className="mt-10 border-t border-line pt-6">
-            <Fig n="0.1">Your runs will appear in a table here</Fig>
+            <Fig>Your runs will appear in a table here</Fig>
           </div>
         </Frame>
       ) : (
@@ -93,7 +92,7 @@ export default async function RunsPage() {
                     <td className="px-4 py-3">
                       <Link
                         href={`/app/runs/${run.id}`}
-                        className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:text-yours"
+                        className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
                       >
                         {run.name}
                       </Link>

@@ -54,7 +54,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
       </div>
 
       <Card className="p-6">
-        <Fig n="1.1">Accuracy by tier</Fig>
+        <Fig>Accuracy by tier</Fig>
         <figure className="mt-6">
           <TierChart tiers={summary.tiers} />
           <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-xs text-mute">
@@ -82,7 +82,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="p-6">
-          <Fig n="1.2">Twin consistency</Fig>
+          <Fig>Twin consistency</Fig>
           <p className="mt-4 text-sm text-mute">
             A model that reads valves changes its answer when one valve flips. Twin pairs show whether it does.
           </p>
@@ -119,7 +119,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
         </Card>
 
         <Card className="p-6">
-          <Fig n="1.3">Cost, tokens and failures</Fig>
+          <Fig>Cost, tokens and failures</Fig>
           <dl className="tabnum mt-4 divide-y divide-line text-sm">
             <div className="flex justify-between py-2">
               <dt className="text-mute">Cost</dt>
@@ -225,7 +225,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                     <button
                       type="button"
                       onClick={() => setOpenId(row.task_id)}
-                      className="flex items-center gap-3 rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="flex items-center gap-3 rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
                       <Image
                         src={row.image}

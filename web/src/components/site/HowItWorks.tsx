@@ -1,8 +1,5 @@
-import { Fig } from "@/components/ui";
-
 const steps = [
   {
-    n: "1.1",
     title: "Generate",
     text: "A scene sampler builds a pipe network with valves, fixtures and overpasses. A crossing can look like a joint, so the picture is ambiguous on purpose.",
     art: (
@@ -20,7 +17,6 @@ const steps = [
     ),
   },
   {
-    n: "1.2",
     title: "Search",
     text: "Sobol points and a logistic fit find where each model drops to 50 percent along pipe count, crossing rate and image degradation.",
     art: (
@@ -34,7 +30,6 @@ const steps = [
     ),
   },
   {
-    n: "1.3",
     title: "Score",
     text: "Tasks are binned by the reference model's predicted accuracy. Frontier tasks get a counterfactual twin that flips one valve.",
     art: (
@@ -55,8 +50,7 @@ export function HowItWorks() {
   return (
     <section aria-labelledby="how" className="space-y-8">
       <div className="max-w-2xl space-y-3">
-        <p className="eyebrow">How it works</p>
-        <h2 id="how" className="font-display text-3xl tracking-tight sm:text-4xl">
+        <h2 id="how" className="font-display text-3xl sm:text-4xl">
           Generate, search, score.
         </h2>
       </div>
@@ -64,7 +58,7 @@ export function HowItWorks() {
         {steps.map((s) => (
           <li key={s.title} className="space-y-3">
             <div className="frame rounded-sm p-4">{s.art}</div>
-            <Fig n={s.n}>{s.title}</Fig>
+            
             <p className="text-sm text-mute">{s.text}</p>
           </li>
         ))}

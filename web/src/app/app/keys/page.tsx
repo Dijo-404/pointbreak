@@ -1,4 +1,4 @@
-import { Card, Eyebrow, PageHeader } from "@/components/ui";
+import { Card, PageHeader } from "@/components/ui";
 import { KeyDeleteButton } from "@/components/app/KeyDeleteButton";
 import { KeyForm } from "@/components/app/KeyForm";
 import { formatDate } from "@/components/app/format";
@@ -9,7 +9,6 @@ export default async function KeysPage() {
 
   return (
     <>
-      <Eyebrow className="mb-3">Keys</Eyebrow>
       <PageHeader
         title="Keys"
         lead="We check the key with OpenRouter and store it encrypted; it is never shown again. It is used only to call the model you choose, and you can delete it any time."
@@ -27,7 +26,7 @@ export default async function KeysPage() {
                   <div className="min-w-0">
                     <p className="truncate font-medium">{key.label}</p>
                     <p className="tabnum text-xs text-mute">
-                      Ends in {key.last4} · added {formatDate(key.created_at)}
+                      Ends in {key.last4}, added {formatDate(key.created_at)}
                     </p>
                   </div>
                   <KeyDeleteButton id={key.id} label={key.label} />

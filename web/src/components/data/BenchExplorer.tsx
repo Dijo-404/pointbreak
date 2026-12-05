@@ -137,7 +137,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
               value={draft}
               onChange={(e) => onSearch(e.target.value)}
               placeholder="e.g. 0d49"
-              className="w-56 rounded-lg border border-line bg-card px-3 py-1.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+              className="w-56 rounded-lg border border-line bg-card px-3 py-1.5 text-sm outline-none focus:border-ink/50 focus:ring-2 focus:ring-ink/10"
             />
           </label>
         </div>
@@ -154,7 +154,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
             aria-pressed={tier === t.value}
             onClick={() => update({ tier: t.value === "all" ? null : t.value })}
             className={cx(
-              "rounded-full border px-3 py-1 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              "rounded-md border px-3 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
               tier === t.value ? "border-ink bg-ink text-paper" : "border-line bg-card text-mute hover:text-ink",
             )}
           >
@@ -170,8 +170,8 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((t) => (
             <li key={t.id}>
-              <Link href={detailHref(t.id)} className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                <Card className="flex h-full flex-col gap-3 p-4 transition group-hover:border-line-strong">
+              <Link href={detailHref(t.id)} className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+                <Card className="flex h-full flex-col gap-3 p-4 transition-colors group-hover:border-line-strong">
                   <Image
                     src={t.image}
                     alt={`Pipe network ${t.id}, ${t.pipes} pipes, ${t.fixtures} fixtures`}
@@ -207,7 +207,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
                       <PredictedBar value={t.luna} color="var(--luna)" name="Luna" />
                     </div>
                   </div>
-                  <span className="text-sm text-accent">Open details</span>
+                  <span className="text-sm text-ink">Open details</span>
                 </Card>
               </Link>
             </li>
@@ -217,7 +217,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
         <div className="overflow-x-auto rounded-xl border border-line">
           <table className="tabnum w-full min-w-[60rem] text-left text-sm">
             <caption className="sr-only">Benchmark tasks, sortable by column</caption>
-            <thead className="bg-surface-2 text-xs uppercase tracking-wider text-mute">
+            <thead className="bg-surface-2 text-xs font-medium text-mute">
               <tr>
                 {COLUMNS.map((c) => (
                   <th
@@ -229,7 +229,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
                     <button
                       type="button"
                       onClick={() => onSort(c.key)}
-                      className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+                      className="inline-flex items-center gap-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
                     >
                       {c.label}
                       <span aria-hidden="true">{sort === c.key ? (dir === "asc" ? "↑" : "↓") : ""}</span>
@@ -242,7 +242,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
               {shown.map((t) => (
                 <tr key={t.id} className="border-t border-line">
                   <td className="px-3 py-2">
-                    <Link href={detailHref(t.id)} className="font-mono text-accent hover:underline">
+                    <Link href={detailHref(t.id)} className="font-mono text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                       {t.id}
                     </Link>
                     {t.hasTwin ? <span className="ml-2 text-xs text-warn">twin</span> : null}

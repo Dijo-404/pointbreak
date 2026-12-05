@@ -36,7 +36,7 @@ export function Contents({ items, label = "Contents" }: { items: Array<{ id: str
               href={`#${i.id}`}
               aria-current={active === i.id ? "location" : undefined}
               className={cx(
-                "block py-1 transition lg:border-l-2 lg:pl-3",
+                "block py-1 transition-colors lg:border-l-2 lg:pl-3",
                 active === i.id ? "text-ink lg:border-ink" : "text-mute hover:text-ink lg:border-transparent",
               )}
             >

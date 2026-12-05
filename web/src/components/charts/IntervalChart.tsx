@@ -51,13 +51,17 @@ export function IntervalChart({
       ))}
       <div className="grid grid-cols-[8.5rem_1fr] gap-3 sm:grid-cols-[12rem_1fr]">
         <span />
-        <svg viewBox={`0 0 ${W} 22`} className="h-5 w-full text-mute" aria-hidden="true">
+        <div className="relative h-5 text-xs text-mute" aria-hidden="true">
           {ticks.map((t) => (
-            <text key={t.value} x={x(t.value)} y={14} textAnchor="middle" className="fill-mute text-[11px] tabnum">
+            <span
+              key={t.value}
+              className="tabnum absolute top-0 -translate-x-1/2"
+              style={{ left: `${((PAD + ((t.value - min) / (max - min)) * (W - 2 * PAD)) / W) * 100}%` }}
+            >
               {t.label}
-            </text>
+            </span>
           ))}
-        </svg>
+        </div>
       </div>
     </div>
   );

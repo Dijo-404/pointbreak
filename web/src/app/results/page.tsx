@@ -10,7 +10,7 @@ import { MetaBar } from "@/components/data/MetaBar";
 import { citation, ledger, meta } from "@/components/data/ledger";
 import { PointbreakPanel } from "@/components/charts/PointbreakPanel";
 import { chartFits } from "@/components/charts/fits";
-import { Badge, Card, EvidenceTag, Eyebrow, Fig, Notice, Stat } from "@/components/ui";
+import { Badge, Card, EvidenceTag, Fig, Notice, Stat } from "@/components/ui";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { getUser } from "@/lib/supabase/server";
@@ -146,7 +146,6 @@ export default async function ResultsPage() {
       <SiteHeader signedIn={signedIn} />
       <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-10 px-4 py-10">
         <header className="space-y-4">
-          <Eyebrow>Results · pointbreak benchmark</Eyebrow>
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Results</h1>
           <p className="max-w-2xl text-base leading-relaxed">
             <span className="text-ink">Every number on this page comes from the published results file.</span>{" "}
@@ -193,7 +192,7 @@ export default async function ResultsPage() {
                     One row per headline measurement. Evidence says how much stands behind each number: estimated
                     values are fitted curves, measured values are counts and checks, predicted values are set in the
                     benchmark design. See{" "}
-                    <Link href="/docs#evidence" className="text-accent hover:underline">
+                    <Link href="/docs#evidence" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                       how the labels are read
                     </Link>
                     .
@@ -211,7 +210,7 @@ export default async function ResultsPage() {
                 crossing rate of 0.3. The 95% intervals overlap between the two models and between clean and degraded
                 images.
               </p>
-              <Fig n="1.1">Pointbreak curves, Haiku and Luna, clean and degraded renders</Fig>
+              <Fig>Pointbreak curves, Haiku and Luna, clean and degraded renders</Fig>
               <ChartDownload name="pointbreak-curves.png">
                 <PointbreakPanel fits={fits} animate={false} variant="full" />
               </ChartDownload>
@@ -223,7 +222,7 @@ export default async function ResultsPage() {
                 Only pipe count shows an effect. Crossing and degradation include zero in their 95% intervals, so
                 neither is a confirmed effect. Each model was fitted on {results.fits.haiku.n} calls.
               </p>
-              <Fig n="1.2">Fitted coefficients with 95% intervals, dashed line at zero</Fig>
+              <Fig>Fitted coefficients with 95% intervals, dashed line at zero</Fig>
               <div className="grid gap-6 xl:grid-cols-2">
                 {(["haiku", "luna"] as const).map((k) => (
                   <Card key={k}>
@@ -247,7 +246,7 @@ export default async function ResultsPage() {
               <div className="overflow-x-auto rounded-xl border border-line">
                 <table className="tabnum w-full min-w-[30rem] text-left text-sm">
                   <caption className="sr-only">Pilot accuracy by model and difficulty</caption>
-                  <thead className="bg-surface-2 text-xs uppercase tracking-wider text-mute">
+                  <thead className="bg-surface-2 text-xs font-medium text-mute">
                     <tr>
                       <th scope="col" className="px-3 py-2.5 font-medium">Model</th>
                       <th scope="col" className="px-3 py-2.5 font-medium">Easy</th>
@@ -284,7 +283,7 @@ export default async function ResultsPage() {
                 {pct(ab.text.haiku.accuracy)}), but the two intervals still overlap slightly. The code arm was run on one
                 model only.
               </p>
-              <Fig n="2.1">Ablation accuracy with 95% Wilson intervals, by arm</Fig>
+              <Fig>Ablation accuracy with 95% Wilson intervals, by arm</Fig>
               <Card>
                 <IntervalPlot rows={ablationRows} min={0} max={1} ticks={pctTicks} bars />
               </Card>
@@ -351,7 +350,7 @@ export default async function ResultsPage() {
               <div className="overflow-x-auto rounded-xl border border-line">
                 <table className="tabnum w-full min-w-[36rem] text-left text-sm">
                   <caption className="sr-only">Formal and casual accuracy with the gap, interval and p-value</caption>
-                  <thead className="bg-surface-2 text-xs uppercase tracking-wider text-mute">
+                  <thead className="bg-surface-2 text-xs font-medium text-mute">
                     <tr>
                       <th scope="col" className="px-3 py-2.5 font-medium">Model</th>
                       <th scope="col" className="px-3 py-2.5 font-medium">Formal</th>
@@ -422,7 +421,7 @@ export default async function ResultsPage() {
                 <Stat label="Haiku Brier score" value={results.calibration.haiku.brier.toFixed(3)} />
                 <Stat label="Luna Brier score" value={results.calibration.luna.brier.toFixed(3)} />
               </div>
-              <Fig n="3.1">Reliability diagram, predicted against observed accuracy</Fig>
+              <Fig>Reliability diagram, predicted against observed accuracy</Fig>
               <Image
                 src="/figures/reliability.png"
                 alt="Reliability diagram comparing predicted accuracy with observed accuracy for Haiku and Luna."

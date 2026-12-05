@@ -132,10 +132,9 @@ export function RunRunner({ runId }: { runId: string }) {
 
   return (
     <>
-      <Eyebrow className="mb-3">Run</Eyebrow>
       <PageHeader
         title={run.name}
-        lead={`${run.model_id} · ${scopeLabel(run.scope)}`}
+        lead={`${run.model_id}, ${scopeLabel(run.scope)}`}
         actions={
           <div className="flex items-center gap-3">
             <RunStatusBadge status={run.status} />
@@ -161,7 +160,7 @@ export function RunRunner({ runId }: { runId: string }) {
               <div>
                 <Eyebrow>Tasks done</Eyebrow>
                 <p className="tabnum font-display mt-2 text-4xl">
-                  <span className="text-yours">{run.n_done}</span>
+                  {run.n_done}
                   <span className="text-mute"> of {total}</span>
                 </p>
               </div>
@@ -202,7 +201,7 @@ export function RunRunner({ runId }: { runId: string }) {
             aria-valuenow={run.n_done}
             className="mt-6 h-1.5 overflow-hidden rounded-full bg-surface-3"
           >
-            <div className="h-full rounded-full bg-yours transition-[width] duration-500" style={{ width: `${pct}%` }} />
+            <div className="h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${pct}%` }} />
           </div>
 
           {running ? (

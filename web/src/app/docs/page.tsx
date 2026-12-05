@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Contents } from "@/components/data/Contents";
 import { citation, meta } from "@/components/data/ledger";
-import { ButtonLink, EvidenceTag, Eyebrow, Fig } from "@/components/ui";
+import { ButtonLink, EvidenceTag, Fig } from "@/components/ui";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { allTasks } from "@/lib/bench";
@@ -45,7 +45,6 @@ export default async function DocsPage() {
       <SiteHeader signedIn={signedIn} />
       <main id="main" className="mx-auto w-full min-w-0 max-w-6xl px-4 py-10">
         <header className="mb-10 space-y-4">
-          <Eyebrow>Docs</Eyebrow>
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Docs</h1>
           <p className="max-w-2xl text-base leading-relaxed">
             <span className="text-ink">How the benchmark is built, how answers are scored, and how to run your own model.</span>{" "}
@@ -78,7 +77,7 @@ export default async function DocsPage() {
                     className="aspect-square w-full rounded-xl border border-line bg-white object-contain"
                   />
                   <figcaption className="mt-3">
-                    <Fig n="0.1">Example main task, Easy tier</Fig>
+                    <Fig>Example main task, Easy tier</Fig>
                   </figcaption>
                 </figure>
               ) : null}
@@ -192,7 +191,7 @@ export default async function DocsPage() {
                 {citation}
               </pre>
               <div className="mt-4">
-                <Link href="/results#ledger" className="text-sm text-accent hover:underline">
+                <Link href="/results#ledger" className="text-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                   Go to the results ledger, where the citation can be copied
                 </Link>
               </div>

@@ -3,7 +3,7 @@ import { BenchExplorer } from "@/components/data/BenchExplorer";
 import { MetaBar } from "@/components/data/MetaBar";
 import { TaskDetail } from "@/components/data/TaskDetail";
 import type { PublicTask } from "@/components/data/types";
-import { Eyebrow, Notice } from "@/components/ui";
+import { Notice } from "@/components/ui";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { allTasks } from "@/lib/bench";
@@ -51,7 +51,6 @@ export default async function BenchmarkPage({
       <SiteHeader signedIn={signedIn} />
       <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-12 px-4 py-10">
         <header className="space-y-4">
-          <Eyebrow>Benchmark · {mains.length} main tasks</Eyebrow>
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Benchmark</h1>
           <p className="max-w-2xl text-base leading-relaxed">
             <span className="text-ink">Each task is a pipe-network image with a stored answer.</span>{" "}

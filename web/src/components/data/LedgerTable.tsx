@@ -20,7 +20,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
         <caption className="sr-only">
           Headline measurements with model, value, 95% interval, evidence label and source key in results.json
         </caption>
-        <thead className="bg-surface-2 text-xs uppercase tracking-wider text-mute">
+        <thead className="bg-surface-2 text-xs font-medium text-mute">
           <tr>
             <th scope="col" className="px-3 py-2.5 font-medium">Measurement</th>
             <th scope="col" className="px-3 py-2.5 font-medium">Model</th>

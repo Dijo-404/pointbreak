@@ -5,7 +5,7 @@ import type { BenchTask } from "@/lib/types";
 function Answer({ task }: { task: BenchTask }) {
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-accent focus-visible:outline-2 focus-visible:outline-accent">
+      <summary className="cursor-pointer text-ink focus-visible:outline-2 focus-visible:outline-ink">
         Show stored answer
       </summary>
       <p className="tabnum mt-2 font-mono text-xs">{task.answer.length ? task.answer.join(", ") : "NONE"}</p>

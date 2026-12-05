@@ -8,14 +8,14 @@ export function cx(...parts: Array<string | false | null | undefined>) {
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-paper hover:opacity-90",
-  secondary: "bg-card text-ink border border-line hover:border-line-strong hover:bg-surface-2",
-  ghost: "text-ink hover:bg-ink/5",
-  danger: "bg-bad text-paper hover:opacity-90",
+  primary: "bg-ink text-paper hover:bg-ink/85",
+  secondary: "border border-line-strong text-ink hover:bg-surface-2",
+  ghost: "text-mute hover:bg-ink/5 hover:text-ink",
+  danger: "bg-bad text-paper hover:bg-bad/85",
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 export function Button({
   variant = "primary",
@@ -55,14 +55,14 @@ export function Badge({
   children: ReactNode;
 }) {
   const tones = {
-    neutral: "bg-ink/10 text-mute",
-    good: "bg-good/10 text-good",
-    bad: "bg-bad/10 text-bad",
-    warn: "bg-warn/10 text-warn",
-    accent: "bg-accent/10 text-accent",
+    neutral: "bg-ink/8 text-mute",
+    good: "bg-good/12 text-good",
+    bad: "bg-bad/12 text-bad",
+    warn: "bg-warn/12 text-warn",
+    accent: "bg-ink/12 text-ink",
   };
   return (
-    <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", tones[tone])}>
+    <span className={cx("inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium", tones[tone])}>
       {children}
     </span>
   );
@@ -79,7 +79,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 const field =
-  "w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/50 focus:ring-2 focus:ring-ink/10";
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(field, className)} {...rest} />;
@@ -125,21 +125,30 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
   return <div className={cx("eyebrow", className)}>{children}</div>;
 }
 
-export function Fig({ n, children }: { n: string; children?: ReactNode }) {
+export function Fig({ children }: { children: ReactNode }) {
   return (
-    <div className="fig flex items-center gap-2">
-      <span>FIG {n}</span>
-      {children ? <span className="text-mute/70">{children}</span> : null}
-    </div>
+    <div className="fig">{children}</div>
   );
 }
 
 export function Frame({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx("frame rounded-sm p-5", className)}>{children}</div>;
+  return <div className={cx("frame rounded-xl p-5", className)}>{children}</div>;
+}
+
+export function Logo({ className }: { className?: string }) {
+  return (
+    <span className={cx("inline-flex items-center gap-2 font-medium tracking-tight", className)}>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+        <path d="M2 10h4.5M13.5 10H18" />
+        <circle cx="10" cy="10" r="2" fill="currentColor" stroke="none" />
+      </svg>
+      Pointbreak
+    </span>
+  );
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-mute">{children}</kbd>;
+  return <kbd className="rounded border border-line-strong bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-mute">{children}</kbd>;
 }
 
 export function Segmented<T extends string>({
@@ -162,7 +171,7 @@ export function Segmented<T extends string>({
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
           className={cx(
-            "rounded-md px-3 py-1 text-sm transition",
+            "rounded-md px-3 py-1 text-sm transition-colors",
             option.value === value ? "bg-surface-3 text-ink" : "text-mute hover:text-ink",
           )}
         >

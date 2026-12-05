@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { ButtonLink, Logo } from "@/components/ui";
 
 const links = [
   { href: "/results", label: "Results" },
@@ -8,41 +7,32 @@ const links = [
   { href: "/docs", label: "Docs" },
 ];
 
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
+
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line bg-paper/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
-        <Link href="/" className="font-display text-lg tracking-tight focus-visible:outline-2 focus-visible:outline-accent">
-          Pointbreak
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
+        <Link href="/" aria-label="Pointbreak home" className={`text-[15px] ${focus}`}>
+          <Logo />
         </Link>
-        <nav aria-label="Main" className="order-3 flex w-full items-center gap-5 text-sm md:order-none md:w-auto md:flex-1 md:justify-center">
+        <nav aria-label="Main" className="order-3 flex w-full items-center gap-6 text-sm md:order-none md:w-auto md:flex-1">
           {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="text-mute transition hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
-            >
+            <Link key={l.href} href={l.href} className={`text-mute transition-colors hover:text-ink ${focus}`}>
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="eyebrow hidden items-center gap-1.5 rounded-full border border-line px-2.5 py-1 xl:inline-flex">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-good" />
-            benchmark v1
-          </span>
-          <ThemeToggle />
+        <div className="ml-auto flex items-center gap-4">
           {signedIn ? (
             <ButtonLink href="/app" className="px-3 py-1.5">
               Open app
             </ButtonLink>
           ) : (
             <>
-              <span className="hidden sm:block">
-                <ButtonLink href="/login" variant="secondary" className="px-3 py-1.5">
-                  Sign in
-                </ButtonLink>
-              </span>
+              <Link href="/login" className={`hidden text-sm text-mute transition-colors hover:text-ink sm:block ${focus}`}>
+                Sign in
+              </Link>
               <ButtonLink href="/signup" className="px-3 py-1.5">
                 Run your model
               </ButtonLink>

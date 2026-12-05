@@ -45,7 +45,7 @@ export function ReportView({ runId, html }: { runId: string; html: string }) {
       {error ? <Notice tone="bad">{error}</Notice> : null}
 
       <section className="frame space-y-4 p-4 sm:p-5">
-        <Fig n="2.1">Report preview (always light for printing)</Fig>
+        <Fig>Report preview (always light for printing)</Fig>
         <iframe
           ref={frameRef}
           title="Report preview"

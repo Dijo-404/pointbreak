@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       footer={
         <>
           No account yet?{" "}
-          <Link href={`/signup${query}`} className="font-medium text-accent underline underline-offset-2">
+          <Link href={`/signup${query}`} className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
             Sign up
           </Link>
         </>
