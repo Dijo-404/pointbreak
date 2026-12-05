@@ -4,7 +4,7 @@ Find the exact point where each AI model breaks.
 
 Innodata AI Hackathon 2026, Track 2 (Visual Task Factory). Submissions close 6 Dec 2026, 11:59 PM IST.
 
-Every number below comes from a file in `reports/`, `runs/` or `benchmark/`. Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) and claim an open issue. A short project page is in [site/index.html](site/index.html).
+Every number below comes from a file in `reports/`, `runs/` or `benchmark/`. Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) and claim an open issue. A short project page is live at https://pointbreak-five.vercel.app (source: [site/index.html](site/index.html)).
 
 ## Problem statement
 
