@@ -109,3 +109,11 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **Lock:** the `laya` extra adds 46 packages (the torch stack) to `uv.lock`. The pins of every package in the default install are unchanged, and `uv lock --check` passes.
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)
+
+## Web app: accounts, keys and runs
+
+- **Answer:** `web/` is a Next.js app on Vercel with Supabase for sign-in and storage (project `pointbreak`, region ap-south-1). A user adds an OpenRouter key, which is checked with OpenRouter, encrypted with AES-256-GCM (key in a Vercel secret) and stored. Browsers cannot read the encrypted value (column privilege) and only the server decrypts it to call the model the user chose. Runs are executed one task per request from the user's open tab, with a spend cap that pauses the run.
+- **Checked:** a mock OpenRouter drove a full 80-task run on a local build against the real Supabase project (sign-in, key add, run, results, task review, report). Row-level security was tested: the ciphertext column returns 403 to signed-in users, anonymous reads return nothing, and users cannot insert results. On production, a throwaway user with a fake key reached OpenRouter and got a 401, which marks the run failed with a clear message.
+- **Not checked:** a run against the real OpenRouter with a valid key has not been run, so cost and timing figures on the new-run page are estimates. Email sign-up depends on Supabase's built-in mail sender, which is rate limited, and email confirmation is left on.
+- **Date:** 2026-12-05
+- **Checked by:** Dijo-404 (via Claude Code)
