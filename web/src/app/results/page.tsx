@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ChartDownload } from "@/components/data/ChartDownload";
@@ -7,6 +6,8 @@ import { IntervalPlot, type PlotRow } from "@/components/data/IntervalPlot";
 import { LedgerExport } from "@/components/data/LedgerExport";
 import { LedgerTable } from "@/components/data/LedgerTable";
 import { MetaBar } from "@/components/data/MetaBar";
+import { ReliabilityPlot } from "@/components/data/ReliabilityPlot";
+import { ScrollBox } from "@/components/data/ScrollBox";
 import { citation, ledger, meta } from "@/components/data/ledger";
 import { PointbreakPanel } from "@/components/charts/PointbreakPanel";
 import { chartFits } from "@/components/charts/fits";
@@ -39,6 +40,7 @@ const sections = [
 
 const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
 const range = (lo: number, hi: number, digits = 2) => `${lo.toFixed(digits)} to ${hi.toFixed(digits)}`;
+const pctRange = (lo: number, hi: number) => `${pct(lo)} to ${pct(hi)}`;
 
 const coefNames = ["Intercept", "Pipe count (full 8 to 80 range)", "Crossing rate (0 to 0.6 scale)", "Degradation (0 to 1)"];
 const coefRows = (key: "haiku" | "luna"): PlotRow[] =>
@@ -60,7 +62,7 @@ const ablationRows: PlotRow[] = [
     lo: ab.vision.haiku.wilson[0],
     hi: ab.vision.haiku.wilson[1],
     color: COLOR.haiku,
-    text: `${pct(ab.vision.haiku.accuracy)} of ${ab.vision.haiku.n}, 95% ${range(ab.vision.haiku.wilson[0], ab.vision.haiku.wilson[1])}`,
+    text: `${pct(ab.vision.haiku.accuracy)} of ${ab.vision.haiku.n}, 95% ${pctRange(ab.vision.haiku.wilson[0], ab.vision.haiku.wilson[1])}`,
   },
   {
     label: "Luna, image",
@@ -68,7 +70,7 @@ const ablationRows: PlotRow[] = [
     lo: ab.vision.luna.wilson[0],
     hi: ab.vision.luna.wilson[1],
     color: COLOR.luna,
-    text: `${pct(ab.vision.luna.accuracy)} of ${ab.vision.luna.n}, 95% ${range(ab.vision.luna.wilson[0], ab.vision.luna.wilson[1])}`,
+    text: `${pct(ab.vision.luna.accuracy)} of ${ab.vision.luna.n}, 95% ${pctRange(ab.vision.luna.wilson[0], ab.vision.luna.wilson[1])}`,
   },
   {
     label: "Haiku, text",
@@ -76,7 +78,7 @@ const ablationRows: PlotRow[] = [
     lo: ab.text.haiku.wilson[0],
     hi: ab.text.haiku.wilson[1],
     color: COLOR.haiku,
-    text: `${pct(ab.text.haiku.accuracy)} of ${ab.text.haiku.n}, 95% ${range(ab.text.haiku.wilson[0], ab.text.haiku.wilson[1])}`,
+    text: `${pct(ab.text.haiku.accuracy)} of ${ab.text.haiku.n}, 95% ${pctRange(ab.text.haiku.wilson[0], ab.text.haiku.wilson[1])}`,
   },
   {
     label: "Luna, text",
@@ -84,7 +86,7 @@ const ablationRows: PlotRow[] = [
     lo: ab.text.luna.wilson[0],
     hi: ab.text.luna.wilson[1],
     color: COLOR.luna,
-    text: `${pct(ab.text.luna.accuracy)} of ${ab.text.luna.n}, 95% ${range(ab.text.luna.wilson[0], ab.text.luna.wilson[1])}`,
+    text: `${pct(ab.text.luna.accuracy)} of ${ab.text.luna.n}, 95% ${pctRange(ab.text.luna.wilson[0], ab.text.luna.wilson[1])}`,
   },
   {
     label: "Codex, code (one model, not compared)",
@@ -92,7 +94,7 @@ const ablationRows: PlotRow[] = [
     lo: ab.code.codex.wilson[0],
     hi: ab.code.codex.wilson[1],
     color: COLOR.codex,
-    text: `${pct(ab.code.codex.accuracy)} of ${ab.code.codex.n}, 95% ${range(ab.code.codex.wilson[0], ab.code.codex.wilson[1])}`,
+    text: `${pct(ab.code.codex.accuracy)} of ${ab.code.codex.n}, 95% ${pctRange(ab.code.codex.wilson[0], ab.code.codex.wilson[1])}`,
   },
 ];
 const pctTicks = [0, 0.25, 0.5, 0.75, 1].map((v) => ({ value: v, label: pct(v) }));
@@ -137,7 +139,7 @@ export default async function ResultsPage() {
     {
       label: "Blind baseline",
       value: `${pct(v.blindBaseline.haiku.accuracy)} / ${pct(v.blindBaseline.luna.accuracy)}`,
-      sub: `Haiku / Luna, n=${v.blindBaseline.haiku.n}, not flagged`,
+      sub: `Answers without the image, n=${v.blindBaseline.haiku.n} each`,
     },
   ];
 
@@ -184,7 +186,7 @@ export default async function ResultsPage() {
           <Contents items={sections} label="Contents" />
 
           <div className="min-w-0 space-y-16">
-            <section id="ledger" aria-labelledby="ledger-title" className="scroll-mt-6 space-y-5">
+            <section id="ledger" aria-labelledby="ledger-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">
                   <h2 id="ledger-title" className="font-display text-2xl">Results ledger</h2>
@@ -203,12 +205,12 @@ export default async function ResultsPage() {
               <LedgerTable rows={ledger} />
             </section>
 
-            <section id="headline" aria-labelledby="headline-title" className="scroll-mt-6 space-y-5">
+            <section id="headline" aria-labelledby="headline-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="headline-title" className="font-display text-2xl">Headline pointbreaks</h2>
               <p className="max-w-3xl text-sm text-mute">
                 The pointbreak is the pipe count where each model&apos;s fitted accuracy drops to 50 percent, at a
-                crossing rate of 0.3. The 95% intervals overlap between the two models and between clean and degraded
-                images.
+                crossing rate of 0.3. Each model&apos;s clean and degraded intervals overlap, and the two models overlap
+                under the same condition. Haiku clean and Luna degraded do not.
               </p>
               <Fig>Pointbreak curves, Haiku and Luna, clean and degraded renders</Fig>
               <ChartDownload name="pointbreak-curves.png">
@@ -216,7 +218,7 @@ export default async function ResultsPage() {
               </ChartDownload>
             </section>
 
-            <section id="coefficients" aria-labelledby="coef-title" className="scroll-mt-6 space-y-5">
+            <section id="coefficients" aria-labelledby="coef-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="coef-title" className="font-display text-2xl">Fitted coefficients with 95% intervals</h2>
               <p className="max-w-3xl text-sm text-mute">
                 Only pipe count shows an effect. Crossing and degradation include zero in their 95% intervals, so
@@ -237,13 +239,13 @@ export default async function ResultsPage() {
               </div>
             </section>
 
-            <section id="pilot" aria-labelledby="pilot-title" className="scroll-mt-6 space-y-5">
+            <section id="pilot" aria-labelledby="pilot-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="pilot-title" className="font-display text-2xl">Pilot</h2>
               <p className="max-w-3xl text-sm text-mute">
                 A small early check with 5 easy and 5 hard tasks per model. It is too small to read on its own. It
                 shows the accuracy drop from easy to hard that the main run tests.
               </p>
-              <div className="overflow-x-auto rounded-xl border border-line">
+              <ScrollBox>
                 <table className="tabnum w-full min-w-[30rem] text-left text-sm">
                   <caption className="sr-only">Pilot accuracy by model and difficulty</caption>
                   <thead className="bg-surface-2 text-xs font-medium text-mute">
@@ -271,10 +273,10 @@ export default async function ResultsPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollBox>
             </section>
 
-            <section id="ablation" aria-labelledby="ablation-title" className="scroll-mt-6 space-y-5">
+            <section id="ablation" aria-labelledby="ablation-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="ablation-title" className="font-display text-2xl">Ablation: image, text and code</h2>
               <p className="max-w-3xl text-sm text-mute">
                 Each arm has n=30 tasks. The two image arms overlap: Haiku {pct(ab.vision.haiku.accuracy)} and Luna{" "}
@@ -289,7 +291,7 @@ export default async function ResultsPage() {
               </Card>
             </section>
 
-            <section id="attribution" aria-labelledby="attr-title" className="scroll-mt-6 space-y-5">
+            <section id="attribution" aria-labelledby="attr-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="attr-title" className="font-display text-2xl">Failure attribution</h2>
               <p className="max-w-3xl text-sm text-mute">
                 Counts of wrong answers, by the failure class a reviewer assigned. The exclusive classes add up to each
@@ -322,6 +324,9 @@ export default async function ResultsPage() {
                 <Notice tone="warn">
                   These summaries were written by a model. They have not yet been checked by a person.
                 </Notice>
+                <p className="text-sm text-mute">
+                  Summaries are written for three classes only. Crossing read as joint and Valve ignored have counts but no summary.
+                </p>
                 <ul className="grid gap-4 md:grid-cols-2">
                   {Object.entries(summaries).map(([k, s]) => (
                     <li key={k}>
@@ -341,13 +346,13 @@ export default async function ResultsPage() {
               </div>
             </section>
 
-            <section id="phrasing" aria-labelledby="phrasing-title" className="scroll-mt-6 space-y-5">
+            <section id="phrasing" aria-labelledby="phrasing-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="phrasing-title" className="font-display text-2xl">Phrasing test: formal and casual</h2>
               <p className="max-w-3xl text-sm text-mute">
                 The same tasks were asked in a formal and a casual wording, with n=30. Gap is formal minus casual. Neither
                 model shows a significant gap at this sample size.
               </p>
-              <div className="overflow-x-auto rounded-xl border border-line">
+              <ScrollBox>
                 <table className="tabnum w-full min-w-[36rem] text-left text-sm">
                   <caption className="sr-only">Formal and casual accuracy with the gap, interval and p-value</caption>
                   <thead className="bg-surface-2 text-xs font-medium text-mute">
@@ -372,7 +377,7 @@ export default async function ResultsPage() {
                           <td className="px-3 py-2.5">{pct(p.casual)}</td>
                           <td className="px-3 py-2.5">{(p.gap * 100).toFixed(1)} points</td>
                           <td className="px-3 py-2.5">
-                            {(p.ci95[0] * 100).toFixed(0)} to {(p.ci95[1] * 100).toFixed(0)} points
+                            {(p.ci95[0] * 100).toFixed(1)} to {(p.ci95[1] * 100).toFixed(1)} points
                           </td>
                           <td className="px-3 py-2.5">{p.p_value.toFixed(2)}</td>
                         </tr>
@@ -380,10 +385,10 @@ export default async function ResultsPage() {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </ScrollBox>
             </section>
 
-            <section id="validators" aria-labelledby="validators-title" className="scroll-mt-6 space-y-5">
+            <section id="validators" aria-labelledby="validators-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="validators-title" className="font-display text-2xl">Validators</h2>
               <p className="max-w-3xl text-sm text-mute">Checks run on the benchmark before and during the main run.</p>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -400,7 +405,7 @@ export default async function ResultsPage() {
                 <Stat
                   label="Blind baseline"
                   value={`${pct(v.blindBaseline.haiku.accuracy)} / ${pct(v.blindBaseline.luna.accuracy)}`}
-                  sub={`Haiku / Luna, n=${v.blindBaseline.haiku.n}, not flagged`}
+                  sub={`Answers without the image, n=${v.blindBaseline.haiku.n} each`}
                 />
                 <Stat label="Mutation test" value={`${v.mutation.killed} of ${v.mutation.total}`} sub="Deliberate bugs caught" />
                 <Stat
@@ -411,7 +416,7 @@ export default async function ResultsPage() {
               </div>
             </section>
 
-            <section id="calibration" aria-labelledby="cal-title" className="scroll-mt-6 space-y-5">
+            <section id="calibration" aria-labelledby="cal-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="cal-title" className="font-display text-2xl">Calibration</h2>
               <p className="max-w-3xl text-sm text-mute">
                 Brier score on {results.calibration.haiku.n} scenes per model. Lower is better. This sample is small, so
@@ -422,17 +427,15 @@ export default async function ResultsPage() {
                 <Stat label="Luna Brier score" value={results.calibration.luna.brier.toFixed(3)} />
               </div>
               <Fig>Reliability diagram, predicted against observed accuracy</Fig>
-              <Image
-                src="/figures/reliability.png"
-                alt="Reliability diagram comparing predicted accuracy with observed accuracy for Haiku and Luna."
-                width={800}
-                height={500}
-                loading="lazy"
-                className="h-auto w-full max-w-2xl rounded-xl border border-line"
+              <ReliabilityPlot
+                series={[
+                  { name: "Haiku", color: COLOR.haiku, bins: results.calibration.haiku.bins },
+                  { name: "Luna", color: COLOR.luna, bins: results.calibration.luna.bins },
+                ]}
               />
             </section>
 
-            <section id="provenance" aria-labelledby="prov-title" className="scroll-mt-6 space-y-5">
+            <section id="provenance" aria-labelledby="prov-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="prov-title" className="font-display text-2xl">Benchmark provenance</h2>
               <Card>
                 <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
@@ -456,7 +459,7 @@ export default async function ResultsPage() {
               </div>
             </section>
 
-            <section id="limitations" aria-labelledby="lim-title" className="scroll-mt-6 space-y-5">
+            <section id="limitations" aria-labelledby="lim-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
               <h2 id="lim-title" className="font-display text-2xl">Limitations</h2>
               <ul className="list-disc space-y-2 pl-5 text-sm">
                 <li>Parse failures count as wrong: {m.haiku.parse_fail} for Haiku and {m.luna.parse_fail} for Luna.</li>
@@ -464,7 +467,7 @@ export default async function ResultsPage() {
                 <li>Scenes above 48 pipes are not stable against earlier generator versions.</li>
                 <li>The OCR legibility check was not used, so label legibility is not measured.</li>
                 <li>The hand check and the summary check have not yet been done by a person.</li>
-                <li>Intervals overlap, so pointbreaks are estimates, not measured thresholds.</li>
+                <li>Some intervals overlap, so pointbreaks are estimates, not measured thresholds.</li>
               </ul>
             </section>
           </div>

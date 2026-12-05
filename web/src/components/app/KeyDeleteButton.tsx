@@ -24,7 +24,7 @@ export function KeyDeleteButton({ id, label }: { id: string; label: string }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex shrink-0 flex-col items-end gap-2">
       <Button variant="secondary" onClick={remove} disabled={busy} aria-label={`Delete key ${label}`}>
         {busy ? "Deleting..." : "Delete"}
       </Button>

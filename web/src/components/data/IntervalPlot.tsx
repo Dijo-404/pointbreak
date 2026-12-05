@@ -53,13 +53,13 @@ export function IntervalPlot({
       ))}
       <div className="grid grid-cols-[8.5rem_1fr] gap-3 sm:grid-cols-[12rem_1fr]">
         <span />
-        <svg viewBox={`0 0 ${W} 22`} className="h-5 w-full" aria-hidden="true">
+        <div className="tabnum relative h-4 text-[11px] text-mute" aria-hidden="true">
           {ticks.map((t) => (
-            <text key={t.value} x={x(t.value)} y={14} textAnchor="middle" className="fill-mute text-[11px] tabnum">
+            <span key={t.value} className="absolute -translate-x-1/2" style={{ left: `${(x(t.value) / W) * 100}%` }}>
               {t.label}
-            </text>
+            </span>
           ))}
-        </svg>
+        </div>
       </div>
     </div>
   );

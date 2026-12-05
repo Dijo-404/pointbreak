@@ -2,6 +2,22 @@ import Image from "next/image";
 import { Card, Notice } from "@/components/ui";
 import type { BenchTask } from "@/lib/types";
 
+function Question({ text }: { text: string }) {
+  return (
+    <p className="text-sm">
+      {text.split("`").map((part, i) =>
+        i % 2 ? (
+          <code key={i} className="rounded bg-surface-2 px-1 font-mono text-xs">
+            {part}
+          </code>
+        ) : (
+          part
+        ),
+      )}
+    </p>
+  );
+}
+
 function Answer({ task }: { task: BenchTask }) {
   return (
     <details className="text-sm">
@@ -25,7 +41,7 @@ export function TaskDetail({ main, twin }: { main: BenchTask; twin: BenchTask | 
           height={1024}
           className="aspect-square w-full rounded-lg bg-white object-contain"
         />
-        <p className="text-sm">{main.question}</p>
+        <Question text={main.question} />
         <Answer task={main} />
       </Card>
       {twin ? (
@@ -45,7 +61,9 @@ export function TaskDetail({ main, twin }: { main: BenchTask; twin: BenchTask | 
           <Answer task={twin} />
         </Card>
       ) : (
-        <Notice>This task has no twin.</Notice>
+        <div className="self-start">
+          <Notice>This task has no twin.</Notice>
+        </div>
       )}
     </div>
   );

@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cx } from "@/components/ui";
 import { useReducedMotion } from "@/components/site/useReducedMotion";
 import type { ChartFit, Pb } from "./fits";
 
-const W = 720;
-const H = 360;
 const L = 48;
 const R = 16;
 const T = 16;
@@ -17,20 +15,9 @@ const HI = 80;
 const CROSS = 0.3 / 0.6;
 const DRAW_MS = 2600;
 
-const X = (n: number) => L + ((n - LO) / (HI - LO)) * (W - L - R);
-const Y = (p: number) => T + (1 - p) * (H - T - B);
-
 function prob(c: number[], n: number, d: number) {
   const z = c[0] + (c[1] * (n - LO)) / (HI - LO) + c[2] * CROSS + c[3] * d;
   return 1 / (1 + Math.exp(-z));
-}
-
-function curve(c: number[], d: number) {
-  let s = "";
-  for (let n = LO; n <= HI; n++) {
-    s += `${n === LO ? "M" : "L"}${X(n).toFixed(1)} ${Y(prob(c, n, d)).toFixed(1)}`;
-  }
-  return s;
 }
 
 export function PointbreakPanel({
@@ -52,6 +39,29 @@ export function PointbreakPanel({
   const setDegraded = onDegradedChange ?? setOwnDegraded;
   const [t, setT] = useState(0);
   const running = animate && !reduced;
+  const box = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(720);
+  const H = Math.max(240, Math.round(W / 2));
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setW(el.clientWidth);
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const X = (n: number) => L + ((n - LO) / (HI - LO)) * (W - L - R);
+  const Y = (p: number) => T + (1 - p) * (H - T - B);
+  const curve = (c: number[], d: number) => {
+    let s = "";
+    for (let n = LO; n <= HI; n++) {
+      s += `${n === LO ? "M" : "L"}${X(n).toFixed(1)} ${Y(prob(c, n, d)).toFixed(1)}`;
+    }
+    return s;
+  };
 
   useEffect(() => {
     if (!running) return;
@@ -92,7 +102,7 @@ export function PointbreakPanel({
               aria-pressed={degraded === o.value}
               onClick={() => setDegraded(o.value)}
               className={cx(
-                "rounded-md px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-ink",
+                "min-h-10 rounded-md px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-ink",
                 degraded === o.value ? "bg-surface-3 text-ink" : "text-mute hover:text-ink",
               )}
             >
@@ -110,7 +120,7 @@ export function PointbreakPanel({
         </ul>
       </div>
 
-      <div className="relative">
+      <div ref={box} className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
           {[0, 0.25, 0.5, 0.75, 1].map((p) => (
             <g key={p}>
@@ -128,11 +138,11 @@ export function PointbreakPanel({
             </g>
           ))}
           {[10, 20, 30, 40, 50, 60, 70, 80].map((v) => (
-            <text key={v} x={X(v)} y={H - 14} textAnchor="middle" className="fill-mute text-[12px] tabnum">
+            <text key={v} x={X(v)} y={H - 22} textAnchor="middle" className="fill-mute text-[12px] tabnum">
               {v}
             </text>
           ))}
-          <text x={(L + W - R) / 2} y={H} textAnchor="middle" className="fill-mute text-[12px]">
+          <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" className="fill-mute text-[12px]">
             pipes in the network
           </text>
 
@@ -184,7 +194,7 @@ export function PointbreakPanel({
             );
           })}
 
-          {fits.map((f) => (
+          {W >= 640 && fits.map((f) => (
             <text
               key={`end-${f.key}`}
               x={X(HI) - 6}

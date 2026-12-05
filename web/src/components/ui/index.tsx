@@ -16,7 +16,7 @@ const variants: Record<Variant, string> = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 export function Button({
   variant = "primary",
@@ -57,7 +57,7 @@ export function Badge({
 }) {
   const tones = {
     neutral: "bg-ink/8 text-mute",
-    good: "bg-good/12 text-good",
+    good: "bg-ink/12 text-ink",
     bad: "bg-bad/12 text-bad",
     warn: "bg-warn/12 text-warn",
     accent: "bg-ink/12 text-ink",
@@ -80,7 +80,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 const field =
-  "w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/50 focus:ring-2 focus:ring-ink/10";
+  "h-10 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink focus:ring-2 focus:ring-ink/40";
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(field, className)} {...rest} />;
@@ -116,7 +116,7 @@ export function Notice({ tone = "neutral", children }: { tone?: "neutral" | "bad
   const tones = {
     neutral: "border-line bg-card text-ink",
     bad: "border-bad/30 bg-bad/5 text-bad",
-    good: "border-good/30 bg-good/5 text-good",
+    good: "border-line bg-card text-ink",
     warn: "border-warn/30 bg-warn/5 text-warn",
   };
   return <div className={cx("rounded-lg border px-4 py-3 text-sm", tones[tone])}>{children}</div>;
@@ -146,7 +146,7 @@ export function Logo({ className }: { className?: string }) {
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded border border-line-strong bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-mute">{children}</kbd>;
+  return <kbd className="rounded border border-line-strong bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-mute">{children}</kbd>;
 }
 
 export function Segmented<T extends string>({
@@ -181,6 +181,6 @@ export function Segmented<T extends string>({
 }
 
 export function EvidenceTag({ kind }: { kind: "measured" | "predicted" | "estimated" }) {
-  const tone = { measured: "good", predicted: "accent", estimated: "warn" } as const;
+  const tone = { measured: "neutral", predicted: "accent", estimated: "warn" } as const;
   return <Badge tone={tone[kind]}>{kind}</Badge>;
 }

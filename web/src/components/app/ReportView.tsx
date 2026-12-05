@@ -49,8 +49,9 @@ export function ReportView({ runId, html }: { runId: string; html: string }) {
         <iframe
           ref={frameRef}
           title="Report preview"
+          tabIndex={-1}
           srcDoc={html}
-          sandbox="allow-same-origin"
+          sandbox="allow-same-origin allow-modals"
           className="min-h-[75vh] w-full rounded-md border border-line bg-white"
         />
       </section>

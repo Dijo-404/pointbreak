@@ -64,7 +64,7 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
-      <Field label="API key" hint="Only the last four characters are shown.">
+      <Field label="OpenRouter key" hint="Only the last four characters are shown.">
         <Select name="apiKeyId" required defaultValue={keys[0].id}>
           {keys.map((key) => (
             <option key={key.id} value={key.id}>

@@ -21,6 +21,7 @@ export function RunRunner({ runId }: { runId: string }) {
   const [results, setResults] = useState<ResultsState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const [pausedByUser, setPausedByUser] = useState(false);
   const stopRef = useRef(false);
   const busyRef = useRef(false);
 
@@ -71,6 +72,7 @@ export function RunRunner({ runId }: { runId: string }) {
     busyRef.current = true;
     stopRef.current = false;
     setRunning(true);
+    setPausedByUser(false);
     setError(null);
     setFailures({});
 
@@ -129,6 +131,7 @@ export function RunRunner({ runId }: { runId: string }) {
   const isTerminal = run.status === "cancelled" || run.status === "failed";
   const canRun = remaining.length > 0 && !isTerminal && !capReached;
   const failedIds = Object.keys(failures);
+  const stalled = run.status === "running" && !running;
 
   return (
     <>
@@ -137,7 +140,7 @@ export function RunRunner({ runId }: { runId: string }) {
         lead={`${run.model_id}, ${scopeLabel(run.scope)}`}
         actions={
           <div className="flex items-center gap-3">
-            <RunStatusBadge status={run.status} />
+            <RunStatusBadge status={stalled ? "paused" : run.status} />
           </div>
         }
       />
@@ -153,6 +156,13 @@ export function RunRunner({ runId }: { runId: string }) {
           </Notice>
         ) : null}
         {run.status === "cancelled" ? <Notice>This run was cancelled.</Notice> : null}
+        {stalled ? (
+          <Notice>
+            {pausedByUser
+              ? "Paused. Resume run to continue."
+              : "This run stopped when its tab closed. Resume run to continue."}
+          </Notice>
+        ) : null}
 
         <Card className="p-6">
           <div className="flex flex-wrap items-end justify-between gap-6">
@@ -174,13 +184,19 @@ export function RunRunner({ runId }: { runId: string }) {
             </div>
             <div className="flex flex-wrap gap-3">
               {running ? (
-                <Button variant="secondary" onClick={() => (stopRef.current = true)}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    stopRef.current = true;
+                    setPausedByUser(true);
+                  }}
+                >
                   Pause
                 </Button>
               ) : canRun ? (
                 <Button onClick={start}>{run.n_done === 0 ? "Start run" : "Resume run"}</Button>
               ) : null}
-              {!running && !isTerminal && run.status !== "done" && remaining.length > 0 ? (
+              {!running && !isTerminal && run.status !== "done" ? (
                 <Button variant="secondary" onClick={cancel}>
                   Cancel run
                 </Button>

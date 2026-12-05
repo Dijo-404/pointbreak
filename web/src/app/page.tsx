@@ -117,8 +117,8 @@ export default async function Home() {
               ))}
             </ul>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href={signedIn ? "/app/runs/new" : "/signup"}>Run your model</ButtonLink>
-              <ButtonLink href="/results" variant="secondary">
+              <ButtonLink href={signedIn ? "/app/runs/new" : "/signup"} className="h-10">Run your model</ButtonLink>
+              <ButtonLink href="/results" variant="secondary" className="h-10">
                 See the results
               </ButtonLink>
             </div>
@@ -135,8 +135,8 @@ export default async function Home() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <ButtonLink href={signedIn ? "/app/runs/new" : "/signup"}>Run your model</ButtonLink>
-            <ButtonLink href="/docs" variant="secondary">
+            <ButtonLink href={signedIn ? "/app/runs/new" : "/signup"} className="h-10">Run your model</ButtonLink>
+            <ButtonLink href="/docs" variant="secondary" className="h-10">
               Read the docs
             </ButtonLink>
           </div>

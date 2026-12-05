@@ -27,8 +27,8 @@ export function LandingHero({ fits, signedIn }: { fits: ChartFit[]; signedIn: bo
             model&apos;s accuracy falls to 50 percent. Every answer is computed from the graph in code, never by a model.
           </p>
           <div className="rise mt-8 flex flex-wrap gap-3" style={at(2)}>
-            <ButtonLink href={signedIn ? "/app" : "/signup"}>{signedIn ? "Open the app" : "Run your model"}</ButtonLink>
-            <ButtonLink href="/benchmark" variant="secondary">
+            <ButtonLink href={signedIn ? "/app" : "/signup"} className="h-10">{signedIn ? "Open the app" : "Run your model"}</ButtonLink>
+            <ButtonLink href="/benchmark" variant="secondary" className="h-10">
               Browse the benchmark
             </ButtonLink>
           </div>

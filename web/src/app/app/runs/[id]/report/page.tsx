@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink, Notice, PageHeader } from "@/components/ui";
 import { ReportView } from "@/components/app/ReportView";
 import { getReviewRows, getRun } from "@/lib/runs";
 import { buildReport } from "@/lib/report";
 import { summarizeRun } from "@/lib/summary";
+
+export const metadata: Metadata = { title: "Report | Pointbreak" };
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

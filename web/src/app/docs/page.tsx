@@ -30,8 +30,8 @@ const toc = [
   { id: "offline", label: "Reproduce offline" },
 ];
 
-const h2 = "font-display text-2xl tracking-tight scroll-mt-6";
-const p = "mt-3 max-w-3xl leading-relaxed";
+const h2 = "font-display text-2xl tracking-tight scroll-mt-30 sm:scroll-mt-24";
+const p = "mt-3 max-w-3xl leading-relaxed xl:max-w-[68ch]";
 const list = "mt-3 list-disc space-y-2 pl-5";
 
 export default async function DocsPage() {
@@ -52,11 +52,11 @@ export default async function DocsPage() {
           </p>
         </header>
 
-        <div className="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10">
+        <div className="lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10 print:grid-cols-1">
           <Contents items={toc} label="On this page" />
 
           <article className="min-w-0 space-y-12 pb-10">
-            <section id="what" className="scroll-mt-6">
+            <section id="what" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>What a pointbreak is</h2>
               <p className={p}>
                 A pointbreak is the difficulty at which a model stops getting a task right half the time. We draw
@@ -83,7 +83,7 @@ export default async function DocsPage() {
               ) : null}
             </section>
 
-            <section id="dials" className="scroll-mt-6">
+            <section id="dials" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>The three dials</h2>
               <ul className={list}>
                 <li>
@@ -100,19 +100,19 @@ export default async function DocsPage() {
               </ul>
             </section>
 
-            <section id="answers" className="scroll-mt-6">
+            <section id="answers" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>How answers are computed</h2>
               <p className={p}>
                 The generator places water sources, valves, fixtures and overpasses. Water spreads along the pipes
                 from the source. A valve that is closed blocks flow. The answer is the set of fixtures reached by water.
               </p>
               <p className={p}>
-                The model sees the image and the question, then replies with its reasoning and a final line such as
-                <code className="mx-1 font-mono text-sm">ANSWER: F2, F5</code>.
+                The model sees the image and the question, then replies with its reasoning and a final line such as{" "}
+                <code className="font-mono text-sm">ANSWER: F2, F5</code>.
               </p>
             </section>
 
-            <section id="scoring" className="scroll-mt-6">
+            <section id="scoring" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>Scoring</h2>
               <p className={p}>
                 An answer is correct when its fixture list matches the key exactly. A reply with no readable final line
@@ -121,7 +121,7 @@ export default async function DocsPage() {
               </p>
             </section>
 
-            <section id="tiers" className="scroll-mt-6">
+            <section id="tiers" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>Tiers and twins</h2>
               <p className={p}>
                 Tasks are sorted by the reference models&apos; predicted accuracy. Easy tasks have a predicted accuracy of{" "}
@@ -134,7 +134,7 @@ export default async function DocsPage() {
               </p>
             </section>
 
-            <section id="evidence" className="scroll-mt-6">
+            <section id="evidence" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>Reading the evidence labels</h2>
               <p className={p}>
                 Each number in the results ledger carries one label. The label says how the number was obtained, so you
@@ -171,7 +171,7 @@ export default async function DocsPage() {
               </dl>
             </section>
 
-            <section id="cite" className="scroll-mt-6">
+            <section id="cite" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>How to cite the benchmark</h2>
               <p className={p}>
                 Cite the version, the config hash and the seed together with the results. The results file has no
@@ -187,7 +187,7 @@ export default async function DocsPage() {
                 <dd className="tabnum">{meta.seed}</dd>
               </dl>
               <p className="mt-4 text-sm text-mute">Suggested citation:</p>
-              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg border border-line bg-card p-4 font-mono text-xs">
+              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-line bg-card p-4 font-mono text-xs">
                 {citation}
               </pre>
               <div className="mt-4">
@@ -197,7 +197,7 @@ export default async function DocsPage() {
               </div>
             </section>
 
-            <section id="run" className="scroll-mt-6">
+            <section id="run" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>How to run your model</h2>
               <ol className="mt-3 list-decimal space-y-3 pl-5">
                 <li>
@@ -215,7 +215,7 @@ export default async function DocsPage() {
               </ol>
             </section>
 
-            <section id="report" className="scroll-mt-6">
+            <section id="report" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>How the report is built</h2>
               <p className={p}>
                 The report is made from your run&apos;s stored results only. It lists accuracy with intervals, tier
@@ -224,7 +224,7 @@ export default async function DocsPage() {
               </p>
             </section>
 
-            <section id="keys" className="scroll-mt-6">
+            <section id="keys" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>How API keys are handled</h2>
               <ul className={list}>
                 <li>Keys are encrypted at rest with AES-256-GCM before they are stored.</li>
@@ -235,18 +235,18 @@ export default async function DocsPage() {
               </ul>
             </section>
 
-            <section id="limits" className="scroll-mt-6">
+            <section id="limits" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>Limitations</h2>
               <ul className={list}>
                 <li>Parse failures count as wrong.</li>
                 <li>The benchmark has one task family and two reference models.</li>
                 <li>Scenes above 48 pipes are not stable against earlier generator versions.</li>
-                <li>The intervals on the pointbreaks overlap, so they are estimates, not measured thresholds.</li>
+                <li>Some pointbreak intervals overlap, so they are estimates, not measured thresholds.</li>
                 <li>Model-written text, such as failure summaries, has not yet been checked by a person.</li>
               </ul>
             </section>
 
-            <section id="offline" className="scroll-mt-6">
+            <section id="offline" className="scroll-mt-30 sm:scroll-mt-24">
               <h2 className={h2}>Reproduce offline</h2>
               <p className={p}>
                 Reproduce the offline run in a container with no network access. Build the image, then run it with

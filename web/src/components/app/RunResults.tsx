@@ -75,7 +75,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
             </li>
           </ul>
           <figcaption className="mt-4 text-xs text-mute">
-            Predicted ticks are estimates from the benchmark, not measured in this run.
+            Predicted values are estimates from the benchmark, not measured in this run.
           </figcaption>
         </figure>
       </Card>
@@ -202,6 +202,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
           Showing {filtered.length} of {rows.length} tasks. Select a row to review the image, both answers and the
           model&apos;s reply.
         </p>
+        <p className="text-xs text-mute sm:hidden">Scroll sideways to see every column.</p>
 
         <div className="overflow-x-auto rounded-xl border border-line bg-card">
           <table className="w-full min-w-[760px] text-left text-sm">
@@ -218,13 +219,15 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
               {filtered.map((row) => (
                 <tr
                   key={row.task_id}
-                  onClick={() => setOpenId(row.task_id)}
+                  onClick={(event) => {
+                    event.currentTarget.querySelector("button")?.focus();
+                    setOpenId(row.task_id);
+                  }}
                   className="cursor-pointer border-b border-line last:border-0 hover:bg-surface-2"
                 >
                   <td className="px-4 py-3">
                     <button
                       type="button"
-                      onClick={() => setOpenId(row.task_id)}
                       data-cursor="Review task"
                       className="flex items-center gap-3 rounded text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                     >
@@ -238,11 +241,11 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
                       <span className="font-mono text-xs">{row.task_id}</span>
                     </button>
                   </td>
-                  <td className="px-4 py-3 text-mute">{tierLabel[row.tier]}</td>
-                  <td className="tabnum px-4 py-3 font-mono text-xs text-mute">
+                  <td className="whitespace-nowrap px-4 py-3 text-mute">{tierLabel[row.tier]}</td>
+                  <td className="tabnum min-w-[200px] px-4 py-3 font-mono text-xs text-mute">
                     {row.params.n_pipes} pipes, crossing {row.params.crossing_rate}, degradation {row.params.degradation}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="whitespace-nowrap px-4 py-3">
                     <Badge tone={row.correct ? "good" : "bad"}>{row.correct ? "Correct" : "Wrong"}</Badge>
                     {row.parse_fail ? <span className="ml-2 text-xs text-warn">Unreadable</span> : null}
                   </td>

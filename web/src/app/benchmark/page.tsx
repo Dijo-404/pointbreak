@@ -70,16 +70,16 @@ export default async function BenchmarkPage({
           ]}
         />
 
-        <section id="explorer" aria-labelledby="explorer-title" className="scroll-mt-6 space-y-5">
+        <section id="explorer" aria-labelledby="explorer-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
           <h2 id="explorer-title" className="font-display text-2xl">Tasks</h2>
           <Suspense fallback={<p className="text-sm text-mute">Loading tasks</p>}>
             <BenchExplorer tasks={rows} />
           </Suspense>
         </section>
 
-        <section id="detail" aria-labelledby="detail-title" className="scroll-mt-6 space-y-5">
+        <section id="detail" aria-labelledby="detail-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
           <h2 id="detail-title" className="font-display text-2xl">Task detail</h2>
-          {!picked ? (
+          {!taskId ? (
             <Notice>Pick a task above to see its image, its answer and its twin.</Notice>
           ) : !main ? (
             <Notice tone="bad">That task was not found.</Notice>
