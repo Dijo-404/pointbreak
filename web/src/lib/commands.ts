@@ -2,13 +2,15 @@ import "server-only";
 import type { Command } from "@/components/site/CommandPalette";
 import { allTasks } from "@/lib/bench";
 
-const RESULTS = [
-  { id: "ledger", label: "Results ledger" },
-  { id: "headline", label: "Headline pointbreaks" },
-  { id: "coefficients", label: "Fitted coefficients" },
+const MODELS = "haiku luna model";
+
+const RESULTS: Array<{ id: string; label: string; keywords?: string }> = [
+  { id: "ledger", label: "Results ledger", keywords: MODELS },
+  { id: "headline", label: "Headline pointbreaks", keywords: MODELS },
+  { id: "coefficients", label: "Fitted coefficients", keywords: MODELS },
   { id: "pilot", label: "Pilot" },
-  { id: "ablation", label: "Ablation" },
-  { id: "attribution", label: "Failure attribution" },
+  { id: "ablation", label: "Ablation", keywords: MODELS },
+  { id: "attribution", label: "Failure attribution", keywords: MODELS },
   { id: "phrasing", label: "Phrasing test" },
   { id: "validators", label: "Validators" },
   { id: "calibration", label: "Calibration" },
@@ -58,11 +60,11 @@ export function buildCommands(signedIn: boolean): Command[] {
 
   return [
     { id: "home", group: "Go to", label: "Home", href: "/" },
-    { id: "results", group: "Go to", label: "Results", href: "/results" },
+    { id: "results", group: "Go to", label: "Results", href: "/results", keywords: "haiku luna models pointbreak" },
     { id: "benchmark", group: "Go to", label: "Benchmark", href: "/benchmark" },
     { id: "docs", group: "Go to", label: "Docs", href: "/docs" },
     ...account,
-    ...RESULTS.map((s) => ({ id: `results-${s.id}`, group: "Results", label: s.label, href: `/results#${s.id}` })),
+    ...RESULTS.map((s) => ({ id: `results-${s.id}`, group: "Results", label: s.label, href: `/results#${s.id}`, keywords: s.keywords })),
     ...DOCS.map((s) => ({ id: `docs-${s.id}`, group: "Docs", label: s.label, href: `/docs#${s.id}` })),
     ...tasks,
     { id: "github", group: "Links", label: "GitHub repository", href: "https://github.com/Dijo-404/pointbreak", keywords: "source code" },

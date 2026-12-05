@@ -10,11 +10,15 @@ export function initScroll() {
     smoothWheel: true,
     wheelMultiplier: 0.9,
     autoRaf: true,
-    prevent: (node) =>
-      document.documentElement.dataset.intro === "on" || node.closest("dialog[open], [data-lenis-prevent]") !== null,
+    allowNestedScroll: true,
+    stopInertiaOnNavigate: true,
+    prevent: (node) => document.documentElement.dataset.intro === "on" || node.closest("dialog[open]") !== null,
   });
   lenis = instance;
+  const settle = () => instance.scrollTo(instance.actualScroll, { immediate: true, force: true });
+  window.addEventListener("popstate", settle);
   return () => {
+    window.removeEventListener("popstate", settle);
     instance.destroy();
     if (lenis === instance) lenis = null;
   };

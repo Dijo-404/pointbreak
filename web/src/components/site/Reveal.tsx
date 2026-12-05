@@ -11,7 +11,6 @@ export function Reveal({
   y = 16,
   delay = 0,
   each = false,
-  threshold = 0.15,
 }: {
   as?: ElementType;
   className?: string;
@@ -19,7 +18,6 @@ export function Reveal({
   y?: number;
   delay?: number;
   each?: boolean;
-  threshold?: number;
 }) {
   const root = useRef<HTMLElement>(null);
 
@@ -28,7 +26,12 @@ export function Reveal({
     if (!el || prefersReducedMotion()) return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
     const targets = each ? Array.from(el.children) : [el];
-    targets.forEach((t) => ((t as HTMLElement).style.opacity = "0"));
+    const show = () =>
+      targets.forEach((t) => {
+        (t as HTMLElement).style.opacity = "";
+        t.removeAttribute("data-reveal");
+      });
+    targets.forEach((t) => t.setAttribute("data-reveal", ""));
     let anim: ReturnType<typeof animate> | undefined;
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -40,18 +43,18 @@ export function Reveal({
           duration: 700,
           delay: each ? stagger(70, { start: delay }) : delay,
           ease: "outExpo",
-          onComplete: () => targets.forEach((t) => ((t as HTMLElement).style.opacity = "")),
+          onComplete: show,
         });
       },
-      { threshold },
+      { threshold: 0, rootMargin: "0px 0px -10% 0px" },
     );
     io.observe(el);
     return () => {
       io.disconnect();
       anim?.pause();
-      targets.forEach((t) => ((t as HTMLElement).style.opacity = ""));
+      show();
     };
-  }, [y, delay, each, threshold]);
+  }, [y, delay, each]);
 
   return (
     <Tag ref={root} className={className}>

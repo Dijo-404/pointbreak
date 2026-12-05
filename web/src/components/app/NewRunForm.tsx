@@ -26,22 +26,35 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
   const [scope, setScope] = useState<RunScope>("quick");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    if (busy) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
+    const modelId = String(data.get("modelId") ?? "").trim();
+    const maxUsd = Number(data.get("maxUsd"));
+    const problem: [string, string] | null = !name
+      ? ["name", "Enter a run name."]
+      : !modelId
+        ? ["modelId", "Enter an OpenRouter model id."]
+        : !(maxUsd >= 0.1 && maxUsd <= 25)
+          ? ["maxUsd", "Spend cap must be between 0.10 and 25 USD."]
+          : null;
+    setInvalid(problem?.[0] ?? null);
+    if (problem) {
+      setError(problem[1]);
+      form.querySelector<HTMLInputElement>(`[name=${problem[0]}]`)?.focus();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
       const { id } = await api<{ id: string }>("/api/runs", {
         method: "POST",
-        body: JSON.stringify({
-          name: String(data.get("name") ?? "").trim(),
-          modelId: String(data.get("modelId") ?? "").trim(),
-          apiKeyId: String(data.get("apiKeyId") ?? ""),
-          scope,
-          maxUsd: Number(data.get("maxUsd")),
-        }),
+        body: JSON.stringify({ name, modelId, apiKeyId: String(data.get("apiKeyId") ?? ""), scope, maxUsd }),
       });
       router.push(`/app/runs/${id}`);
     } catch (e) {
@@ -63,7 +76,7 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form noValidate onSubmit={onSubmit} className="space-y-6">
       <Field label="OpenRouter key" hint="Only the last four characters are shown.">
         <Select name="apiKeyId" required defaultValue={keys[0].id}>
           {keys.map((key) => (
@@ -75,7 +88,7 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
       </Field>
 
       <Field label="Run name">
-        <Input name="name" required maxLength={80} defaultValue="My first run" />
+        <Input name="name" required maxLength={80} defaultValue="My first run" {...invalidProps(invalid === "name")} />
       </Field>
 
       <Field
@@ -89,6 +102,7 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
           spellCheck={false}
           placeholder="openai/gpt-4o-mini"
           className="font-mono"
+          {...invalidProps(invalid === "modelId")}
         />
       </Field>
 
@@ -127,14 +141,32 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
       </fieldset>
 
       <Field label="Spend cap (USD)" hint="The run stops when spending reaches this amount. Between 0.10 and 25.">
-        <Input name="maxUsd" type="number" min={0.1} max={25} step={0.1} defaultValue={2} required className="tabnum" />
+        <Input
+          name="maxUsd"
+          type="number"
+          min={0.1}
+          max={25}
+          step={0.1}
+          defaultValue={2}
+          required
+          className="tabnum"
+          {...invalidProps(invalid === "maxUsd")}
+        />
       </Field>
 
-      {error ? <Notice tone="bad">{error}</Notice> : null}
+      {error ? (
+        <div id="run-error">
+          <Notice tone="bad">{error}</Notice>
+        </div>
+      ) : null}
 
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" aria-disabled={busy || undefined} className="aria-disabled:opacity-50">
         {busy ? "Starting..." : "Create run"}
       </Button>
     </form>
   );
+}
+
+function invalidProps(on: boolean) {
+  return on ? { "aria-invalid": true, "aria-describedby": "run-error" } : {};
 }

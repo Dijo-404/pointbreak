@@ -13,6 +13,7 @@ import { formatUsd, scopeLabel } from "@/components/app/format";
 import type { ReviewRow, Run, RunSummary, StepResponse } from "@/lib/types";
 
 const CONCURRENCY = 3;
+const REFRESH_MS = 1500;
 const STOP_STATUSES: ReadonlySet<Run["status"]> = new Set(["paused", "failed", "cancelled"]);
 
 type RunState = { run: Run; remaining: string[] };
@@ -26,10 +27,16 @@ export function RunRunner({ runId }: { runId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [pausedByUser, setPausedByUser] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const stopRef = useRef(false);
   const busyRef = useRef(false);
   const barRef = useRef<HTMLDivElement>(null);
   const seeded = useRef(false);
+  const lastFetch = useRef(0);
+  const sent = useRef(0);
+  const shown = useRef(0);
+  const controls = useRef<HTMLDivElement>(null);
+  const ended = useRef(false);
   const ready = run !== null;
   const pct = run && run.n_total > 0 ? Math.round((run.n_done / run.n_total) * 100) : 0;
 
@@ -76,19 +83,30 @@ export function RunRunner({ runId }: { runId: string }) {
 
   const doneCount = run?.n_done ?? 0;
   useEffect(() => {
-    if (running || doneCount === 0) return;
-    let active = true;
-    api<ResultsState>(`/api/runs/${runId}/results`)
-      .then((data) => {
-        if (active) setResults(data);
-      })
-      .catch((e: unknown) => {
-        if (active) setError(errorMessage(e));
-      });
-    return () => {
-      active = false;
-    };
+    if (doneCount === 0) return;
+    const wait = running ? Math.max(0, lastFetch.current + REFRESH_MS - Date.now()) : 0;
+    const timer = window.setTimeout(() => {
+      lastFetch.current = Date.now();
+      const seq = ++sent.current;
+      api<ResultsState>(`/api/runs/${runId}/results`)
+        .then((data) => {
+          if (seq < shown.current) return;
+          shown.current = seq;
+          setResults(data);
+        })
+        .catch((e: unknown) => {
+          if (seq >= shown.current) setError(errorMessage(e));
+        });
+    }, wait);
+    return () => window.clearTimeout(timer);
   }, [running, doneCount, runId]);
+
+  useEffect(() => {
+    if (running || !ended.current) return;
+    ended.current = false;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    controls.current?.querySelector<HTMLElement>("a, button")?.focus();
+  }, [running, run]);
 
   async function start() {
     if (busyRef.current) return;
@@ -129,18 +147,23 @@ export function RunRunner({ runId }: { runId: string }) {
 
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
     busyRef.current = false;
+    ended.current = true;
     setRunning(false);
     await load();
   }
 
   async function cancel() {
+    if (cancelling) return;
     if (!window.confirm("Cancel this run? Tasks that have not finished will not run.")) return;
+    setCancelling(true);
     stopRef.current = true;
     try {
       await api(`/api/runs/${runId}/cancel`, { method: "POST" });
       await load();
     } catch (e) {
       setError(errorMessage(e));
+    } finally {
+      setCancelling(false);
     }
   }
 
@@ -178,57 +201,50 @@ export function RunRunner({ runId }: { runId: string }) {
           </Notice>
         ) : null}
         {run.status === "cancelled" ? <Notice>This run was cancelled.</Notice> : null}
-        {stalled ? (
-          <Notice>
-            {pausedByUser
-              ? "Paused. Resume run to continue."
-              : "This run stopped when its tab closed. Resume run to continue."}
-          </Notice>
-        ) : null}
 
         <Card className="p-6">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="grid gap-6 sm:grid-cols-2 sm:gap-12">
-              <div>
-                <Eyebrow>Tasks done</Eyebrow>
-                <p className="tabnum font-display mt-2 text-4xl">
-                  <Reel value={String(run.n_done)} />
-                  <span className="text-mute"> of {total}</span>
-                </p>
-              </div>
-              <div>
-                <Eyebrow>Spend vs cap</Eyebrow>
-                <p className="tabnum font-display mt-2 text-4xl">
-                  <Tween value={run.spent_usd} format={formatUsd} />
-                  <span className="text-mute"> of {formatUsd(run.max_usd)}</span>
-                </p>
-              </div>
+          <div className="grid gap-6 sm:grid-cols-2 sm:gap-12">
+            <div>
+              <Eyebrow>Tasks done</Eyebrow>
+              <p className="tabnum font-display mt-2 text-4xl">
+                <Reel value={String(run.n_done)} />
+                <span className="text-mute"> of {total}</span>
+              </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              {running ? (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    stopRef.current = true;
-                    setPausedByUser(true);
-                  }}
-                >
-                  Pause
-                </Button>
-              ) : canRun ? (
-                <Button onClick={start}>{run.n_done === 0 ? "Start run" : "Resume run"}</Button>
-              ) : null}
-              {!running && !isTerminal && run.status !== "done" ? (
-                <Button variant="secondary" onClick={cancel}>
-                  Cancel run
-                </Button>
-              ) : null}
-              {run.n_done > 0 ? (
-                <ButtonLink href={`/app/runs/${runId}/report`} variant="secondary">
-                  Generate report
-                </ButtonLink>
-              ) : null}
+            <div>
+              <Eyebrow>Spend vs cap</Eyebrow>
+              <p className="tabnum font-display mt-2 text-4xl">
+                <Tween value={run.spent_usd} format={formatUsd} />
+                <span className="text-mute"> of {formatUsd(run.max_usd)}</span>
+              </p>
             </div>
+          </div>
+          <div ref={controls} className="mt-6 flex flex-wrap gap-3">
+            {running ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  stopRef.current = true;
+                  setPausedByUser(true);
+                }}
+              >
+                Pause
+              </Button>
+            ) : canRun ? (
+              <Button onClick={start} disabled={cancelling}>
+                {run.n_done === 0 ? "Start run" : "Resume run"}
+              </Button>
+            ) : null}
+            {!isTerminal && run.status !== "done" ? (
+              <Button variant="secondary" onClick={cancel} disabled={cancelling}>
+                {cancelling ? "Cancelling..." : "Cancel run"}
+              </Button>
+            ) : null}
+            {run.n_done > 0 ? (
+              <ButtonLink href={`/app/runs/${runId}/report`} variant="secondary">
+                Generate report
+              </ButtonLink>
+            ) : null}
           </div>
 
           <div
@@ -244,8 +260,14 @@ export function RunRunner({ runId }: { runId: string }) {
 
           {running ? (
             <p className="mt-4 text-sm text-mute">
-              Running in this tab. Keep it open. Finished tasks are saved on the server, so a refresh picks up where
-              it left off.
+              Running in this tab. Keep it open. Finished tasks are saved on the server. If the tab closes or reloads,
+              the run pauses and Resume run continues it.
+            </p>
+          ) : stalled ? (
+            <p className="mt-4 text-sm text-mute">
+              {pausedByUser
+                ? "Paused. Resume run to continue."
+                : "This run stopped when its tab closed. Resume run to continue."}
             </p>
           ) : null}
         </Card>
@@ -275,7 +297,7 @@ export function RunRunner({ runId }: { runId: string }) {
             <>
               {remaining.length > 0 ? (
                 <Notice>
-                  Partial results: {run.n_done} of {total} tasks finished so far.
+                  Partial results: {results.rows.length} of {total} tasks finished so far.
                 </Notice>
               ) : null}
               <RunResults rows={results.rows} summary={results.summary} />

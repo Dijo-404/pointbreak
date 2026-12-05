@@ -29,18 +29,18 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
         <div className="flex items-center justify-self-end gap-2 sm:gap-4">
           <PaletteKey />
           {signedIn ? (
-            <ButtonLink href="/app" className="h-10">
+            <ButtonLink href="/app" className="h-10 shrink-0 whitespace-nowrap">
               Open app
             </ButtonLink>
           ) : (
             <>
               <Link
                 href="/login"
-                className={`hidden min-h-10 items-center rounded-full px-2 text-sm text-mute transition-colors hover:text-ink sm:inline-flex ${focus}`}
+                className={`hidden min-h-10 items-center whitespace-nowrap rounded-full px-2 text-sm text-mute transition-colors hover:text-ink sm:inline-flex md:hidden lg:inline-flex ${focus}`}
               >
                 Sign in
               </Link>
-              <ButtonLink href="/signup" className="h-10">
+              <ButtonLink href="/signup" className="h-10 shrink-0 whitespace-nowrap">
                 Run your model
               </ButtonLink>
             </>

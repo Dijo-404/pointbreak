@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const introScript = `(function(){var d=document.documentElement;try{if(location.pathname==="/"&&!sessionStorage.getItem("pb-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="on";setTimeout(function(){if(d.dataset.intro==="on"||d.dataset.intro==="reveal")d.dataset.intro="done"},6500)}}catch(e){}})()`;
+const introScript = `(function(){var d=document.documentElement;try{if(location.pathname==="/"&&!sessionStorage.getItem("pb-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="on";setTimeout(function(){if(d.dataset.intro==="on"&&!d.dataset.introRun)d.dataset.intro="done"},1200)}}catch(e){}})()`;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const signedIn = Boolean(await getUser());
@@ -42,6 +42,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <a
+          href="#main"
+          className="sr-only rounded-md bg-ink px-3 py-2 text-sm text-paper focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100]"
+        >
+          Skip to content
+        </a>
         <SmoothScroll />
         {children}
         <Pointer />

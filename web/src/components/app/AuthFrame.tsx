@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Card, Logo } from "@/components/ui";
 import { Stagger } from "@/components/app/Enter";
 
-const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink";
+const focus = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 const specs: Array<[string, string]> = [
   ["Quick run", "12 tasks, a few minutes"],
@@ -15,8 +15,8 @@ const specs: Array<[string, string]> = [
 
 export function AuthFrame({ title, footer, children }: { title: string; footer: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-1 items-center px-4 py-12 sm:px-6 lg:py-20">
-      <div className="mx-auto grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
+    <div className="flex flex-1 items-start px-4 py-12 sm:px-6 lg:py-20">
+      <div className="mx-auto grid w-full max-w-5xl items-start gap-12 lg:grid-cols-2 lg:gap-20">
         <section className="hidden lg:block">
           <Link href="/" aria-label="Pointbreak home" className={`text-[15px] ${focus}`}>
             <Logo />
@@ -36,7 +36,7 @@ export function AuthFrame({ title, footer, children }: { title: string; footer: 
         </section>
 
         <div className="w-full max-w-md justify-self-center lg:justify-self-end">
-          <Link href="/" aria-label="Pointbreak home" className={`mb-8 block text-[15px] lg:hidden ${focus}`}>
+          <Link href="/" aria-label="Pointbreak home" className={`mb-8 flex min-h-10 w-fit items-center text-[15px] lg:hidden ${focus}`}>
             <Logo />
           </Link>
           <Card className="p-6 sm:p-8">

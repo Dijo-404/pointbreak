@@ -33,11 +33,11 @@ const toc = [
   { id: "offline", label: "Reproduce offline" },
 ];
 
-const h2 = "font-display text-2xl tracking-tight scroll-mt-30 sm:scroll-mt-24";
+const h2 = "font-display text-2xl tracking-tight";
 
 function Section({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-30 sm:scroll-mt-24">
+    <section id={id}>
       <Reveal>{children}</Reveal>
     </section>
   );
@@ -54,7 +54,7 @@ export default async function DocsPage() {
   return (
     <>
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl px-4 py-10">
+      <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-6xl px-4 py-10 outline-none">
         <header className="mb-10 space-y-4">
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Docs</h1>
           <p className="max-w-2xl text-base leading-relaxed">
@@ -98,14 +98,14 @@ export default async function DocsPage() {
               <ScrambleTitle className={h2}>The three dials</ScrambleTitle>
               <ul className={list}>
                 <li>
-                  <strong>Pipe count</strong> runs from {r.nPipes[0]} to {r.nPipes[1]} pipes in the network.
+                  <strong className="font-medium">Pipe count</strong> runs from {r.nPipes[0]} to {r.nPipes[1]} pipes in the network.
                 </li>
                 <li>
-                  <strong>Crossing rate</strong> is how often two pipes cross without a joint, from {r.crossingRate[0]} to{" "}
+                  <strong className="font-medium">Crossing rate</strong> is how often two pipes cross without a joint, from {r.crossingRate[0]} to{" "}
                   {r.crossingRate[1]}. A crossing can look like a joint, so the picture is ambiguous on purpose.
                 </li>
                 <li>
-                  <strong>Degradation</strong> is how much the image is blurred and noised, from {r.degradation[0]} (clean)
+                  <strong className="font-medium">Degradation</strong> is how much the image is blurred and noised, from {r.degradation[0]} (clean)
                   to {r.degradation[1]} (full).
                 </li>
               </ul>
@@ -135,7 +135,7 @@ export default async function DocsPage() {
             <Section id="tiers">
               <ScrambleTitle className={h2}>Tiers and twins</ScrambleTitle>
               <p className={p}>
-                Tasks are sorted by the reference models&apos; predicted accuracy. Easy tasks have a predicted accuracy of{" "}
+                Tasks are sorted by the reference model&apos;s (Luna) predicted accuracy. Easy tasks have a predicted accuracy of{" "}
                 {t.easyMin} or higher. Frontier tasks fall between {t.frontierLow} and {t.frontierHigh}. Beyond tasks are{" "}
                 {t.beyondMax} or lower.
               </p>
@@ -198,7 +198,7 @@ export default async function DocsPage() {
                 <dd className="tabnum">{meta.seed}</dd>
               </dl>
               <p className="mt-4 text-sm text-mute">Suggested citation:</p>
-              <pre data-lenis-prevent className="mt-2 overflow-x-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-line bg-card p-4 font-mono text-xs">
+              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap wrap-break-word rounded-lg border border-line bg-card p-4 font-mono text-xs">
                 {citation}
               </pre>
               <div className="mt-4">
@@ -212,15 +212,15 @@ export default async function DocsPage() {
               <ScrambleTitle className={h2}>How to run your model</ScrambleTitle>
               <ol className="mt-3 list-decimal space-y-3 pl-5">
                 <li>
-                  <strong>Add a key.</strong> Paste an OpenRouter API key on the keys page. It is checked before it is
+                  <strong className="font-medium">Add a key.</strong> Paste an OpenRouter API key on the keys page. It is checked before it is
                   saved.
                 </li>
                 <li>
-                  <strong>Pick a model and a scope.</strong> Choose a model, the quick scope (12 tasks) or the full scope
+                  <strong className="font-medium">Pick a model and a scope.</strong> Choose a model, the quick scope (12 tasks) or the full scope
                   (80 tasks), and a spend cap between $0.10 and $25.
                 </li>
                 <li>
-                  <strong>Start and review.</strong> Watch the run finish live, then review each task with its image,
+                  <strong className="font-medium">Start and review.</strong> Watch the run finish live, then review each task with its image,
                   the answer and the reference.
                 </li>
               </ol>
@@ -250,7 +250,7 @@ export default async function DocsPage() {
               <ScrambleTitle className={h2}>Limitations</ScrambleTitle>
               <ul className={list}>
                 <li>Parse failures count as wrong.</li>
-                <li>The benchmark has one task family and two reference models.</li>
+                <li>The benchmark has one task family, two evaluated models and one reference model for tiering.</li>
                 <li>Scenes above 48 pipes are not stable against earlier generator versions.</li>
                 <li>Some pointbreak intervals overlap, so they are estimates, not measured thresholds.</li>
                 <li>Model-written text, such as failure summaries, has not yet been checked by a person.</li>
@@ -263,7 +263,7 @@ export default async function DocsPage() {
                 Reproduce the offline run in a container with no network access. Build the image, then run it with
                 networking turned off:
               </p>
-              <pre data-lenis-prevent className="mt-3 overflow-x-auto rounded-lg border border-line bg-card p-4 font-mono text-sm">
+              <pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-card p-4 font-mono text-sm">
                 {`docker build -t pointbreak .
 docker run --rm --network none pointbreak`}
               </pre>

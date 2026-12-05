@@ -231,6 +231,7 @@ const CSS =
   "h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem;border-bottom:1px solid #ccc}h3{font-size:1rem}" +
   "table{border-collapse:collapse;width:100%;font-size:0.9rem;margin:0.5rem 0}" +
   "th,td{border:1px solid #ccc;padding:0.3rem 0.5rem;text-align:left;vertical-align:top}" +
+  "li,td{overflow-wrap:anywhere}" +
   "@media print{body{margin:0;max-width:none}section{break-inside:avoid}}";
 
 function blockHtml(b: Block): string {

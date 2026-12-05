@@ -15,7 +15,7 @@ const tiers = [
 const twins = [
   { label: "Both right", n: 9, tone: "bg-good" },
   { label: "Main only", n: 4, tone: "bg-warn" },
-  { label: "Twin only", n: 3, tone: "bg-luna" },
+  { label: "Twin only", n: 3, tone: "bg-mute" },
   { label: "Both wrong", n: 4, tone: "bg-bad" },
 ];
 
@@ -87,7 +87,10 @@ export function ProductPanel() {
           <dl className="tabnum grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-mute sm:grid-cols-4">
             {twins.map((t) => (
               <div key={t.label} className="flex justify-between gap-2">
-                <dt>{t.label}</dt>
+                <dt className="flex items-center gap-1.5">
+                  <span aria-hidden="true" className={cx("size-2 rounded-full", t.tone)} />
+                  {t.label}
+                </dt>
                 <dd className="text-ink">{t.n}</dd>
               </div>
             ))}

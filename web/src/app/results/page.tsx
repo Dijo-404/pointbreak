@@ -148,7 +148,7 @@ export default async function ResultsPage() {
   return (
     <>
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-10 px-4 py-10">
+      <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-6xl space-y-10 px-4 py-10 outline-none">
         <header className="space-y-4">
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Results</h1>
           <p className="max-w-2xl text-base leading-relaxed">
@@ -188,7 +188,7 @@ export default async function ResultsPage() {
           <Contents items={sections} label="Contents" />
 
           <div className="min-w-0 space-y-16">
-            <section id="ledger" aria-labelledby="ledger-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="ledger" aria-labelledby="ledger-title" className="space-y-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="space-y-2">
                   <ScrambleTitle id="ledger-title" className="font-display text-2xl">Results ledger</ScrambleTitle>
@@ -196,7 +196,7 @@ export default async function ResultsPage() {
                     One row per headline measurement. Evidence says how much stands behind each number: estimated
                     values are fitted curves, measured values are counts and checks, predicted values are set in the
                     benchmark design. See{" "}
-                    <Link href="/docs#evidence" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                    <Link href="/docs#evidence" className="py-3 text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                       how the labels are read
                     </Link>
                     .
@@ -207,7 +207,7 @@ export default async function ResultsPage() {
               <LedgerTable rows={ledger} />
             </section>
 
-            <section id="headline" aria-labelledby="headline-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="headline" aria-labelledby="headline-title" className="space-y-5">
               <ScrambleTitle id="headline-title" className="font-display text-2xl">Headline pointbreaks</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">
                 The pointbreak is the pipe count where each model&apos;s fitted accuracy drops to 50 percent, at a
@@ -220,7 +220,7 @@ export default async function ResultsPage() {
               </ChartDownload>
             </section>
 
-            <section id="coefficients" aria-labelledby="coef-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="coefficients" aria-labelledby="coef-title" className="space-y-5">
               <ScrambleTitle id="coef-title" className="font-display text-2xl">Fitted coefficients with 95% intervals</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">
                 Only pipe count shows an effect. Crossing and degradation include zero in their 95% intervals, so
@@ -241,7 +241,7 @@ export default async function ResultsPage() {
               </div>
             </section>
 
-            <section id="pilot" aria-labelledby="pilot-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="pilot" aria-labelledby="pilot-title" className="space-y-5">
               <ScrambleTitle id="pilot-title" className="font-display text-2xl">Pilot</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">
                 A small early check with 5 easy and 5 hard tasks per model. It is too small to read on its own. It
@@ -278,7 +278,7 @@ export default async function ResultsPage() {
               </ScrollBox>
             </section>
 
-            <section id="ablation" aria-labelledby="ablation-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="ablation" aria-labelledby="ablation-title" className="space-y-5">
               <ScrambleTitle id="ablation-title" className="font-display text-2xl">Ablation: image, text and code</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">
                 Each arm has n=30 tasks. The two image arms overlap: Haiku {pct(ab.vision.haiku.accuracy)} and Luna{" "}
@@ -293,11 +293,11 @@ export default async function ResultsPage() {
               </Card>
             </section>
 
-            <section id="attribution" aria-labelledby="attr-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="attribution" aria-labelledby="attr-title" className="space-y-5">
               <ScrambleTitle id="attr-title" className="font-display text-2xl">Failure attribution</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">
-                Counts of wrong answers, by the failure class a reviewer assigned. The exclusive classes add up to each
-                model&apos;s wrong answers. The consistent-with block is not exclusive: one failure can match several
+                Counts of wrong answers, by the failure class a fixed rule assigns. The exclusive classes add up to each
+                model&apos;s wrong answers that parsed (parse failures are counted separately). The consistent-with block is not exclusive: one failure can match several
                 classes.
               </p>
               <div className="grid gap-4 md:grid-cols-2">
@@ -348,7 +348,7 @@ export default async function ResultsPage() {
               </div>
             </section>
 
-            <section id="phrasing" aria-labelledby="phrasing-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="phrasing" aria-labelledby="phrasing-title" className="space-y-5">
               <ScrambleTitle id="phrasing-title" className="font-display text-2xl">Phrasing test: formal and casual</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">
                 The same tasks were asked in a formal and a casual wording, with n=30. Gap is formal minus casual. Neither
@@ -390,7 +390,7 @@ export default async function ResultsPage() {
               </ScrollBox>
             </section>
 
-            <section id="validators" aria-labelledby="validators-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="validators" aria-labelledby="validators-title" className="space-y-5">
               <ScrambleTitle id="validators-title" className="font-display text-2xl">Validators</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">Checks run on the benchmark before and during the main run.</p>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -418,7 +418,7 @@ export default async function ResultsPage() {
               </div>
             </section>
 
-            <section id="calibration" aria-labelledby="cal-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="calibration" aria-labelledby="cal-title" className="space-y-5">
               <ScrambleTitle id="cal-title" className="font-display text-2xl">Calibration</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">
                 Brier score on {results.calibration.haiku.n} scenes per model. Lower is better. This sample is small, so
@@ -437,7 +437,7 @@ export default async function ResultsPage() {
               />
             </section>
 
-            <section id="provenance" aria-labelledby="prov-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="provenance" aria-labelledby="prov-title" className="space-y-5">
               <ScrambleTitle id="prov-title" className="font-display text-2xl">Benchmark provenance</ScrambleTitle>
               <Card>
                 <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
@@ -461,7 +461,7 @@ export default async function ResultsPage() {
               </div>
             </section>
 
-            <section id="limitations" aria-labelledby="lim-title" className="scroll-mt-30 sm:scroll-mt-24 space-y-5">
+            <section id="limitations" aria-labelledby="lim-title" className="space-y-5">
               <ScrambleTitle id="lim-title" className="font-display text-2xl">Limitations</ScrambleTitle>
               <ul className="list-disc space-y-2 pl-5 text-sm">
                 <li>Parse failures count as wrong: {m.haiku.parse_fail} for Haiku and {m.luna.parse_fail} for Luna.</li>

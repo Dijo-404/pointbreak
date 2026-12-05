@@ -13,9 +13,6 @@ export type IntervalRow = {
   text: string;
 };
 
-const W = 480;
-const PAD = 12;
-
 export function IntervalChart({
   rows,
   min,
@@ -32,7 +29,7 @@ export function IntervalChart({
   bars?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const x = (v: number) => PAD + ((v - min) / (max - min)) * (W - 2 * PAD);
+  const x = (v: number) => `${((v - min) / (max - min)) * 100}%`;
 
   useEffect(() => {
     const el = root.current;
@@ -80,37 +77,39 @@ export function IntervalChart({
             {r.label}
             <span className="tabnum block text-xs text-mute">{r.text}</span>
           </div>
-          <svg data-plot viewBox={`0 0 ${W} 28`} className="h-7 w-full text-mute" role="img" aria-label={`${r.label}: ${r.text}`}>
-            {zero ? <line x1={x(0)} x2={x(0)} y1={0} y2={28} stroke="currentColor" strokeDasharray="3 3" /> : null}
-            {bars ? (
-              <rect
-                data-bar
-                x={x(min)}
-                y={6}
-                width={x(r.value) - x(min)}
-                height={16}
-                style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "0 50%" }}
-                fillOpacity={0.2}
-              />
-            ) : null}
-            <g style={{ stroke: r.color }} strokeWidth={2}>
-              <line data-whisker x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} />
-              <line data-whisker x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} />
-              <line data-whisker x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} />
-            </g>
-            <circle data-dot cx={x(r.value)} cy={14} r={4} style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "center" }} />
-          </svg>
+          <div className="px-3">
+            <svg data-plot className="block h-7 w-full overflow-visible text-mute" role="img" aria-label={`${r.label}: ${r.text}`}>
+              {zero ? <line x1={x(0)} x2={x(0)} y1={0} y2={28} stroke="currentColor" strokeDasharray="3 3" /> : null}
+              {bars ? (
+                <rect
+                  data-bar
+                  x={0}
+                  y={6}
+                  width={x(r.value)}
+                  height={16}
+                  style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "0 50%" }}
+                  fillOpacity={0.2}
+                />
+              ) : null}
+              <g style={{ stroke: r.color }} strokeWidth={2}>
+                <line data-whisker x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} />
+                <line data-whisker x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} />
+                <line data-whisker x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} />
+              </g>
+              <circle data-dot cx={x(r.value)} cy={14} r={4} style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "center" }} />
+            </svg>
+          </div>
         </div>
       ))}
       <div className="grid grid-cols-[8.5rem_1fr] gap-3 sm:grid-cols-[12rem_1fr]">
         <span />
-        <div className="relative h-5 text-xs text-mute" aria-hidden="true">
+        <div className="relative mx-3 h-5 text-xs text-mute" aria-hidden="true">
           {ticks.map((t) => (
             <span
               key={t.value}
               data-tick
               className="tabnum absolute top-0 -translate-x-1/2"
-              style={{ left: `${((PAD + ((t.value - min) / (max - min)) * (W - 2 * PAD)) / W) * 100}%` }}
+              style={{ left: x(t.value) }}
             >
               {t.label}
             </span>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { animate, createTimeline, spring, svg, utils } from "animejs";
 import { cx } from "@/components/ui";
 import { useReducedMotion } from "@/components/site/useReducedMotion";
-import { canHover, clamp, lerp } from "@/lib/motion";
+import { canHover, clamp, lerp, prefersReducedMotion } from "@/lib/motion";
 import type { ChartFit, Pb } from "./fits";
 
 const L = 48;
@@ -46,6 +46,15 @@ function at(f: ChartFit, m: number): Pb {
   };
 }
 
+// Curve height under the left edge of an end label, so the falling line stays below the text.
+function endY(g: ReturnType<typeof frame>, f: ChartFit, m: number) {
+  const left = HI - (6 + f.name.length * 7) / ((g.W - L - R) / (HI - LO));
+  return g.Y(prob(f.coef, left, m)) - 6;
+}
+
+const nudge = (f: ChartFit) => (f.key === "haiku" ? 10 : -10);
+const knock = { stroke: "var(--card)", strokeWidth: 4, paintOrder: "stroke", strokeLinejoin: "round" } as const;
+
 // Time fraction at which inOutQuad reaches a given progress, to time markers with the head.
 function quadTime(p: number) {
   return p < 0.5 ? Math.sqrt(p / 2) : 1 - Math.sqrt((1 - p) / 2);
@@ -76,8 +85,10 @@ export function PointbreakPanel({
   const wrap = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [W, setW] = useState(720);
-  const { H, X, Y, curve } = frame(W);
+  const g = frame(W);
+  const { H, X, Y, curve } = g;
   const geo = useRef(frame(720));
+  const hover = useRef<() => void>(() => {});
 
   useLayoutEffect(() => {
     const el = wrap.current;
@@ -104,10 +115,10 @@ export function PointbreakPanel({
       band?.setAttribute("x", String(X(p.lo)));
       band?.setAttribute("width", String(X(p.hi) - X(p.lo)));
       q(`pb-${f.key}`)?.setAttribute("cx", String(X(p.value)));
-      q(`pbt-${f.key}`)?.setAttribute("x", String(X(p.value)));
+      q(`pbt-${f.key}`)?.setAttribute("x", String(X(p.value) + nudge(f)));
       const pbv = q(`pbv-${f.key}`);
-      if (pbv) pbv.textContent = p.value.toFixed(0);
-      q(`end-${f.key}`)?.setAttribute("y", String(Y(prob(f.coef, HI, m)) - 8));
+      if (pbv) pbv.textContent = p.value.toFixed(1);
+      q(`end-${f.key}`)?.setAttribute("y", String(endY(geo.current, f, m)));
     }
     const ride = q("ride");
     if (ride) {
@@ -116,10 +127,11 @@ export function PointbreakPanel({
       ride.setAttribute("cy", String(Y(prob(haiku.coef, reach, m))));
       ride.style.opacity = v > 0 ? "1" : "0";
     }
+    hover.current();
   }, [fits, haiku]);
 
   useLayoutEffect(() => {
-    if (!running) return;
+    if (!running || prefersReducedMotion()) return;
     const { X, Y } = geo.current;
     const q = (k: string) => wrap.current?.querySelector<SVGElement>(`[data-k="${k}"]`) ?? undefined;
     head.current.v = 0;
@@ -145,8 +157,12 @@ export function PointbreakPanel({
       tl.add(label, { opacity: 1, duration: 400, ease: "outQuad" }, mark + 120);
     });
     tl.add(head.current, { v: 1, duration: DRAW, ease: "inOutQuad", onUpdate: paint }, 0);
+    svgRef.current?.removeAttribute("data-draw");
+    const h = head.current;
     return () => {
-      tl.pause();
+      tl.complete();
+      h.v = 1;
+      paint();
     };
   }, [running, fits, haiku, paint]);
 
@@ -184,7 +200,7 @@ export function PointbreakPanel({
     const write = () => {
       raf = 0;
       if (!ev) return;
-      const { W, X, Y } = geo.current;
+      const { W, H, X, Y } = geo.current;
       const sr = svgEl.getBoundingClientRect();
       const br = box.getBoundingClientRect();
       const sx = ((ev.clientX - sr.left) / sr.width) * W;
@@ -214,10 +230,23 @@ export function PointbreakPanel({
       if (headEl) headEl.textContent = `${n} pipes`;
       const tag = q("tag");
       if (!tag) return;
-      const br2 = ev.clientX - br.left;
-      let x = br2 + 14;
-      if (x + tag.offsetWidth > box.clientWidth) x = br2 - tag.offsetWidth - 14;
-      tag.style.transform = `translate3d(${x}px, ${ev.clientY - br.top + 14}px, 0)`;
+      const px = ev.clientX - br.left;
+      const py = ev.clientY - br.top;
+      const tw = tag.offsetWidth;
+      const th = tag.offsetHeight;
+      let x = px + 14;
+      if (x + tw > box.clientWidth) x = px - tw - 14;
+      const k = sr.height / H;
+      const top = sr.top - br.top + T * k;
+      const bottom = sr.top - br.top + (H - B) * k - th;
+      const below = clamp(py + 14, top, bottom);
+      const above = clamp(py - th - 14, top, bottom);
+      const marks = fits.flatMap((f) => q(`pbt-${f.key}`)?.getBoundingClientRect() ?? []);
+      const clear = (y: number) =>
+        !marks.some((r) => x < r.right - br.left && x + tw > r.left - br.left && y < r.bottom - br.top && y + th > r.top - br.top);
+      const order = py > (top + bottom + th) / 2 ? [above, below] : [below, above];
+      const y = order.find(clear) ?? order[0];
+      tag.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       tag.style.opacity = "1";
     };
 
@@ -230,9 +259,13 @@ export function PointbreakPanel({
       ev = null;
       hide();
     };
+    hover.current = () => {
+      if (ev) write();
+    };
     box.addEventListener("pointermove", move);
     box.addEventListener("pointerleave", leave);
     return () => {
+      hover.current = () => {};
       cancelAnimationFrame(raf);
       box.removeEventListener("pointermove", move);
       box.removeEventListener("pointerleave", leave);
@@ -242,14 +275,14 @@ export function PointbreakPanel({
   const m0 = start;
   const pbOf = (f: ChartFit): Pb => (degraded ? f.full : f.clean);
   const label = `Fitted accuracy against pipe count with ${degraded ? "full degradation" : "clean renders"}. ${fits
-    .map((f) => `${f.name} reaches 50 percent at ${pbOf(f).value.toFixed(0)} pipes`)
+    .map((f) => `${f.name} reaches 50 percent at ${pbOf(f).value.toFixed(1)} pipes`)
     .join(". ")}.`;
   const hb0 = at(haiku, m0).value;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Image condition" className="inline-flex rounded-lg border border-line bg-card p-0.5 text-sm">
+        <div role="group" aria-label="Image condition" data-no-lens className="inline-flex rounded-lg border border-line bg-card p-0.5 text-sm">
           {[
             { value: true, text: "Full degradation" },
             { value: false, text: "Clean render" },
@@ -279,7 +312,7 @@ export function PointbreakPanel({
       </div>
 
       <div ref={wrap} className="relative">
-        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
+        <svg ref={svgRef} data-draw={play ? "" : undefined} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
           {[0, 0.25, 0.5, 0.75, 1].map((p) => (
             <g key={p}>
               <line
@@ -346,13 +379,13 @@ export function PointbreakPanel({
                 />
                 <text
                   data-k={`pbt-${f.key}`}
-                  x={X(p.value)}
-                  y={Y(0.5) + (above ? -16 : 26)}
-                  textAnchor="middle"
+                  x={X(p.value) + nudge(f)}
+                  y={Y(0.5) + (above ? -12 : 20)}
+                  textAnchor={above ? "start" : "end"}
                   className="text-[13px] font-medium tabnum"
-                  style={{ fill: f.color }}
+                  style={{ ...knock, fill: f.color }}
                 >
-                  {f.name} <tspan data-k={`pbv-${f.key}`}>{p.value.toFixed(0)}</tspan>
+                  {f.name} <tspan data-k={`pbv-${f.key}`}>{p.value.toFixed(1)}</tspan>
                 </text>
               </g>
             );
@@ -363,10 +396,10 @@ export function PointbreakPanel({
               key={`end-${f.key}`}
               data-k={`end-${f.key}`}
               x={X(HI) - 6}
-              y={Y(prob(f.coef, HI, m0)) - 8}
+              y={endY(g, f, m0)}
               textAnchor="end"
               className="text-[12px]"
-              style={{ fill: f.color }}
+              style={{ ...knock, fill: f.color }}
             >
               {f.name}
             </text>
@@ -416,9 +449,9 @@ export function PointbreakPanel({
       </div>
 
       <p className="text-sm text-mute">
-        Fitted accuracy with 30% of pipes crossing. Bands are 95% intervals on each pointbreak. The Haiku and Luna
-        intervals overlap, and so do the clean and degraded intervals, so neither the model gap nor the degradation
-        effect is confirmed.
+        Fitted accuracy with 30% of pipes crossing. Bands are 95% intervals on each pointbreak. Each model&apos;s clean
+        and degraded intervals overlap, and the two models overlap under the same condition. Haiku clean and Luna
+        degraded do not.
       </p>
 
       {variant === "full" ? (

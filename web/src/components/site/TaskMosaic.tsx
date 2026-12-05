@@ -23,7 +23,9 @@ export function TaskMosaic({ tasks }: { tasks: MosaicTask[] }) {
     const ul = grid.current;
     if (!ul || prefersReducedMotion() || ul.getBoundingClientRect().top < window.innerHeight * 0.92) return;
     const items = Array.from(ul.children);
-    utils.set(items, { opacity: 0, scale: 0.94 });
+    const show = () => items.forEach((t) => t.removeAttribute("data-reveal"));
+    items.forEach((t) => t.setAttribute("data-reveal", ""));
+    utils.set(items, { scale: 0.94 });
     let anim: ReturnType<typeof animate> | undefined;
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -36,6 +38,7 @@ export function TaskMosaic({ tasks }: { tasks: MosaicTask[] }) {
           duration: 600,
           ease: "outExpo",
           delay: stagger(24, { grid: [cols, Math.ceil(items.length / cols)], from: "center" }),
+          onComplete: show,
         });
       },
       { threshold: 0.2 },
@@ -44,6 +47,7 @@ export function TaskMosaic({ tasks }: { tasks: MosaicTask[] }) {
     return () => {
       io.disconnect();
       anim?.pause();
+      show();
     };
   }, []);
 

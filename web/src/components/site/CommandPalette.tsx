@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { animate } from "animejs";
 import { prefersReducedMotion } from "@/lib/motion";
-import { stopScroll } from "@/lib/scroll";
+import { go, stopScroll } from "@/lib/scroll";
 
 export type Command = { id: string; group: string; label: string; hint?: string; href?: string; keywords?: string };
 
@@ -24,9 +24,9 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     const q = query.trim().toLowerCase();
     if (!q) return commands;
     const hay = (c: Command) => `${c.label} ${c.hint ?? ""} ${c.group} ${c.keywords ?? ""}`.toLowerCase();
-    return commands
-      .filter((c) => hay(c).includes(q))
-      .sort((a, b) => Number(b.label.toLowerCase().startsWith(q)) - Number(a.label.toLowerCase().startsWith(q)));
+    const groups = [...new Set(commands.map((c) => c.group))];
+    const rank = (c: Command) => groups.indexOf(c.group) * 2 + Number(!c.label.toLowerCase().startsWith(q));
+    return commands.filter((c) => hay(c).includes(q)).sort((a, b) => rank(a) - rank(b));
   }, [commands, query]);
 
   const show = useCallback(() => {
@@ -43,13 +43,14 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     }
   }, []);
 
-  const hide = useCallback(() => {
+  const hide = useCallback((then?: () => void) => {
     const el = dialog.current;
     if (!el?.open) return;
     const done = () => {
       el.close();
       setOpen(false);
       stopScroll(false);
+      then?.();
     };
     if (prefersReducedMotion() || !panel.current) return done();
     animate(panel.current, { opacity: 0, translateY: -8, scale: 0.99, duration: 160, ease: "outQuad", onComplete: done });
@@ -88,11 +89,23 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
     list.current?.querySelector(`[data-i="${index}"]`)?.scrollIntoView({ block: "nearest" });
   }, [index]);
 
+  const jump = (href: string) => {
+    const [path, id] = href.split("#");
+    if (!id) return router.push(href);
+    if (path === window.location.pathname) return go(id);
+    router.push(path);
+    const start = performance.now();
+    const wait = () => {
+      if (window.location.pathname === path && document.getElementById(id)) go(id);
+      else if (performance.now() - start < 3000) requestAnimationFrame(wait);
+    };
+    requestAnimationFrame(wait);
+  };
+
   const run = (c?: Command) => {
     if (!c?.href) return;
-    hide();
     const href = c.href;
-    setTimeout(() => (/^https?:/.test(href) ? window.open(href, "_blank", "noopener") : router.push(href)), 120);
+    hide(() => (/^https?:/.test(href) ? window.open(href, "_blank", "noopener") : jump(href)));
   };
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -128,31 +141,41 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           ref={panel}
           className="overflow-hidden rounded-xl border border-line-strong bg-card shadow-[0_24px_60px_-24px_rgba(0,0,0,0.8)]"
         >
-          <label className="flex items-center gap-3 border-b border-line px-4">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-faint" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <span className="sr-only">Search pages, results and tasks</span>
-            <input
-              ref={input}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setIndex(0);
-              }}
-              onKeyDown={onKey}
-              placeholder="Search pages, results and tasks"
-              role="combobox"
-              aria-expanded="true"
-              aria-controls="palette-list"
-              aria-activedescendant={results[index] ? `cmd-${index}` : undefined}
-              autoComplete="off"
-              spellCheck={false}
-              className="h-12 w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
-            />
-            <kbd className={kbd}>Esc</kbd>
-          </label>
+          <div className="flex items-center gap-3 border-b border-line px-4">
+            <label className="flex min-w-0 flex-1 items-center gap-3">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="shrink-0 text-faint" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <span className="sr-only">Search pages, results and tasks</span>
+              <input
+                ref={input}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setIndex(0);
+                }}
+                onKeyDown={onKey}
+                placeholder="Search pages, results and tasks"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="palette-list"
+                aria-activedescendant={results[index] ? `cmd-${index}` : undefined}
+                autoComplete="off"
+                spellCheck={false}
+                className="h-12 w-full bg-transparent text-sm text-ink outline-none placeholder:text-faint"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => hide()}
+              aria-label="Close command menu"
+              className={`${kbd} relative shrink-0 after:absolute after:-inset-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`}
+            >
+              <span className="pointer-coarse:hidden">Esc</span>
+              <span className="hidden pointer-coarse:inline">Close</span>
+            </button>
+          </div>
           <ul
             ref={list}
             id="palette-list"
@@ -185,13 +208,13 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
                   }`}
                 >
                   <span className="truncate">{c.label}</span>
-                  {c.hint ? <span className="shrink-0 truncate text-xs text-faint">{c.hint}</span> : null}
+                  {c.hint ? <span className={`shrink-0 truncate text-xs ${i === index ? "text-mute" : "text-faint"}`}>{c.hint}</span> : null}
                 </li>
               </Fragment>
             ))}
           </ul>
           <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-2.5 text-xs text-faint">
-            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1 pointer-coarse:hidden">
               <span>
                 <kbd className={kbd}>Up</kbd> <kbd className={kbd}>Down</kbd> move
               </span>

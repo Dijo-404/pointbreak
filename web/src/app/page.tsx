@@ -1,7 +1,7 @@
 import { ButtonLink } from "@/components/ui";
 import { chartFits } from "@/components/charts/fits";
 import { Intro } from "@/components/site/Intro";
-import { HowItWorks } from "@/components/site/HowItWorks";
+import { HowItWorksSection } from "@/components/site/HowItWorksSection";
 import { LandingHero } from "@/components/site/LandingHero";
 import { ProductPanel } from "@/components/site/ProductPanel";
 import { Reveal } from "@/components/site/Reveal";
@@ -30,7 +30,7 @@ const evidence = [
   { label: "Answer check", value: `${answersOk} of ${validators.answerCheck.checked}` },
   { label: "Blind baseline", value: `${Math.round(blindMax * 100)}%`, sub: "blank image scores zero" },
   { label: "Mutations caught", value: `${validators.mutation.killed} of ${validators.mutation.total}` },
-  { label: "Parse failures", value: `${parseFails} of ${searchCalls}`, sub: "search calls, counted as wrong" },
+  { label: "Parse failures", value: `${parseFails} of ${searchCalls}`, sub: "fit and holdout calls, counted as wrong" },
 ];
 
 const facts = [
@@ -39,7 +39,7 @@ const facts = [
   { label: "Calls recorded per model", value: `${metrics.haiku.calls}` },
   { label: "Fit sample", value: `${results.fits.haiku.n} per model` },
   { label: "Benchmark size", value: `${main.length} tasks + ${twinCount} twins` },
-  { label: "Reference models", value: "Haiku, Luna" },
+  { label: "Tiering model", value: "Luna" },
   { label: "Pipe range", value: `${range.nPipes[0]} to ${range.nPipes[1]}` },
 ];
 
@@ -66,7 +66,7 @@ export default async function Home() {
     <>
       <Intro />
       <SiteHeader signedIn={signedIn} />
-      <main id="main" className="mx-auto w-full min-w-0 max-w-6xl space-y-24 px-4 pb-8">
+      <main id="main" tabIndex={-1} className="outline-none mx-auto w-full min-w-0 max-w-6xl space-y-24 px-4 pb-8">
         <LandingHero fits={fits} signedIn={signedIn} />
 
         <section aria-label="Evidence" className="grid grid-cols-2 divide-x divide-y divide-line border-y border-line md:grid-cols-5 md:divide-y-0">
@@ -99,7 +99,7 @@ export default async function Home() {
           </Reveal>
         </section>
 
-        <HowItWorks />
+        <HowItWorksSection />
 
         <section aria-labelledby="mosaic" className="space-y-8">
           <ScrambleTitle id="mosaic" className="font-display max-w-2xl text-3xl sm:text-4xl">

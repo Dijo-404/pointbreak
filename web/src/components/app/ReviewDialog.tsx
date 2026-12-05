@@ -88,7 +88,7 @@ export function ReviewDialog({ row, rows, onClose, onOpen }: Props) {
       onKeyDown={trapTab}
       data-lenis-prevent
       aria-labelledby="review-title"
-      className="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[90vh] overflow-auto rounded-xl border border-line bg-card p-0 text-ink backdrop:bg-paper/70 backdrop:transition-opacity backdrop:duration-[240ms] starting:open:backdrop:opacity-0 data-[closing]:backdrop:opacity-0"
+      className="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[90vh] overflow-auto overscroll-contain rounded-xl border border-line bg-card p-0 text-ink backdrop:bg-paper/70 backdrop:transition-opacity backdrop:duration-[240ms] starting:open:backdrop:opacity-0 data-[closing]:backdrop:opacity-0"
     >
       {body ? <ReviewBody row={body} rows={rows} onOpen={onOpen} onClose={onClose} /> : null}
     </dialog>
@@ -132,10 +132,10 @@ function ReviewBody({
       <Image
         src={row.image}
         alt={`Pipe network image for task ${row.task_id}`}
-        width={1200}
-        height={800}
-        sizes="(min-width: 768px) 900px, 100vw"
-        className="h-auto w-full rounded-lg border border-line bg-white"
+        width={480}
+        height={480}
+        sizes="480px"
+        className="mx-auto h-auto max-h-[50vh] w-auto max-w-full rounded-lg border border-line bg-white"
       />
 
       <p className="text-sm leading-relaxed">{row.question}</p>

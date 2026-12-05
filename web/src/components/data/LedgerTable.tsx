@@ -63,7 +63,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                   <div className="font-medium" style={{ color: color(r.model) }}>
                     {r.model}
                   </div>
-                  {r.modelId ? <div className="wrap-break-word font-mono text-[11px] text-mute">{r.modelId}</div> : null}
+                  {r.modelId ? <div className="wrap-break-word font-mono text-xs text-mute">{r.modelId}</div> : null}
                 </td>
                 <td className="px-3 py-2.5 font-medium">{r.valueText}</td>
                 <td className="px-3 py-2.5">
@@ -85,7 +85,7 @@ export function LedgerTable({ rows }: { rows: LedgerRow[] }) {
                 <td className="px-3 py-2.5">
                   <EvidenceTag kind={r.evidence} />
                 </td>
-                <td className="max-w-[16rem] wrap-break-word px-3 py-2.5 font-mono text-[11px] text-mute">{r.source.replace(/([._])/g, "$1​")}</td>
+                <td className="max-w-[16rem] wrap-break-word px-3 py-2.5 font-mono text-xs text-mute">{r.source.replace(/([._])/g, "$1​")}</td>
               </tr>
             );
           })}

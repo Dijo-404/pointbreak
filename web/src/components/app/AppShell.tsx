@@ -50,7 +50,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6 sm:py-16">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 outline-none sm:px-6 sm:py-16">{children}</main>
     </div>
   );
 }

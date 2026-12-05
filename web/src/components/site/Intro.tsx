@@ -7,6 +7,7 @@ import { scramble } from "@/lib/scramble";
 
 const SEEN = "pb-intro";
 const FAILSAFE = 6500;
+const SCROLL_KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"]);
 
 export function Intro() {
   const lock = useRef<HTMLDivElement>(null);
@@ -19,6 +20,7 @@ export function Intro() {
   useEffect(() => {
     const html = document.documentElement;
     if (html.dataset.intro !== "on") return;
+    html.dataset.introRun = "1";
     const box = lock.current!;
     const canvas = mask.current!;
     const wordEl = word.current!;
@@ -44,7 +46,14 @@ export function Intro() {
     const handoff = (fast = false) => {
       if (handed || !alive) return;
       handed = true;
-      tl?.pause();
+      window.removeEventListener("pointerdown", skip);
+      window.removeEventListener("keydown", skip);
+      if (tl) tl.seek(tl.duration).pause();
+      else {
+        box.classList.add("is-set");
+        utils.set(dot, { scale: 1, opacity: 1 });
+      }
+      utils.set(ring, { opacity: 0 });
       canvas.style.display = "none";
       html.dataset.intro = "reveal";
       const ms = fast ? 320 : 520;
@@ -69,7 +78,10 @@ export function Intro() {
       );
     };
 
-    const skip = () => handoff(true);
+    const skip = (e: Event) => {
+      if (e instanceof KeyboardEvent && SCROLL_KEYS.has(e.key)) e.preventDefault();
+      handoff(true);
+    };
     window.addEventListener("pointerdown", skip);
     window.addEventListener("keydown", skip);
 

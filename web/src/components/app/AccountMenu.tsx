@@ -13,7 +13,7 @@ export function AccountMenu({ children }: { children: ReactNode }) {
       if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !menu.open) return;
+      if (event.key !== "Escape" || !menu.open || document.querySelector("dialog[open]")) return;
       menu.open = false;
       menu.querySelector("summary")?.focus();
     };

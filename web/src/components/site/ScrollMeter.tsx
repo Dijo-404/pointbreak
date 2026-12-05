@@ -40,7 +40,7 @@ export function ScrollMeter() {
         0%
       </span>
       <span className="relative block h-28 w-px overflow-hidden bg-line-strong">
-        <span ref={fill} className="absolute inset-0 origin-top scale-y-0 bg-ink" />
+        <span ref={fill} className="absolute inset-0 origin-top bg-ink" style={{ transform: "scaleY(0)" }} />
       </span>
     </div>
   );

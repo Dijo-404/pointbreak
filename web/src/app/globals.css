@@ -43,6 +43,24 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+html {
+  scroll-padding-top: 7.5rem;
+}
+
+@media (min-width: 40rem) {
+  html {
+    scroll-padding-top: 6rem;
+  }
+}
+
+@layer base {
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
@@ -88,6 +106,12 @@ h2 {
   mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
 }
 
+@media screen {
+  [data-reveal] {
+    opacity: 0;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -95,13 +119,29 @@ h2 {
   :root {
     --paper: #fff;
     --card: #fff;
+    --surface-2: #f4f4f5;
+    --surface-3: #eee;
     --ink: #111;
     --mute: #555;
-    --faint: #777;
+    --faint: #666;
     --line: #ddd;
+    --line-strong: #bbb;
+    --haiku: #0b7285;
+    --luna: #9a5b00;
+    --yours: #5f4bb6;
+    --good: #1e7a52;
+    --bad: #b3361f;
+    --warn: #8a5a00;
   }
   body {
     background: #fff;
+  }
+  [data-strip] {
+    transform: translateY(calc(var(--d) * -10%)) !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -112,9 +152,11 @@ h2 {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html,
-  html * {
+  html {
     cursor: var(--cur-arrow) 5 1, default;
+  }
+  html * {
+    cursor: inherit;
   }
   a[href],
   button:not(:disabled),
@@ -125,7 +167,8 @@ h2 {
   input[type="radio"],
   input[type="button"],
   input[type="submit"],
-  label:has(input:not(:disabled)) {
+  label:has(input:is([type="checkbox"], [type="radio"]):not(:disabled)),
+  .cursor-pointer {
     cursor: var(--cur-hand) 7 2, pointer;
   }
   input:not([type="radio"], [type="checkbox"], [type="button"], [type="submit"]),
@@ -230,6 +273,17 @@ html[data-intro="on"] .intro [data-draw] {
   opacity: 0;
 }
 
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  svg[data-draw] :is([data-k^="curve-"], [data-k^="band-"], [data-k^="pb"], [data-k="ride"]) {
+    visibility: hidden;
+  }
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 .intro [data-accent] {
   opacity: 0;
   transform: scale(0);
@@ -264,8 +318,11 @@ html[data-intro="on"] .intro [data-draw] {
 .pointer-lens,
 .pointer-tag {
   position: fixed;
-  left: 0;
-  top: 0;
+  inset: 0 auto auto 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
   z-index: 1000;
   pointer-events: none;
   opacity: 0;

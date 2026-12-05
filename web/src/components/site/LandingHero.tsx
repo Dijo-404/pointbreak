@@ -28,17 +28,20 @@ export function LandingHero({ fits, signedIn }: { fits: ChartFit[]; signedIn: bo
       translateY: [0, -24],
       opacity: [1, 0.6],
       ease: "linear",
-      autoplay: onScroll({ target: copyEl, enter: "top top", leave: "bottom top", sync: true }),
+      autoplay: onScroll({ target: copyEl, enter: "top top", leave: "top bottom", sync: true }),
     });
-    const settle = animate(winEl, {
-      scale: [0.96, 1],
-      translateY: [16, 0],
-      ease: "linear",
-      autoplay: onScroll({ target: winEl, enter: "top bottom", leave: "top 55%", sync: true }),
-    });
+    const settle =
+      winEl.getBoundingClientRect().top < window.innerHeight
+        ? undefined
+        : animate(winEl, {
+            scale: [0.96, 1],
+            translateY: [16, 0],
+            ease: "linear",
+            autoplay: onScroll({ target: winEl, enter: "bottom top", leave: "55% top", sync: true }),
+          });
     return () => {
       drift.revert();
-      settle.revert();
+      settle?.revert();
     };
   }, []);
 
@@ -76,26 +79,30 @@ export function LandingHero({ fits, signedIn }: { fits: ChartFit[]; signedIn: bo
                   onDegradedChange={setDegraded}
                 />
               </div>
-              <dl className="border-t border-line lg:border-l lg:border-t-0">
-                {fits.map((f) => (
-                  <div key={f.key} className="border-b border-line px-5 py-5">
-                    <dt className="flex items-center gap-2 text-sm text-mute">
-                      <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: f.color }} />
-                      {f.name} pointbreak
-                    </dt>
-                    <dd className="font-display mt-2 text-4xl">
-                      <Reel value={`${pb(f).value.toFixed(0)} pipes`} className="tabnum" />
-                    </dd>
-                    <p className="tabnum mt-1 text-xs text-faint">
-                      {condition}, 95% interval {pb(f).lo.toFixed(0)} to {pb(f).hi.toFixed(0)}
-                    </p>
-                  </div>
-                ))}
+              <div className="border-t border-line lg:border-l lg:border-t-0">
+                <dl>
+                  {fits.map((f) => (
+                    <div key={f.key} className="border-b border-line px-5 py-5">
+                      <dt className="flex items-center gap-2 text-sm text-mute">
+                        <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: f.color }} />
+                        {f.name} pointbreak
+                      </dt>
+                      <dd>
+                        <span className="font-display mt-2 block text-4xl">
+                          <Reel value={`${pb(f).value.toFixed(1)} pipes`} className="tabnum" />
+                        </span>
+                        <span className="tabnum mt-1 block text-xs text-faint">
+                          {condition}, 95% interval {pb(f).lo.toFixed(1)} to {pb(f).hi.toFixed(1)}
+                        </span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
                 <p className="px-5 py-5 text-sm leading-relaxed text-mute">
-                  The intervals overlap between models and between conditions. The crossing and degradation coefficients
-                  include zero.
+                  Each model&apos;s clean and degraded intervals overlap, and so do the two models under the same
+                  condition. The crossing and degradation coefficients include zero.
                 </p>
-              </dl>
+              </div>
             </div>
           </div>
         </figure>

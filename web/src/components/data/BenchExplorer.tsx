@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { animate, stagger, utils } from "animejs";
-import { Badge, Button, Card, Notice, Segmented, cx } from "@/components/ui";
+import { Badge, Button, Card, Input, Notice, Segmented, cx } from "@/components/ui";
 import { prefersReducedMotion } from "@/lib/motion";
+import { go } from "@/lib/scroll";
 import type { Tier } from "@/lib/types";
 import { saveText, toCsv } from "./download";
 import { ScrollBox } from "./ScrollBox";
@@ -81,17 +82,67 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
   const dir = params.get("dir") === "desc" ? "desc" : "asc";
   const [draft, setDraft] = useState(params.get("q") ?? "");
   const timer = useRef<number | undefined>(undefined);
-  const wrap = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLUListElement>(null);
   const seen = useRef(new Set<string>());
   const waiting = useRef<HTMLElement[]>([]);
   const entered = useRef(false);
+  const io = useRef<IntersectionObserver | null>(null);
+  const task = params.get("task");
+  const opened = useRef(task);
+  const traversed = useRef(false);
+  const from = useRef<{ id: string; top: number } | null>(null);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("task") && !window.location.hash) {
       document.getElementById("detail")?.scrollIntoView();
     }
+    const sync = () => {
+      const next = new URLSearchParams(window.location.search);
+      window.clearTimeout(timer.current);
+      setDraft(next.get("q") ?? "");
+      traversed.current = next.get("task") !== opened.current;
+    };
+    const show = () => {
+      io.current?.disconnect();
+      entered.current = true;
+      utils.set(waiting.current, { opacity: 1, translateY: 0 });
+      waiting.current = [];
+    };
+    window.addEventListener("popstate", sync);
+    window.addEventListener("beforeprint", show);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("beforeprint", show);
+      io.current?.disconnect();
+    };
   }, []);
+
+  useEffect(() => {
+    if (task === opened.current) return;
+    opened.current = task;
+    const back = traversed.current ? from.current : null;
+    traversed.current = false;
+    if (task) {
+      go("detail");
+      document.getElementById("detail")?.focus({ preventScroll: true });
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const link = back && document.querySelector<HTMLElement>(`[data-id="${back.id}"] a`);
+      if (link) {
+        window.scrollTo({ top: link.getBoundingClientRect().top + window.scrollY - back.top, behavior: "instant" });
+        link.focus({ preventScroll: true });
+        return;
+      }
+      go("explorer");
+      document.getElementById("explorer")?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [task]);
+
+  const remember = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    from.current = { id, top: e.currentTarget.getBoundingClientRect().top };
+  };
 
   const update = (patch: Record<string, string | null>, mode: "push" | "replace" = "push") => {
     const next = new URLSearchParams(params.toString());
@@ -113,6 +164,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
     window.clearTimeout(timer.current);
     setDraft("");
     update({ q: null, tier: null });
+    document.getElementById("bench-search")?.focus();
   };
 
   const onSort = (key: SortKey) => {
@@ -145,29 +197,23 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
     if (list.getBoundingClientRect().top >= window.innerHeight * 0.92) {
       utils.set(fresh, { opacity: 0 });
       waiting.current.push(...fresh);
+      io.current?.disconnect();
+      io.current = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          io.current?.disconnect();
+          entered.current = true;
+          playCards(waiting.current, true);
+          waiting.current = [];
+        },
+        { threshold: 0, rootMargin: "0px 0px -10% 0px" },
+      );
+      io.current.observe(list);
       return;
     }
     entered.current = true;
     playCards(fresh, false);
   }, [shown, view]);
-
-  useEffect(() => {
-    const el = wrap.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        if (entered.current) return;
-        entered.current = true;
-        if (waiting.current.length) playCards(waiting.current, true);
-        waiting.current = [];
-      },
-      { threshold: 0.15 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const detailHref = (id: string) => {
     const next = new URLSearchParams(params.toString());
@@ -186,7 +232,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
     );
 
   return (
-    <div ref={wrap} className="space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-end gap-3">
           <Segmented
@@ -198,15 +244,9 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
             ]}
             onChange={(v) => update({ view: v === "table" ? "table" : null })}
           />
-          <label className="block">
+          <label className="block w-56">
             <span className="mb-1 block text-xs text-mute">Search by ID</span>
-            <input
-              type="search"
-              value={draft}
-              onChange={(e) => onSearch(e.target.value)}
-              placeholder="e.g. 0d49"
-              className="w-56 rounded-lg border border-line bg-card px-3 py-1.5 text-sm outline-none focus:border-ink/50 focus:ring-2 focus:ring-ink/10 min-h-10 sm:min-h-0"
-            />
+            <Input id="bench-search" type="search" value={draft} onChange={(e) => onSearch(e.target.value)} placeholder="e.g. 0d49" />
           </label>
         </div>
         <Button variant="secondary" onClick={exportCsv} disabled={shown.length === 0}>
@@ -222,7 +262,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
             aria-pressed={tier === t.value}
             onClick={() => update({ tier: t.value === "all" ? null : t.value })}
             className={cx(
-              "min-h-10 rounded-md border px-3 py-1 text-sm transition-colors sm:min-h-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+              "min-h-10 rounded-md border px-3 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
               tier === t.value ? "border-ink bg-ink text-paper" : "border-line bg-card text-mute hover:text-ink",
             )}
           >
@@ -247,7 +287,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
         <ul ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((t) => (
             <li key={t.id} data-id={t.id}>
-              <Link href={detailHref(t.id)} data-cursor="Open task" className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
+              <Link href={detailHref(t.id)} scroll={false} onClick={remember(t.id)} data-cursor="Open task" className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink">
                 <Card className="flex h-full flex-col gap-3 p-4 transition-colors group-hover:border-line-strong">
                   <Image
                     src={t.image}
@@ -317,9 +357,9 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
             </thead>
             <tbody>
               {shown.map((t) => (
-                <tr key={t.id} className="border-t border-line">
+                <tr key={t.id} data-id={t.id} className="border-t border-line">
                   <td className="px-3 py-2">
-                    <Link href={detailHref(t.id)} className="font-mono text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                    <Link href={detailHref(t.id)} scroll={false} onClick={remember(t.id)} className="font-mono text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                       {t.id}
                     </Link>
                     {t.hasTwin ? <span className="ml-2 text-xs text-mute">twin</span> : null}

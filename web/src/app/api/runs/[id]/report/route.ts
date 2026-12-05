@@ -3,6 +3,7 @@ import { fail, UUID_RE } from "@/lib/http";
 import { buildReport } from "@/lib/report";
 import { getReviewRows, getRun } from "@/lib/runs";
 import { summarizeRun } from "@/lib/summary";
+import { adminClient } from "@/lib/supabase/admin";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -23,6 +24,26 @@ export async function POST(_request: NextRequest, { params }: Params) {
   const report = buildReport(run, rows, summarizeRun(run, rows));
 
   const supabase = await createClient();
+  const { data: existing, error: findError } = await supabase
+    .from("reports")
+    .select("id")
+    .eq("user_id", user.id)
+    .eq("run_id", id)
+    .limit(1)
+    .maybeSingle();
+  if (findError) return fail(500, "Could not save the report.");
+
+  if (existing) {
+    // reports has no update policy, so the update runs as admin scoped to this user's row
+    const { error: updateError } = await adminClient()
+      .from("reports")
+      .update({ title: report.title, markdown: report.markdown })
+      .eq("id", existing.id)
+      .eq("user_id", user.id);
+    if (updateError) return fail(500, "Could not save the report.");
+    return NextResponse.json({ id: existing.id, title: report.title });
+  }
+
   const { data, error } = await supabase
     .from("reports")
     .insert({ user_id: user.id, run_id: id, title: report.title, markdown: report.markdown })

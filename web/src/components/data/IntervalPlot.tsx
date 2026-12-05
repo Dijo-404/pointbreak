@@ -13,9 +13,6 @@ export type PlotRow = {
   text: string;
 };
 
-const W = 480;
-const PAD = 12;
-
 const rowsOf = (el: Element) => Array.from(el.querySelectorAll<SVGSVGElement>("[data-row]"));
 const whiskersOf = (row: Element) => svg.createDrawable(row.querySelectorAll("[data-whisker]"));
 
@@ -55,7 +52,7 @@ export function IntervalPlot({
   bars?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const x = (v: number) => PAD + ((v - min) / (max - min)) * (W - 2 * PAD);
+  const x = (v: number) => `${((v - min) / (max - min)) * 100}%`;
   useEnter(root, hidePlot, playPlot);
 
   return (
@@ -66,41 +63,43 @@ export function IntervalPlot({
             {r.label}
             <span className="tabnum block text-xs text-mute">{r.text}</span>
           </div>
-          <svg data-row viewBox={`0 0 ${W} 28`} className="h-7 w-full" role="img" aria-label={`${r.label}: ${r.text}`}>
-            {zero ? (
-              <line x1={x(0)} x2={x(0)} y1={0} y2={28} strokeDasharray="3 3" style={{ stroke: "var(--mute)" }} />
-            ) : null}
-            {bars ? (
-              <rect
-                data-bar
-                x={x(min)}
-                y={6}
-                width={x(r.value) - x(min)}
-                height={16}
-                fillOpacity={0.25}
-                style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "left center" }}
+          <div className="px-3">
+            <svg data-row className="block h-7 w-full overflow-visible" role="img" aria-label={`${r.label}: ${r.text}`}>
+              {zero ? (
+                <line x1={x(0)} x2={x(0)} y1={0} y2={28} strokeDasharray="3 3" style={{ stroke: "var(--mute)" }} />
+              ) : null}
+              {bars ? (
+                <rect
+                  data-bar
+                  x={0}
+                  y={6}
+                  width={x(r.value)}
+                  height={16}
+                  fillOpacity={0.25}
+                  style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "left center" }}
+                />
+              ) : null}
+              <g strokeWidth={2} style={{ stroke: r.color }}>
+                <line data-whisker x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} />
+                <line data-whisker x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} />
+                <line data-whisker x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} />
+              </g>
+              <circle
+                data-dot
+                cx={x(r.value)}
+                cy={14}
+                r={4}
+                style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "center" }}
               />
-            ) : null}
-            <g strokeWidth={2} style={{ stroke: r.color }}>
-              <line data-whisker x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} />
-              <line data-whisker x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} />
-              <line data-whisker x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} />
-            </g>
-            <circle
-              data-dot
-              cx={x(r.value)}
-              cy={14}
-              r={4}
-              style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "center" }}
-            />
-          </svg>
+            </svg>
+          </div>
         </div>
       ))}
       <div className="grid grid-cols-[8.5rem_1fr] gap-3 sm:grid-cols-[12rem_1fr]">
         <span />
-        <div className="tabnum relative h-4 text-[11px] text-mute" aria-hidden="true">
+        <div className="tabnum relative mx-3 h-4 text-xs text-mute" aria-hidden="true">
           {ticks.map((t) => (
-            <span key={t.value} className="absolute -translate-x-1/2" style={{ left: `${(x(t.value) / W) * 100}%` }}>
+            <span key={t.value} className="absolute -translate-x-1/2" style={{ left: x(t.value) }}>
               {t.label}
             </span>
           ))}

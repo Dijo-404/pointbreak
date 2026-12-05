@@ -29,7 +29,6 @@ export function Contents({ items, label = "Contents" }: { items: Array<{ id: str
   return (
     <nav
       aria-label={label}
-      data-lenis-prevent
       className="no-print mb-8 lg:sticky lg:top-[88px] lg:mb-0 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:self-start"
     >
       <p className="eyebrow mb-3">{label}</p>
@@ -44,7 +43,7 @@ export function Contents({ items, label = "Contents" }: { items: Array<{ id: str
               }}
               aria-current={active === i.id ? "location" : undefined}
               className={cx(
-                "flex min-h-10 items-center py-1 transition-colors lg:min-h-0 lg:border-l-2 lg:pl-3",
+                "flex min-h-10 items-center py-1 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink lg:min-h-0 lg:border-l-2 lg:pl-3",
                 active === i.id ? "text-ink lg:border-ink" : "text-mute hover:text-ink lg:border-transparent",
               )}
             >

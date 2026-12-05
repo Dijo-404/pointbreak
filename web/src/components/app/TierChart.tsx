@@ -101,76 +101,104 @@ export function TierChart({ tiers }: { tiers: TierSummary[] }) {
   });
 
   return (
-    <svg ref={root} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="tier-chart-title" className="h-auto w-full">
-      <title id="tier-chart-title">Accuracy by tier with 95% intervals and predicted accuracy ticks</title>
-      {[0, 0.25, 0.5, 0.75, 1].map((value) => (
-        <g key={value}>
-          <line x1={L} x2={W - R} y1={rowY(value)} y2={rowY(value)} style={{ stroke: "var(--line)" }} />
-          <text x={L - 8} y={rowY(value) + 4} textAnchor="end" fontSize="12" style={{ fill: "var(--mute)" }}>
-            {Math.round(value * 100)}%
-          </text>
-        </g>
-      ))}
-      {order.map((name, index) => {
-        const item = tiers.find((tier) => tier.tier === name);
-        const cx = columnX(index);
-        if (!item || item.n === 0) {
-          return (
-            <text key={name} x={cx} y={rowY(0.5)} textAnchor="middle" fontSize="13" style={{ fill: "var(--mute)" }}>
-              No finished tasks
-            </text>
-          );
-        }
-        return (
-          <g key={name}>
-            <line
-              data-part="whisker"
-              data-tw="y1 y2"
-              x1={cx}
-              x2={cx}
-              y1={rowY(item.acc.hi)}
-              y2={rowY(item.acc.lo)}
-              strokeWidth={4}
-              strokeLinecap="round"
-              style={{ stroke: "var(--yours)", opacity: 0.35 }}
-            />
-            <circle data-part="point" data-tw="cy" cx={cx} cy={rowY(item.acc.p)} r={7} style={{ fill: "var(--yours)" }}>
-              <title>{`${label[name]}: ${formatPct(item.acc.p)} (${item.correct} of ${item.n})`}</title>
-            </circle>
-            <line
-              data-part="tick"
-              data-tw="y1 y2"
-              x1={cx - 36}
-              x2={cx + 36}
-              y1={rowY(item.refHaiku)}
-              y2={rowY(item.refHaiku)}
-              strokeWidth={2}
-              strokeDasharray="4 3"
-              style={{ stroke: "var(--haiku)" }}
-            />
-            <text data-tw="y" x={cx + 40} y={labelY(item.refHaiku, item.refLuna)} fontSize="11" style={{ fill: "var(--haiku)" }}>
-              Haiku {formatPct(item.refHaiku)}
-            </text>
-            <line
-              data-part="tick"
-              data-tw="y1 y2"
-              x1={cx - 36}
-              x2={cx + 36}
-              y1={rowY(item.refLuna)}
-              y2={rowY(item.refLuna)}
-              strokeWidth={2}
-              strokeDasharray="4 3"
-              style={{ stroke: "var(--luna)" }}
-            />
-            <text data-tw="y" x={cx + 40} y={labelY(item.refLuna, item.refHaiku)} fontSize="11" style={{ fill: "var(--luna)" }}>
-              Luna {formatPct(item.refLuna)}
-            </text>
-            <text x={cx} y={H - 16} textAnchor="middle" fontSize="13" style={{ fill: "var(--ink)" }}>
-              {`${label[name]} (n=${item.n})`}
+    <>
+      <table className="tabnum w-full text-left text-sm sm:hidden">
+        <thead className="border-b border-line">
+          <tr>
+            <th scope="col" className="eyebrow py-2 pr-3 font-normal">Tier</th>
+            <th scope="col" className="eyebrow py-2 pr-3 text-right font-normal">This run</th>
+            <th scope="col" className="eyebrow py-2 pr-3 text-right font-normal">Haiku</th>
+            <th scope="col" className="eyebrow py-2 text-right font-normal">Luna</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {order.map((name) => {
+            const item = tiers.find((tier) => tier.tier === name);
+            const has = item && item.n > 0;
+            return (
+              <tr key={name}>
+                <th scope="row" className="py-2 pr-3 font-normal">{label[name]}</th>
+                <td className="py-2 pr-3 text-right text-yours">
+                  {has ? `${formatPct(item.acc.p)} (${item.correct} of ${item.n})` : "—"}
+                </td>
+                <td className="py-2 pr-3 text-right text-haiku">{has ? formatPct(item.refHaiku) : "—"}</td>
+                <td className="py-2 text-right text-luna">{has ? formatPct(item.refLuna) : "—"}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <svg ref={root} viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="tier-chart-title" className="hidden h-auto w-full sm:block">
+        <title id="tier-chart-title">Accuracy by tier with 95% intervals and predicted accuracy ticks</title>
+        {[0, 0.25, 0.5, 0.75, 1].map((value) => (
+          <g key={value}>
+            <line x1={L} x2={W - R} y1={rowY(value)} y2={rowY(value)} style={{ stroke: "var(--line)" }} />
+            <text x={L - 8} y={rowY(value) + 4} textAnchor="end" fontSize="12" style={{ fill: "var(--mute)" }}>
+              {Math.round(value * 100)}%
             </text>
           </g>
-        );
-      })}
-    </svg>
+        ))}
+        {order.map((name, index) => {
+          const item = tiers.find((tier) => tier.tier === name);
+          const cx = columnX(index);
+          if (!item || item.n === 0) {
+            return (
+              <text key={name} x={cx} y={rowY(0.5)} textAnchor="middle" fontSize="13" style={{ fill: "var(--mute)" }}>
+                No finished tasks
+              </text>
+            );
+          }
+          return (
+            <g key={name}>
+              <line
+                data-part="whisker"
+                data-tw="y1 y2"
+                x1={cx}
+                x2={cx}
+                y1={rowY(item.acc.hi)}
+                y2={rowY(item.acc.lo)}
+                strokeWidth={4}
+                strokeLinecap="round"
+                style={{ stroke: "var(--yours)", opacity: 0.35 }}
+              />
+              <circle data-part="point" data-tw="cy" cx={cx} cy={rowY(item.acc.p)} r={7} style={{ fill: "var(--yours)" }}>
+                <title>{`${label[name]}: ${formatPct(item.acc.p)} (${item.correct} of ${item.n})`}</title>
+              </circle>
+              <line
+                data-part="tick"
+                data-tw="y1 y2"
+                x1={cx - 36}
+                x2={cx + 36}
+                y1={rowY(item.refHaiku)}
+                y2={rowY(item.refHaiku)}
+                strokeWidth={2}
+                strokeDasharray="4 3"
+                style={{ stroke: "var(--haiku)" }}
+              />
+              <text data-tw="y" x={cx + 40} y={labelY(item.refHaiku, item.refLuna)} fontSize="11" style={{ fill: "var(--haiku)" }}>
+                Haiku {formatPct(item.refHaiku)}
+              </text>
+              <line
+                data-part="tick"
+                data-tw="y1 y2"
+                x1={cx - 36}
+                x2={cx + 36}
+                y1={rowY(item.refLuna)}
+                y2={rowY(item.refLuna)}
+                strokeWidth={2}
+                strokeDasharray="4 3"
+                style={{ stroke: "var(--luna)" }}
+              />
+              <text data-tw="y" x={cx + 40} y={labelY(item.refLuna, item.refHaiku)} fontSize="11" style={{ fill: "var(--luna)" }}>
+                Luna {formatPct(item.refLuna)}
+              </text>
+              <text x={cx} y={H - 16} textAnchor="middle" fontSize="13" style={{ fill: "var(--ink)" }}>
+                {`${label[name]} (n=${item.n})`}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </>
   );
 }
