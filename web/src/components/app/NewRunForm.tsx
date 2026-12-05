@@ -1,0 +1,137 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { Button, Field, Input, Notice, Select, cx } from "@/components/ui";
+import { api, errorMessage } from "@/components/app/api";
+import type { ApiKeyRow, RunScope } from "@/lib/types";
+
+const scopes: Array<{ value: RunScope; title: string; detail: string }> = [
+  {
+    value: "quick",
+    title: "Quick",
+    detail: "12 tasks. Roughly 2 to 5 minutes, usually under about 0.5 USD.",
+  },
+  {
+    value: "full",
+    title: "Full",
+    detail:
+      "80 tasks, including 20 Frontier twins. Roughly 15 to 40 minutes, usually 1 to 5 USD for reasoning models.",
+  },
+];
+
+export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
+  const router = useRouter();
+  const [scope, setScope] = useState<RunScope>("quick");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setBusy(true);
+    setError(null);
+    try {
+      const { id } = await api<{ id: string }>("/api/runs", {
+        method: "POST",
+        body: JSON.stringify({
+          name: String(data.get("name") ?? "").trim(),
+          modelId: String(data.get("modelId") ?? "").trim(),
+          apiKeyId: String(data.get("apiKeyId") ?? ""),
+          scope,
+          maxUsd: Number(data.get("maxUsd")),
+        }),
+      });
+      router.push(`/app/runs/${id}`);
+    } catch (e) {
+      setError(errorMessage(e));
+      setBusy(false);
+    }
+  }
+
+  if (keys.length === 0) {
+    return (
+      <Notice tone="warn">
+        You need a key before you can start a run.{" "}
+        <Link href="/app/keys" className="font-medium underline underline-offset-2">
+          Add an OpenRouter key
+        </Link>
+        .
+      </Notice>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-6">
+      <Field label="API key" hint="Only the last four characters are shown.">
+        <Select name="apiKeyId" required defaultValue={keys[0].id}>
+          {keys.map((key) => (
+            <option key={key.id} value={key.id}>
+              {key.label} (ends in {key.last4})
+            </option>
+          ))}
+        </Select>
+      </Field>
+
+      <Field label="Run name">
+        <Input name="name" required maxLength={80} defaultValue="My first run" />
+      </Field>
+
+      <Field
+        label="OpenRouter model id"
+        hint="The id from OpenRouter, for example openai/gpt-4o-mini or anthropic/claude-3.5-haiku."
+      >
+        <Input
+          name="modelId"
+          required
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="openai/gpt-4o-mini"
+          className="font-mono"
+        />
+      </Field>
+
+      <fieldset className="space-y-3">
+        <legend className="mb-1 text-sm font-medium">Scope</legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {scopes.map((option) => (
+            <label
+              key={option.value}
+              className={cx(
+                "block cursor-pointer rounded-xl border bg-card p-4 transition",
+                scope === option.value ? "border-accent ring-2 ring-accent/20" : "border-line hover:bg-paper",
+              )}
+            >
+              <span className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="scope"
+                  value={option.value}
+                  checked={scope === option.value}
+                  onChange={() => setScope(option.value)}
+                  className="accent-accent"
+                />
+                <span className="font-medium">{option.title}</span>
+              </span>
+              <span className="mt-2 block text-sm text-mute">{option.detail}</span>
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-mute">
+          These are estimates. Time and cost depend on the model you choose.
+        </p>
+      </fieldset>
+
+      <Field label="Spend cap (USD)" hint="The run stops when spending reaches this amount. Between 0.10 and 25.">
+        <Input name="maxUsd" type="number" min={0.1} max={25} step={0.1} defaultValue={2} required className="tabnum" />
+      </Field>
+
+      {error ? <Notice tone="bad">{error}</Notice> : null}
+
+      <Button type="submit" disabled={busy}>
+        {busy ? "Starting..." : "Create run"}
+      </Button>
+    </form>
+  );
+}

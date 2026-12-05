@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #faf8f4;
+  --card: #ffffff;
+  --ink: #14212b;
+  --mute: #5d6d78;
+  --line: #e4e0d6;
+  --haiku: #0e7c8f;
+  --luna: #c9821a;
+  --accent: #0e7c8f;
+  --accent-ink: #ffffff;
+  --good: #1f8a5b;
+  --bad: #b5402f;
+  --warn: #b7791f;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-haiku: var(--haiku);
+  --color-luna: var(--luna);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-serif), Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+.tabnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

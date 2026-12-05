@@ -1,0 +1,260 @@
+import results from "@/data/results.json";
+import { interval } from "@/lib/summary";
+import type { Interval, ReviewRow, Run, RunSummary, Tier } from "@/lib/types";
+
+export interface Report {
+  title: string;
+  markdown: string;
+  html: string;
+}
+
+type Block =
+  | { p: string }
+  | { h: string }
+  | { ul: string[] }
+  | { table: { head: string[]; rows: string[][] } };
+
+interface Section {
+  title: string;
+  blocks: Block[];
+}
+
+const TIER_NAME: Record<Tier, string> = { easy: "Easy", frontier: "Frontier", beyond: "Beyond" };
+const BINS = [
+  { label: "8 to 31 pipes", lo: 8, hi: 31 },
+  { label: "32 to 55 pipes", lo: 32, hi: 55 },
+  { label: "56 to 80 pipes", lo: 56, hi: 80 },
+];
+
+const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
+const ci = (i: Interval) => `${pct(i.lo)} to ${pct(i.hi)}`;
+const pval = (p: number) => (p < 0.001 ? "below 0.001" : p.toFixed(3));
+const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+const fmtMean = (x: number | null) => (x === null ? "none" : x.toFixed(2));
+const overlaps = (a: Interval, b: Interval) => a.lo <= b.hi && b.lo <= a.hi;
+
+function twinSentence(summary: RunSummary): string {
+  const t = summary.twins;
+  if (!t) return "No twin pair is finished yet.";
+  return (
+    `Across ${t.pairs} twin pairs, both answers were right in ${t.bothRight} and both wrong in ${t.bothWrong}; ` +
+    `the exact McNemar p-value for the ${t.mainOnly + t.twinOnly} split pairs is ${pval(t.mcnemarP)}.`
+  );
+}
+
+function summaryBlocks(summary: RunSummary): Block[] {
+  const o = summary.overall;
+  if (o.n === 0) return [{ p: "No main task is finished yet, so there are no accuracy figures." }];
+  const tiers = summary.tiers
+    .map((t) => `${TIER_NAME[t.tier]} ${t.n ? pct(t.acc.p) : "no results"} (${t.n} tasks)`)
+    .join(", ");
+  return [
+    { p: `Overall accuracy is ${pct(o.p)} (${o.k} of ${o.n} main tasks), with a 95% Wilson interval of ${ci(o)}.` },
+    { p: `Per tier: ${tiers}.` },
+    { p: twinSentence(summary) },
+    { p: "Reference figures are predictions from the search fits, not measurements on these tasks, so this run makes no ranking claim against them." },
+  ];
+}
+
+function buildSections(run: Run, rows: ReviewRow[], summary: RunSummary): Section[] {
+  const { manifest } = results;
+  const main = rows.filter((r) => r.twin_of === null);
+  const wrongParsed = main.filter((r) => !r.correct && r.parsed !== null);
+  const missed = mean(wrongParsed.map((r) => r.answer.filter((x) => !(r.parsed ?? []).includes(x)).length));
+  const extra = mean(wrongParsed.map((r) => (r.parsed ?? []).filter((x) => !r.answer.includes(x)).length));
+  const withTier = summary.tiers.filter((t) => t.n > 0);
+  const tierOverlap = withTier.some((a, i) => withTier.slice(i + 1).some((b) => overlaps(a.acc, b.acc)));
+  const date = (run.finished_at ?? run.created_at).slice(0, 10);
+  const settings = run.settings;
+
+  const tierTable = summary.tiers.map((t) => [
+    TIER_NAME[t.tier],
+    String(t.n),
+    String(t.correct),
+    t.n ? pct(t.acc.p) : "no results",
+    t.n ? ci(t.acc) : "none",
+    pct(t.refHaiku),
+    pct(t.refLuna),
+    String(t.parseFails),
+  ]);
+
+  const binRows = BINS.map((b) => {
+    const inBin = main.filter((r) => r.params.n_pipes >= b.lo && r.params.n_pipes <= b.hi);
+    const i = interval(inBin.filter((r) => r.correct).length, inBin.length);
+    return [b.label, String(i.n), String(i.k), i.n ? pct(i.p) : "no results", i.n ? ci(i) : "none"];
+  });
+
+  const t = summary.twins;
+  const twinBlocks: Block[] = t
+    ? [
+        {
+          table: {
+            head: ["Pairs", "Both right", "Both wrong", "Main right only", "Twin right only", "McNemar p (exact)"],
+            rows: [[
+              String(t.pairs),
+              String(t.bothRight),
+              String(t.bothWrong),
+              String(t.mainOnly),
+              String(t.twinOnly),
+              pval(t.mcnemarP),
+            ]],
+          },
+        },
+        { p: "Twins are a consistency check. They are not held to the reach band of the main tasks and are left out of accuracy." },
+      ]
+    : [{ p: "No twin pair is finished yet." }];
+
+  return [
+    {
+      title: "Run",
+      blocks: [
+        {
+          ul: [
+            `Model id: ${run.model_id}`,
+            `Date: ${date}`,
+            `Scope: ${run.scope}, ${run.n_done} of ${run.n_total} tasks finished, status ${run.status}`,
+            `Benchmark: v1, manifest config_sha256 ${manifest.config_sha256}`,
+            `Git commit of the benchmark code: ${manifest.git_commit}`,
+          ],
+        },
+      ],
+    },
+    { title: "Summary", blocks: summaryBlocks(summary) },
+    {
+      title: "Method",
+      blocks: [
+        {
+          ul: [
+            "Each task shows a plumbing plan image and asks which fixtures receive water from the source.",
+            "Generator answers: the plans and answers are generated by code. A fixture is correct when a path of open valves and joined pipes reaches it, which is a graph reachability check.",
+            "Scoring is an exact set match: the answer must list exactly the correct fixtures, or NONE when none is reached. Parse failures score as wrong.",
+            "Tiers (Easy, Frontier, Beyond) are set by predicted accuracy from the reference fits.",
+            `Settings: prompt ${settings.prompt_version}, temperature ${settings.temperature}, max_tokens ${settings.max_tokens}, images ${settings.image_long_side} px on the long side, one model call per task.`,
+            "The reference models' predicted accuracies come from the search fits. They are shown for comparison and were not measured in this run.",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Results",
+      blocks: [
+        { h: "Accuracy by tier" },
+        {
+          table: {
+            head: ["Tier", "Tasks", "Correct", "Accuracy", "95% interval", "Reference haiku (predicted)", "Reference luna (predicted)", "Parse fails"],
+            rows: tierTable,
+          },
+        },
+        {
+          p: tierOverlap
+            ? "Some tier intervals overlap, so this run does not separate those tiers."
+            : "No two tier intervals overlap in this run.",
+        },
+        { h: "Twin consistency" },
+        ...twinBlocks,
+        { h: "Error profile" },
+        {
+          ul: [
+            `Parse failures across all finished tasks: ${summary.parseFails}.`,
+            `Wrong answers that parsed: ${wrongParsed.length}. Mean missed fixtures per wrong answer: ${fmtMean(missed)}. Mean extra fixtures per wrong answer: ${fmtMean(extra)}.`,
+          ],
+        },
+        { h: "Accuracy by pipe count (main tasks)" },
+        {
+          table: {
+            head: ["Pipe count", "Tasks", "Correct", "Accuracy", "95% interval"],
+            rows: binRows,
+          },
+        },
+        { h: "Cost and tokens" },
+        {
+          ul: [
+            `Cost: $${summary.costUsd.toFixed(4)} (as reported by the provider).`,
+            `Prompt tokens: ${summary.promptTokens}. Completion tokens: ${summary.completionTokens}.`,
+            `Median latency: ${summary.medianLatencyMs === null ? "none yet" : `${Math.round(summary.medianLatencyMs)} ms`}.`,
+          ],
+        },
+      ],
+    },
+    {
+      title: "Limitations",
+      blocks: [
+        {
+          ul: [
+            "One task family (plumbing plans), one run, and one temperature setting. Some models ignore temperature, so a repeat run can differ.",
+            `Parse failures count as wrong: ${summary.parseFails} in this run.`,
+            `Each tier has few tasks (${summary.tiers.map((x) => `${TIER_NAME[x.tier]} ${x.n}`).join(", ")}), so the intervals are wide.`,
+            "Where intervals overlap, the run gives no ranking. This report makes no ranking claim against the reference models.",
+            "Twins are not held to the reach band of the main tasks.",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Reproducibility",
+      blocks: [
+        {
+          ul: [
+            "To rerun, start a new run at /app/runs/new with the same model id, scope and settings shown above.",
+            "The benchmark is 80 tasks: 60 main tasks and 20 Frontier twins. Answers stay on the server. Public figures are in results.json.",
+            `The manifest config_sha256 (${manifest.config_sha256}) is the hash recorded for the benchmark configuration. The git commit (${manifest.git_commit}) identifies the code that generated the benchmark files.`,
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function toMarkdown(title: string, sections: Section[]): string {
+  const out = [`# ${title}`];
+  for (const s of sections) {
+    out.push(`## ${s.title}`);
+    for (const b of s.blocks) {
+      if ("p" in b) out.push(b.p);
+      else if ("h" in b) out.push(`### ${b.h}`);
+      else if ("ul" in b) out.push(b.ul.map((x) => `- ${x}`).join("\n"));
+      else {
+        const { head, rows } = b.table;
+        const line = (cells: string[]) => `| ${cells.map((c) => c.replace(/\|/g, "\\|")).join(" | ")} |`;
+        out.push([line(head), line(head.map(() => "---")), ...rows.map(line)].join("\n"));
+      }
+    }
+  }
+  return `${out.join("\n\n")}\n`;
+}
+
+const CSS =
+  "body{font-family:Georgia,serif;color:#14212b;max-width:48rem;margin:2rem auto;padding:0 1rem;line-height:1.5}" +
+  "h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem;border-bottom:1px solid #ccc}h3{font-size:1rem}" +
+  "table{border-collapse:collapse;width:100%;font-size:0.9rem;margin:0.5rem 0}" +
+  "th,td{border:1px solid #ccc;padding:0.3rem 0.5rem;text-align:left;vertical-align:top}" +
+  "@media print{body{margin:0;max-width:none}section{break-inside:avoid}}";
+
+function blockHtml(b: Block): string {
+  if ("p" in b) return `<p>${esc(b.p)}</p>`;
+  if ("h" in b) return `<h3>${esc(b.h)}</h3>`;
+  if ("ul" in b) return `<ul>${b.ul.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const { head, rows } = b.table;
+  const th = head.map((c) => `<th>${esc(c)}</th>`).join("");
+  const tr = rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+  return `<table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`;
+}
+
+function toHtml(title: string, sections: Section[]): string {
+  const body = sections
+    .map((s) => `<section><h2>${esc(s.title)}</h2>${s.blocks.map(blockHtml).join("")}</section>`)
+    .join("");
+  return (
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<title>${esc(title)}</title><style>${CSS}</style></head><body><h1>${esc(title)}</h1>${body}</body></html>`
+  );
+}
+
+export function buildReport(run: Run, rows: ReviewRow[], summary: RunSummary): Report {
+  const title = `Pointbreak run: ${run.name}`;
+  const sections = buildSections(run, rows, summary);
+  return { title, markdown: toMarkdown(title, sections), html: toHtml(title, sections) };
+}

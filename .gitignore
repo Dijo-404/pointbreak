@@ -15,3 +15,4 @@ samples/
 demo/out/
 .claude/
 .serena/
+.playwright-mcp/

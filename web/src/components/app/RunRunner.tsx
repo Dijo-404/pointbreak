@@ -1,0 +1,244 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ButtonLink, Button, Card, Notice, PageHeader } from "@/components/ui";
+import { RunResults } from "@/components/app/RunResults";
+import { RunStatusBadge } from "@/components/app/StatusBadge";
+import { api, errorMessage } from "@/components/app/api";
+import { formatUsd, scopeLabel } from "@/components/app/format";
+import type { ReviewRow, Run, RunSummary, StepResponse } from "@/lib/types";
+
+const CONCURRENCY = 3;
+const STOP_STATUSES: ReadonlySet<Run["status"]> = new Set(["paused", "failed", "cancelled"]);
+
+type RunState = { run: Run; remaining: string[] };
+type ResultsState = { run: Run; rows: ReviewRow[]; summary: RunSummary };
+
+export function RunRunner({ runId }: { runId: string }) {
+  const [run, setRun] = useState<Run | null>(null);
+  const [remaining, setRemaining] = useState<string[]>([]);
+  const [failures, setFailures] = useState<Record<string, string>>({});
+  const [results, setResults] = useState<ResultsState | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const stopRef = useRef(false);
+  const busyRef = useRef(false);
+
+  const load = useCallback(async () => {
+    try {
+      const data = await api<RunState>(`/api/runs/${runId}`);
+      setRun(data.run);
+      setRemaining(data.remaining);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }, [runId]);
+
+  useEffect(() => {
+    let active = true;
+    api<RunState>(`/api/runs/${runId}`)
+      .then((data) => {
+        if (!active) return;
+        setRun(data.run);
+        setRemaining(data.remaining);
+      })
+      .catch((e: unknown) => {
+        if (active) setError(errorMessage(e));
+      });
+    return () => {
+      active = false;
+    };
+  }, [runId]);
+
+  const doneCount = run?.n_done ?? 0;
+  useEffect(() => {
+    if (running || doneCount === 0) return;
+    let active = true;
+    api<ResultsState>(`/api/runs/${runId}/results`)
+      .then((data) => {
+        if (active) setResults(data);
+      })
+      .catch((e: unknown) => {
+        if (active) setError(errorMessage(e));
+      });
+    return () => {
+      active = false;
+    };
+  }, [running, doneCount, runId]);
+
+  async function start() {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    stopRef.current = false;
+    setRunning(true);
+    setError(null);
+    setFailures({});
+
+    const queue = [...remaining];
+    const failed: Record<string, string> = {};
+
+    const worker = async () => {
+      while (!stopRef.current) {
+        const taskId = queue.shift();
+        if (!taskId) return;
+        try {
+          const step = await api<StepResponse>(`/api/runs/${runId}/step`, {
+            method: "POST",
+            body: JSON.stringify({ taskIds: [taskId] }),
+          });
+          const finished = new Set(step.done.map((item) => item.taskId));
+          setRun(step.run);
+          setRemaining((prev) => prev.filter((id) => !finished.has(id)));
+          for (const item of step.failed) failed[item.taskId] = item.error;
+          if (STOP_STATUSES.has(step.run.status)) {
+            stopRef.current = true;
+            if (step.run.error) setError(step.run.error);
+          }
+        } catch (e) {
+          failed[taskId] = errorMessage(e);
+          stopRef.current = true;
+        }
+        setFailures({ ...failed });
+      }
+    };
+
+    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+    busyRef.current = false;
+    setRunning(false);
+    await load();
+  }
+
+  async function cancel() {
+    if (!window.confirm("Cancel this run? Tasks that have not finished will not run.")) return;
+    stopRef.current = true;
+    try {
+      await api(`/api/runs/${runId}/cancel`, { method: "POST" });
+      await load();
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
+  if (!run) {
+    return error ? <Notice tone="bad">{error}</Notice> : <p className="text-sm text-mute">Loading run...</p>;
+  }
+
+  const total = run.n_total;
+  const pct = total > 0 ? Math.round((run.n_done / total) * 100) : 0;
+  const capReached = run.error === "budget cap reached";
+  const isTerminal = run.status === "cancelled" || run.status === "failed";
+  const canRun = remaining.length > 0 && !isTerminal && !capReached;
+  const failedIds = Object.keys(failures);
+
+  return (
+    <>
+      <PageHeader
+        title={run.name}
+        lead={`${run.model_id} · ${scopeLabel(run.scope)}`}
+        actions={
+          <div className="flex items-center gap-3">
+            <RunStatusBadge status={run.status} />
+          </div>
+        }
+      />
+
+      <div className="space-y-6">
+        {error ? <Notice tone="bad">{error}</Notice> : null}
+        {run.status === "failed" ? (
+          <Notice tone="bad">The run stopped. {run.error ?? "The model provider rejected the request."}</Notice>
+        ) : null}
+        {capReached ? (
+          <Notice tone="warn">
+            The spend cap was reached at {formatUsd(run.spent_usd)}. Start a new run with a higher cap to continue.
+          </Notice>
+        ) : null}
+        {run.status === "cancelled" ? <Notice>This run was cancelled.</Notice> : null}
+
+        <Card>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="tabnum text-2xl font-display">
+                {run.n_done} of {total} tasks done
+              </p>
+              <p className="tabnum mt-1 text-sm text-mute">
+                {formatUsd(run.spent_usd)} spent of {formatUsd(run.max_usd)} cap
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {running ? (
+                <Button variant="secondary" onClick={() => (stopRef.current = true)}>
+                  Pause
+                </Button>
+              ) : canRun ? (
+                <Button onClick={start}>{run.n_done === 0 ? "Start run" : "Resume run"}</Button>
+              ) : null}
+              {!running && !isTerminal && run.status !== "done" && remaining.length > 0 ? (
+                <Button variant="secondary" onClick={cancel}>
+                  Cancel run
+                </Button>
+              ) : null}
+              {run.n_done > 0 ? (
+                <ButtonLink href={`/app/runs/${runId}/report`} variant="secondary">
+                  Generate report
+                </ButtonLink>
+              ) : null}
+            </div>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-label="Run progress"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={run.n_done}
+            className="mt-5 h-2 overflow-hidden rounded-full bg-black/5"
+          >
+            <div className="h-2 rounded-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
+          </div>
+
+          {running ? (
+            <p className="mt-4 text-sm text-mute">
+              Running in this tab. Keep it open. Finished tasks are saved on the server, so a refresh picks up where
+              it left off.
+            </p>
+          ) : null}
+        </Card>
+
+        {!running && failedIds.length > 0 ? (
+          <Card>
+            <h2 className="font-display text-xl">Failed tasks</h2>
+            <ul className="mt-3 space-y-1 text-sm">
+              {failedIds.map((id) => (
+                <li key={id}>
+                  <span className="font-mono text-xs">{id}</span>: <span className="text-bad">{failures[id]}</span>
+                </li>
+              ))}
+            </ul>
+            {canRun ? (
+              <div className="mt-4">
+                <Button variant="secondary" onClick={start}>
+                  Retry failed tasks
+                </Button>
+              </div>
+            ) : null}
+          </Card>
+        ) : null}
+
+        {run.n_done > 0 ? (
+          results ? (
+            <>
+              {remaining.length > 0 ? (
+                <Notice>
+                  Partial results: {run.n_done} of {total} tasks finished so far.
+                </Notice>
+              ) : null}
+              <RunResults rows={results.rows} summary={results.summary} />
+            </>
+          ) : (
+            <p className="text-sm text-mute">Loading results...</p>
+          )
+        ) : null}
+      </div>
+    </>
+  );
+}

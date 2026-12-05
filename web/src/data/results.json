@@ -1,0 +1,524 @@
+{
+ "manifest": {
+  "config_sha256": "ba529df4a4fb7cf648801cb8a938a90a690eddaa9c35a965e923fafde7bed233",
+  "git_commit": "7f51bcf85201ff74caf21255f1478bb1927e198c",
+  "global_seed": 20261206,
+  "python": "3.11.18"
+ },
+ "models": {
+  "haiku": {
+   "id": "anthropic/claude-haiku-5.5"
+  },
+  "luna": {
+   "id": "openai/gpt-6-luna"
+  }
+ },
+ "fits": {
+  "haiku": {
+   "n": 144,
+   "coef": [
+    3.3790237292060614,
+    -4.783562112344774,
+    -0.2061281684898366,
+    -0.480701958772012
+   ],
+   "se": [
+    0.9481714362692225,
+    1.3512253109228811,
+    0.48240814507214375,
+    0.47203048745523657
+   ],
+   "ci95": [
+    [
+     1.5206077141183854,
+     5.237439744293738
+    ],
+    [
+     -7.431963721753621,
+     -2.1351605029359275
+    ],
+    [
+     -1.1516481328312382,
+     0.7393917958515651
+    ],
+    [
+     -1.4058817141842757,
+     0.4444777966402516
+    ]
+   ],
+   "pointbreaks": [
+    {
+     "at": {
+      "crossing_rate": 0.3,
+      "degradation": 0.0
+     },
+     "ci95": [
+      0.5695196184425257,
+      0.8455875020649732
+     ],
+     "dial": "n_pipes",
+     "natural": 57.30825374431807,
+     "natural_ci95": [
+      49.00541252786185,
+      68.88230014867807
+     ],
+     "status": "ok",
+     "x_star": 0.6848368575599733
+    },
+    {
+     "at": {
+      "crossing_rate": 0.3,
+      "degradation": 1.0
+     },
+     "ci95": [
+      0.4541351130266913,
+      0.714372888486267
+     ],
+     "dial": "n_pipes",
+     "natural": 50.072946619891574,
+     "natural_ci95": [
+      40.69772813792177,
+      59.43484797101122
+     ],
+     "status": "ok",
+     "x_star": 0.5843464808318274
+    }
+   ]
+  },
+  "luna": {
+   "n": 144,
+   "coef": [
+    3.6492229064974517,
+    -5.530933545866677,
+    -0.7666847628321656,
+    -0.9170937982396387
+   ],
+   "se": [
+    0.912371485563714,
+    1.3480418375893246,
+    0.4786103124951632,
+    0.5303153130033704
+   ],
+   "ci95": [
+    [
+     1.8609747947925723,
+     5.437471018202331
+    ],
+    [
+     -8.173095547541752,
+     -2.8887715441916013
+    ],
+    [
+     -1.7047609753226856,
+     0.1713914496583543
+    ],
+    [
+     -1.9565118117262448,
+     0.12232421524696735
+    ]
+   ],
+   "pointbreaks": [
+    {
+     "at": {
+      "crossing_rate": 0.3,
+      "degradation": 0.0
+     },
+     "ci95": [
+      0.4765747254169273,
+      0.7111044131993163
+     ],
+     "dial": "n_pipes",
+     "natural": 50.51423305954988,
+     "natural_ci95": [
+      42.313380230018765,
+      59.19951775035077
+     ],
+     "status": "ok",
+     "x_star": 0.590475459160415
+    },
+    {
+     "at": {
+      "crossing_rate": 0.3,
+      "degradation": 1.0
+     },
+     "ci95": [
+      0.32068493210977755,
+      0.5438428428550061
+     ],
+     "dial": "n_pipes",
+     "natural": 38.5757866968017,
+     "natural_ci95": [
+      31.089315111903986,
+      47.156684685560435
+     ],
+     "status": "ok",
+     "x_star": 0.4246637041222458
+    }
+   ]
+  }
+ },
+ "pilot": {
+  "haiku": {
+   "easy": {
+    "accuracy": 1.0,
+    "n": 5
+   },
+   "flat": false,
+   "hard": {
+    "accuracy": 0.2,
+    "n": 5
+   }
+  },
+  "luna": {
+   "easy": {
+    "accuracy": 1.0,
+    "n": 5
+   },
+   "flat": false,
+   "hard": {
+    "accuracy": 0.2,
+    "n": 5
+   }
+  }
+ },
+ "calibration": {
+  "haiku": {
+   "bins": [
+    {
+     "acc": 0.2,
+     "hi": 0.25,
+     "lo": 0.0,
+     "mean_p": 0.19667019462721047,
+     "n": 5,
+     "wilson": [
+      0.03622316096978745,
+      0.6244717358814613
+     ]
+    },
+    {
+     "acc": 0.2222222222222222,
+     "hi": 0.5,
+     "lo": 0.25,
+     "mean_p": 0.39169733455086403,
+     "n": 9,
+     "wilson": [
+      0.06322376231222723,
+      0.5474166563271946
+     ]
+    },
+    {
+     "acc": 0.25,
+     "hi": 0.75,
+     "lo": 0.5,
+     "mean_p": 0.5642759837006556,
+     "n": 4,
+     "wilson": [
+      0.045586062644636216,
+      0.6993639475573634
+     ]
+    },
+    {
+     "acc": 1.0,
+     "hi": 1.0,
+     "lo": 0.75,
+     "mean_p": 0.8949114204122356,
+     "n": 6,
+     "wilson": [
+      0.6096569663469354,
+      0.9999999999999999
+     ]
+    }
+   ],
+   "brier": 0.15205069887497746,
+   "n": 24
+  },
+  "luna": {
+   "bins": [
+    {
+     "acc": 0.09090909090909091,
+     "hi": 0.25,
+     "lo": 0.0,
+     "mean_p": 0.15024209699257748,
+     "n": 11,
+     "wilson": [
+      0.01623175226282597,
+      0.3773646254862038
+     ]
+    },
+    {
+     "acc": 0.42857142857142855,
+     "hi": 0.5,
+     "lo": 0.25,
+     "mean_p": 0.3633285665118983,
+     "n": 7,
+     "wilson": [
+      0.15821692226262685,
+      0.7495457695909742
+     ]
+    },
+    {
+     "acc": 1.0,
+     "hi": 0.75,
+     "lo": 0.5,
+     "mean_p": 0.712830655388997,
+     "n": 1,
+     "wilson": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    {
+     "acc": 1.0,
+     "hi": 1.0,
+     "lo": 0.75,
+     "mean_p": 0.8814025672908107,
+     "n": 5,
+     "wilson": [
+      0.5655085052479191,
+      1.0
+     ]
+    }
+   ],
+   "brier": 0.12631178543818947,
+   "n": 24
+  }
+ },
+ "ablation": {
+  "code": {
+   "codex": {
+    "accuracy": 1.0,
+    "n": 30,
+    "wilson": [
+     0.8864829086095221,
+     1.0
+    ]
+   }
+  },
+  "text": {
+   "haiku": {
+    "accuracy": 0.4666666666666667,
+    "n": 30,
+    "wilson": [
+     0.30232127224128236,
+     0.6385798671847496
+    ]
+   },
+   "luna": {
+    "accuracy": 0.7666666666666667,
+    "n": 30,
+    "wilson": [
+     0.5907132766967574,
+     0.8820776078949878
+    ]
+   }
+  },
+  "vision": {
+   "haiku": {
+    "accuracy": 0.6,
+    "n": 30,
+    "wilson": [
+     0.42320052498273836,
+     0.7540960567391659
+    ]
+   },
+   "luna": {
+    "accuracy": 0.6333333333333333,
+    "n": 30,
+    "wilson": [
+     0.45513246433604937,
+     0.7812629779598231
+    ]
+   }
+  }
+ },
+ "phrasing": {
+  "haiku": {
+   "formal": 0.6,
+   "casual": 0.6666666666666666,
+   "gap": -0.06666666666666667,
+   "ci95": [
+    -0.2917271194508184,
+    0.1583937861174851
+   ],
+   "p_value": 0.7744140625
+  },
+  "luna": {
+   "formal": 0.6333333333333333,
+   "casual": 0.6666666666666666,
+   "gap": -0.03333333333333333,
+   "ci95": [
+    -0.1789353276216697,
+    0.11226866095500304
+   ],
+   "p_value": 1.0
+  }
+ },
+ "attribution": {
+  "haiku": {
+   "exclusive": {
+    "crossing_as_joint": 0,
+    "label_error": 15,
+    "other": 35,
+    "valve_ignored": 0,
+    "valve_misread": 13
+   },
+   "consistent": {
+    "crossing_as_joint": 0,
+    "label_error": 25,
+    "valve_ignored": 0,
+    "valve_misread": 23
+   }
+  },
+  "luna": {
+   "exclusive": {
+    "crossing_as_joint": 0,
+    "label_error": 14,
+    "other": 39,
+    "valve_ignored": 0,
+    "valve_misread": 6
+   },
+   "consistent": {
+    "crossing_as_joint": 5,
+    "label_error": 30,
+    "valve_ignored": 3,
+    "valve_misread": 27
+   }
+  }
+ },
+ "attributionSummaries": {
+  "label_error": {
+   "examples": [
+    "0918396e70a9fad2",
+    "11801ad76a1e042b",
+    "1a4b18ccd098de09",
+    "31fc169f9cbd5186",
+    "3d756bb3a950e1d1",
+    "4a0c0d102e6a7cac",
+    "53b5c68e64a316a7",
+    "5796d053080b6fbb",
+    "637927c2a3fe30b0",
+    "967ddd3d2b144956"
+   ],
+   "model_written": true,
+   "summary": "The responses traced water flow reasonably, but each got one fixture's identity wrong. They attached a label to the wrong circle, often by reading a neighbouring label or assuming a number the diagram did not show at that spot. As a result, one fixture was reported as wet or dry under the wrong name, even though the pipe tracing itself was sound."
+  },
+  "other": {
+   "examples": [
+    "02d1a8b50128392d",
+    "0de591bf0de9f831",
+    "112848b0ec160270",
+    "12af8856ca9367ea",
+    "1522789446833513",
+    "1e7f9560ce2689b4",
+    "2acac150cf98d7c8",
+    "2d295fb1f838a2db",
+    "2d649b3525f456ba",
+    "3081258dbb784ef1"
+   ],
+   "model_written": true,
+   "summary": "The responses trace water flow through a pipe network by narrating routes that are often unverified, misread, or internally inconsistent. They frequently assert connections, valve states, or fixture endpoints that the drawing does not clearly support, and sometimes switch treatment of the same element (such as passing through one fixture but not another) without justification. Many also acknowledge uncertainty about key valves or junctions yet still commit to a confident final list, so the answer rests on an unchecked chain of assumptions."
+  },
+  "valve_misread": {
+   "examples": [
+    "0ce54c745abb9824",
+    "11c9154fbf48fbb5",
+    "1ed6484490f09afb",
+    "3d3cd683b74a1421",
+    "5687084f6ad490d8",
+    "6d0246760a52b729",
+    "6fb687aee3e593c6",
+    "8d1ffe4f48810890",
+    "a1aefd86d26ce3fd",
+    "b156f17193f86288"
+   ],
+   "model_written": true,
+   "summary": "The shared mistake is misreading the open or closed state of a single valve, most often taking a filled (closed) bowtie for an open one or the reverse. Once that one state was wrong, the model traced water along the wrong path, so it either cut off branches that should have been fed or fed branches that should have been dry. The model then treated that one valve as the sole gate for the whole network without re-checking its symbol against the rest of the diagram."
+  }
+ },
+ "validators": {
+  "answerCheck": {
+   "checked": 80,
+   "mismatches": [],
+   "ok": true
+  },
+  "rebuild": {
+   "n": 20,
+   "ok": true
+  },
+  "blindBaseline": {
+   "haiku": {
+    "accuracy": 0.0,
+    "flagged": false,
+    "n": 30
+   },
+   "luna": {
+    "accuracy": 0.0,
+    "flagged": false,
+    "n": 30
+   }
+  },
+  "mutation": {
+   "killed": 8,
+   "total": 8
+  },
+  "rejections": {
+   "trivial_answer": 9163,
+   "overpass_short": 220,
+   "render_clash": 278
+  }
+ },
+ "metrics": {
+  "claude": {
+   "cached_calls": 0,
+   "calls": 4,
+   "completion_tokens": 1850,
+   "parse_fail": 0,
+   "prompt_tokens": 431531,
+   "usd": 0.0
+  },
+  "codex": {
+   "cached_calls": 0,
+   "calls": 30,
+   "completion_tokens": 40348,
+   "parse_fail": 0,
+   "prompt_tokens": 82492,
+   "usd": 0.709233
+  },
+  "haiku": {
+   "cached_calls": 0,
+   "calls": 448,
+   "completion_tokens": 1204555,
+   "parse_fail": 11,
+   "prompt_tokens": 712549,
+   "usd": 0.6735324
+  },
+  "luna": {
+   "cached_calls": 0,
+   "calls": 448,
+   "completion_tokens": 1514957,
+   "parse_fail": 28,
+   "prompt_tokens": 611865,
+   "usd": 0.833928025
+  }
+ },
+ "tiers": {
+  "easyMin": 0.8,
+  "frontierLow": 0.35,
+  "frontierHigh": 0.65,
+  "beyondMax": 0.2
+ },
+ "range": {
+  "nPipes": [
+   8,
+   80
+  ],
+  "crossingRate": [
+   0,
+   0.6
+  ],
+  "degradation": [
+   0,
+   1
+  ]
+ }
+}

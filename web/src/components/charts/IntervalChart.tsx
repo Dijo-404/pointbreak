@@ -1,0 +1,62 @@
+export type IntervalRow = {
+  label: string;
+  value: number;
+  lo: number;
+  hi: number;
+  color: string;
+  text: string;
+};
+
+const W = 480;
+const PAD = 12;
+
+export function IntervalChart({
+  rows,
+  min,
+  max,
+  ticks,
+  zero = false,
+  bars = false,
+}: {
+  rows: IntervalRow[];
+  min: number;
+  max: number;
+  ticks: Array<{ value: number; label: string }>;
+  zero?: boolean;
+  bars?: boolean;
+}) {
+  const x = (v: number) => PAD + ((v - min) / (max - min)) * (W - 2 * PAD);
+
+  return (
+    <div className="space-y-2">
+      {rows.map((r) => (
+        <div key={r.label} className="grid grid-cols-[8.5rem_1fr] items-center gap-3 sm:grid-cols-[12rem_1fr]">
+          <div className="text-sm">
+            {r.label}
+            <span className="tabnum block text-xs text-mute">{r.text}</span>
+          </div>
+          <svg viewBox={`0 0 ${W} 28`} className="h-7 w-full text-mute" role="img" aria-label={`${r.label}: ${r.text}`}>
+            {zero ? <line x1={x(0)} x2={x(0)} y1={0} y2={28} stroke="currentColor" strokeDasharray="3 3" /> : null}
+            {bars ? (
+              <rect x={x(min)} y={6} width={x(r.value) - x(min)} height={16} fill={r.color} fillOpacity={0.2} />
+            ) : null}
+            <line x1={x(r.lo)} x2={x(r.hi)} y1={14} y2={14} stroke={r.color} strokeWidth={2} />
+            <line x1={x(r.lo)} x2={x(r.lo)} y1={8} y2={20} stroke={r.color} strokeWidth={2} />
+            <line x1={x(r.hi)} x2={x(r.hi)} y1={8} y2={20} stroke={r.color} strokeWidth={2} />
+            <circle cx={x(r.value)} cy={14} r={4} fill={r.color} />
+          </svg>
+        </div>
+      ))}
+      <div className="grid grid-cols-[8.5rem_1fr] gap-3 sm:grid-cols-[12rem_1fr]">
+        <span />
+        <svg viewBox={`0 0 ${W} 22`} className="h-5 w-full text-mute" aria-hidden="true">
+          {ticks.map((t) => (
+            <text key={t.value} x={x(t.value)} y={14} textAnchor="middle" className="fill-mute text-[11px] tabnum">
+              {t.label}
+            </text>
+          ))}
+        </svg>
+      </div>
+    </div>
+  );
+}
