@@ -149,7 +149,7 @@ docker build -t pointbreak .
 docker run --rm pointbreak
 ```
 
-The container replays every model call from `cache/responses.db`, so no API key is needed. On the development machine the build took 107 s and the run 406 s ([docs/docker.md](docs/docker.md)). A second person has not repeated this on a clean machine.
+The container replays every model call from `cache/responses.db`, so no API key is needed. From a fresh clone with `--network none`, the build took 120 s and the run 428 s and exited 0 ([docs/docker.md](docs/docker.md)). A second person has not repeated this on another machine.
 
 ## Reused components
 

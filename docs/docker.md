@@ -4,12 +4,12 @@ Replays every model call from `cache/responses.db`, so no API key is needed.
 
 ```bash
 docker build -t pointbreak .
-docker run --rm pointbreak
+docker run --rm --network none pointbreak
 ```
 
 `docker run` runs `make all` with `POINTBREAK_MODE=replay`: rebuild check, pilot, search, fit, emit, validators, mutation tests, attribution, summaries, ablation, phrasing, metrics, the test suite and the report.
 
-Timing on the development machine (x86_64, 22 cores): build 107 s from a cold cache, run 406 s, exit code 0. These numbers are from one run on 5 Dec 2026. A second person has not repeated them on a clean machine.
+Checked on 5 Dec 2026 from a fresh `git clone` of the pushed repository (commit `c1bd602`), with `docker run --rm --network none pointbreak`: build 120 s, run 428 s, exit code 0. The development machine is x86_64 with 22 cores. A second person has not repeated this on another machine.
 
 Notes:
 
