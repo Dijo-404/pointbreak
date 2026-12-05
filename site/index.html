@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pointbreak: where vision models break on pipe networks</title>
+<meta name="description" content="Pointbreak finds the exact difficulty at which each multimodal model stops reading pipe-network images correctly. Answers come from graph reachability in code.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 130'%3E%3Cpath fill='%235cd0e6' d='M60 6C60 6 14 58 14 86a46 46 0 0 0 92 0C106 58 60 6 60 6Z'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0d1a21;--ink:#e6f1f2;--mute:#8aa3ab;--line:#22404a;--haiku:#5cd0e6;--luna:#f2b25c;--panel:#12252e}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+body.loading{overflow:hidden}
+a{color:var(--haiku)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+#boot{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:22px;background:var(--bg);transition:opacity .6s .1s,visibility 0s .7s}
+body.ready #boot{opacity:0;visibility:hidden}
+#boot .pet{width:112px;animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+#boot .bar{width:190px;height:10px;border:2px solid var(--line);border-radius:6px;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:var(--haiku);animation:fill 1.5s .3s ease-out forwards}
+#boot p{color:var(--mute);font-size:13px;letter-spacing:.04em;animation:fade .4s .5s both}
+@keyframes pop{0%{transform:translateY(60px) scale(.2);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fill{to{width:100%}}
+@keyframes fade{from{opacity:0}}
+
+.pet .body{fill:var(--haiku)}
+.pet .eye{fill:#0d1a21;transform-box:fill-box;transform-origin:center;animation:blink 3.2s infinite}
+.pet .shine{fill:#fff;opacity:.55}
+.pet .foot{fill:#2c8fa3}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+
+header,main,footer{max-width:1040px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:6px;opacity:0;transition:opacity .6s .2s}
+header b{letter-spacing:.06em}
+header a{color:var(--mute);text-decoration:none;margin-left:20px;font-size:14px}
+header a:hover{color:var(--ink)}
+body.ready header,body.ready .reveal{opacity:1;transform:none}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s}
+body.ready .reveal.d1{transition-delay:.35s}
+body.ready .reveal.d2{transition-delay:.55s}
+
+.hero{padding-top:56px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05;letter-spacing:-.02em;max-width:15em}
+h1 em{font-style:normal;color:var(--haiku)}
+.lead{color:var(--mute);max-width:36em;margin-top:18px;font-size:18px}
+
+.chart{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 10px;position:relative}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.ctl button{background:none;border:1px solid var(--line);color:var(--mute);padding:6px 14px;border-radius:99px;font:inherit;font-size:14px;cursor:pointer}
+.ctl button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.ctl .key{margin-left:auto;font-size:14px;display:flex;gap:16px}
+.key s{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;text-decoration:none}
+svg.plot{width:100%;height:auto;display:block;overflow:visible}
+.grid{stroke:var(--line);stroke-width:1}
+.axis{fill:var(--mute);font-size:12px}
+.curve{fill:none;stroke-width:4;stroke-linecap:round}
+.band{opacity:0;transition:opacity .8s}
+.show .band{opacity:.16}
+.mark{opacity:0;transform-box:fill-box;transform-origin:center;transition:opacity .3s}
+.show .mark{opacity:1;animation:drop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes drop{from{transform:scale(0)}}
+.tag{fill:var(--ink);font-size:13px;opacity:0;transition:opacity .5s .3s}
+.show .tag{opacity:1}
+#rider{position:absolute;left:0;top:0;width:34px;pointer-events:none;opacity:0;transform:translate(-50%,-92%)}
+#rider.on{opacity:1}
+#rider.fall{animation:fall .7s ease-in forwards}
+@keyframes fall{to{transform:translate(-50%,40px) scale(.7,1.2);opacity:0}}
+.note{color:var(--mute);font-size:13px;margin:6px 4px 8px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel)}
+.stat span{color:var(--mute);font-size:13px}
+.stat strong{display:block;font-size:34px;line-height:1.15;font-family:ui-monospace,Menlo,monospace}
+.stat small{color:var(--mute)}
+
+section{padding-top:72px}
+h2{font-size:26px;letter-spacing:-.01em;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;counter-reset:s}
+.step{border-top:2px solid var(--line);padding-top:14px}
+.step::before{counter-increment:s;content:counter(s);color:var(--haiku);font:700 14px ui-monospace,monospace}
+.step h3{font-size:17px;margin:4px 0 6px}
+.step p{color:var(--mute);font-size:15px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.tier{padding:16px 18px;border-radius:12px;border:1px solid var(--line)}
+.tier b{display:block;margin-bottom:4px}
+.tier p{color:var(--mute);font-size:14px}
+footer{padding-top:70px;padding-bottom:50px;color:var(--mute);font-size:13px}
+
+@media (prefers-reduced-motion:reduce){
+  #boot,#boot *{animation:none!important}
+  #boot .bar i{width:100%}
+  .reveal,header{transition:none}
+  .mark{animation:none!important}
+}
+</style>
+</head>
+<body class="loading">
+
+<div id="boot" aria-hidden="true">
+  <svg class="pet" viewBox="0 0 120 130">
+    <ellipse class="foot" cx="42" cy="122" rx="14" ry="6"/>
+    <ellipse class="foot" cx="78" cy="122" rx="14" ry="6"/>
+    <path class="body" d="M60 6C60 6 14 58 14 86a46 46 0 0 0 92 0C106 58 60 6 60 6Z"/>
+    <ellipse class="eye" cx="44" cy="86" rx="7" ry="9"/>
+    <ellipse class="eye" cx="76" cy="86" rx="7" ry="9"/>
+    <circle class="shine" cx="40" cy="82" r="2.6"/>
+    <circle class="shine" cx="72" cy="82" r="2.6"/>
+    <path d="M52 104q8 7 16 0" fill="none" stroke="#0d1a21" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
+  <div class="bar"><i></i></div>
+  <p class="mono">filling the pipes…</p>
+</div>
+
+<header>
+  <b class="mono">POINTBREAK</b>
+  <nav><a href="#how">How it works</a><a href="#tiers">Benchmark</a><a href="https://github.com/Dijo-404/pointbreak">Code</a></nav>
+</header>
+
+<main>
+  <div class="hero">
+    <h1 class="reveal">Find the exact point where a model <em>breaks</em>.</h1>
+    <p class="lead reveal d1">Pointbreak draws pipe-network images and asks which fixtures get water. It searches the difficulty dials until each model's accuracy crosses 50%. Every answer is computed from the graph in code, never by a model.</p>
+
+    <div class="chart reveal d2" id="chart">
+      <div class="ctl">
+        <button data-d="1" aria-pressed="true">Full degradation</button>
+        <button data-d="0" aria-pressed="false">Clean render</button>
+        <span class="key"><span><s style="background:var(--haiku)"></s>Haiku</span><span><s style="background:var(--luna)"></s>Luna</span></span>
+      </div>
+      <svg class="plot" id="plot" viewBox="0 0 720 360" role="img" aria-label="Fitted accuracy against pipe count for two models, with each model's 50 percent crossing marked"></svg>
+      <svg id="rider" class="pet" viewBox="0 0 120 130" aria-hidden="true">
+        <path class="body" d="M60 6C60 6 14 58 14 86a46 46 0 0 0 92 0C106 58 60 6 60 6Z"/>
+        <ellipse class="eye" cx="44" cy="86" rx="7" ry="9"/><ellipse class="eye" cx="76" cy="86" rx="7" ry="9"/>
+      </svg>
+      <p class="note">Fitted accuracy with 30% of pipes crossing. Shaded bands are 95% confidence intervals on the pointbreak. Source: <span class="mono">runs/main/*/fits.json</span>, 144 calls per model.</p>
+    </div>
+
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><h3>Generate</h3><p>A scene sampler builds a pipe network with valves, fixtures and overpasses. A crossing can look like a joint, so the picture is ambiguous on purpose.</p></div>
+      <div class="step"><h3>Search</h3><p>Sobol points and a logistic fit find where each model drops to 50% along pipe count, crossing rate and image degradation.</p></div>
+      <div class="step"><h3>Emit</h3><p>Tasks are binned by the reference model's predicted accuracy. Frontier tasks get a counterfactual twin that flips one valve.</p></div>
+    </div>
+  </section>
+
+  <section id="tiers">
+    <h2>The benchmark</h2>
+    <div class="tiers">
+      <div class="tier"><b>Easy</b><p>Predicted accuracy 0.8 or higher. 20 tasks.</p></div>
+      <div class="tier"><b>Frontier</b><p>Predicted accuracy 0.35 to 0.65. 20 tasks and 20 twins.</p></div>
+      <div class="tier"><b>Beyond</b><p>Predicted accuracy 0.2 or lower. 20 tasks.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>Innodata AI Hackathon 2026, Track 2. Limits: parse failures cluster at large sizes and count as wrong, and scenes above 48 pipes are not stable against earlier generator versions.</footer>
+
+<script>
+const FIT = {
+  haiku:{color:'var(--haiku)',name:'Haiku',coef:[3.3790237292060614,-4.783562112344774,-0.2061281684898366,-0.480701958772012],
+    pb:{0:[57.31,49.01,68.88],1:[50.07,40.70,59.43]}},
+  luna:{color:'var(--luna)',name:'Luna',coef:[3.6492229064974517,-5.530933545866677,-0.7666847628321656,-0.9170937982396387],
+    pb:{0:[50.51,42.31,59.20],1:[38.58,31.09,47.16]}}
+};
+const LO=8,HI=80,CROSS=0.5,W=720,H=360,L=46,R=14,T=14,B=38;
+const X=n=>L+(n-LO)/(HI-LO)*(W-L-R), Y=p=>T+(1-p)*(H-T-B);
+const prob=(c,n,d)=>1/(1+Math.exp(-(c[0]+c[1]*(n-LO)/(HI-LO)+c[2]*CROSS+c[3]*d)));
+const path=(c,d)=>{let s='';for(let n=LO;n<=HI;n+=1)s+=(n==LO?'M':'L')+X(n).toFixed(1)+' '+Y(prob(c,n,d)).toFixed(1);return s};
+const NS='http://www.w3.org/2000/svg',plot=document.getElementById('plot'),rider=document.getElementById('rider'),chart=document.getElementById('chart');
+const el=(t,a,p=plot)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+let degr=1,drawn=false;
+
+function build(){
+  plot.innerHTML='';
+  for(const p of [0,.25,.5,.75,1]){el('line',{x1:L,x2:W-R,y1:Y(p),y2:Y(p),class:'grid',...(p==.5?{'stroke-dasharray':'4 5'}:{})});el('text',{x:L-8,y:Y(p)+4,'text-anchor':'end',class:'axis'}).textContent=Math.round(p*100)+'%'}
+  for(let n=10;n<=80;n+=10)el('text',{x:X(n),y:H-14,'text-anchor':'middle',class:'axis'}).textContent=n;
+  el('text',{x:(L+W-R)/2,y:H,'text-anchor':'middle',class:'axis'}).textContent='pipes in the network';
+  const curves={};
+  for(const k in FIT){
+    const f=FIT[k],[pb,lo,hi]=f.pb[degr];
+    el('rect',{x:X(lo),y:T,width:X(hi)-X(lo),height:H-T-B,fill:f.color,class:'band'});
+    curves[k]=el('path',{d:path(f.coef,degr),class:'curve',stroke:f.color});
+    el('circle',{cx:X(pb),cy:Y(.5),r:7,fill:f.color,stroke:'#0d1a21','stroke-width':3,class:'mark'});
+    el('text',{x:X(pb),y:Y(.5)+(k=='haiku'?-16:26),'text-anchor':'middle',class:'tag mono'}).textContent=f.name+' '+pb.toFixed(0);
+  }
+  stats();
+  return curves;
+}
+function stats(){
+  document.getElementById('stats').innerHTML=Object.keys(FIT).map(k=>{const f=FIT[k],[pb,lo,hi]=f.pb[degr];
+    return `<div class="stat"><span>${f.name} pointbreak, ${degr?'full degradation':'clean render'}</span><strong style="color:${f.color}">${pb.toFixed(0)} pipes</strong><small>95% CI ${lo.toFixed(0)} to ${hi.toFixed(0)}</small></div>`}).join('');
+}
+function play(instant){
+  const curves=build(),dur=instant?0:2600,ps=Object.values(curves),lens=ps.map(p=>p.getTotalLength());
+  ps.forEach((p,i)=>{p.style.strokeDasharray=lens[i];p.style.strokeDashoffset=instant?0:lens[i]});
+  const rect=()=>plot.getBoundingClientRect(),scale=()=>rect().width/W;
+  const place=(pt)=>{const r=rect(),c=chart.getBoundingClientRect();rider.style.left=(r.left-c.left+pt.x*scale())+'px';rider.style.top=(r.top-c.top+pt.y*scale())+'px'};
+  const finish=()=>{plot.classList.add('show');rider.classList.add('fall');setTimeout(()=>rider.classList.remove('on','fall'),700)};
+  if(instant){plot.classList.add('show');return}
+  plot.classList.remove('show');rider.classList.remove('fall');rider.classList.add('on');
+  const pbX=X(FIT.haiku.pb[degr][0]),t0=performance.now();
+  const step=now=>{
+    const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);
+    ps.forEach((p,i)=>p.style.strokeDashoffset=lens[i]*(1-e));
+    place(ps[0].getPointAtLength(lens[0]*e));
+    if(ps[0].getPointAtLength(lens[0]*e).x>=pbX||t>=1){finish();ps.forEach(p=>{p.style.transition='stroke-dashoffset .9s ease-out';p.style.strokeDashoffset=0});return}
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+document.querySelectorAll('.ctl button').forEach(b=>b.onclick=()=>{
+  degr=+b.dataset.d;document.querySelectorAll('.ctl button').forEach(x=>x.setAttribute('aria-pressed',x==b));
+  drawn=true;play(true)});
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const loaded=new Promise(r=>addEventListener('load',r,{once:true}));
+Promise.all([loaded,new Promise(r=>setTimeout(r,calm?0:1900))]).then(()=>{
+  document.body.classList.replace('loading','ready');
+  setTimeout(()=>play(calm),calm?0:700);
+});
+</script>
+</body>
+</html>
