@@ -227,14 +227,14 @@ The automated validators:
 | Test log | n/a | [test_log.txt](reports/test_log.txt) |
 <!-- /table:validators -->
 
-Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byte for byte), [answer_check](reports/answer_check.json) (80 of 80 answers match an independent solver), [blind_baseline](reports/blind_baseline.json) (an empty image scores 0 of 30 for both models, so the answer is not in the question), [mutation](reports/mutation.json) (8 of 8 deliberately wrong solvers are caught) and [rejections](reports/rejections.jsonl) (every scene or twin the generator threw away, with a reason).
+Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byte for byte), [answer_check](reports/answer_check.json) (all 80 stored answers reproduce from their scene graphs), [blind_baseline](reports/blind_baseline.json) (an empty image scores 0 of 30 for both models, so the answer is not in the question), [mutation](reports/mutation.json) (8 of 8 deliberately wrong solvers are caught) and [rejections](reports/rejections.jsonl) (every scene or twin the generator threw away, with a reason).
 
 ## What's real
 
 | Feature or result | Status | Detail |
 | --- | --- | --- |
 | Pointbreaks for Haiku and Luna | **Estimated** | 168 calls per model. The intervals for the two models overlap. |
-| Benchmark v1 | **Built** | 60 tasks and 20 twins. All 80 answers match an independent solver. |
+| Benchmark v1 | **Built** | 60 tasks and 20 twins. All 80 stored answers reproduce from their scene graphs. |
 | Offline replay | **Verified** | A fresh clone replayed every recorded model call in Docker with networking disabled. |
 | Web app | **Live** | [pointbreak-five.vercel.app](https://pointbreak-five.vercel.app) on Vercel with Supabase |
 | Crossing rate and degradation effects | **Not shown** | both coefficient intervals include zero for both models |
@@ -344,15 +344,17 @@ Human decisions that changed a result, with the reasons in [docs/decisions.md](d
 
 ## Team contribution
 
-- **Dijo-404:** generator, harness, search, emitter, validators, report, the benchmark run and this README.
-- **Sakthivel P (Sakthivel-P-cse):** hackathon dashboard questions ([#2](https://github.com/Dijo-404/pointbreak/issues/2)), the model-id research behind [docs/decisions.md](docs/decisions.md).
+- **Dijo S Benelen (Dijo-404)** built the generator, harness, search, emitter, validators and report, ran the benchmark and wrote the README.
+- **Sakthivel P (Sakthivel-P-cse)** handled hackathon dashboard questions and researched model IDs. [Dashboard issue](https://github.com/Dijo-404/pointbreak/issues/2) · [Decisions](docs/decisions.md)
+- **Gokul V** worked on evaluations.
+- **Divesh Kumar** handled manual verification.
 
-AI coding agents (Claude Code) wrote and reviewed much of the code through GitHub issues and pull requests. Pull requests #97 to #101 went through an independent review before merging.
+### AI use
+
+Claude Code and Codex assisted with development. Pull requests were reviewed before merging, with independent reviews on PRs #97 through #101. [AI tool declaration](docs/explanation.md#tools-and-ai-declaration)
 
 Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) and claim an open issue.
 
 ## License
 
 [MIT](LICENSE).
-
-AI usage: [docs/explanation.md](docs/explanation.md#tools-and-ai-declaration).
