@@ -11,6 +11,11 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
+const localRuns = [
+  { name: "Gemma 3 4B", exact: 0, parseFailures: 1 },
+  { name: "Qwen3-VL 2B Instruct", exact: 0, parseFailures: 2 },
+] as const;
+
 export function LandingHero({ fits, signedIn }: { fits: ChartFit[]; signedIn: boolean }) {
   const waiting = useIntroWaiting();
   const [degraded, setDegraded] = useState(true);
@@ -102,6 +107,28 @@ export function LandingHero({ fits, signedIn }: { fits: ChartFit[]; signedIn: bo
                   Each model&apos;s clean and degraded intervals overlap, and so do the two models under the same
                   condition. The crossing and degradation coefficients include zero.
                 </p>
+                <section aria-labelledby="local-runs" className="border-t border-line px-5 py-5">
+                  <h3 id="local-runs" className="text-sm text-mute">Local quick runs</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-faint">Ollama on CPU. JSON output, 128-token cap.</p>
+                  <dl className="mt-3 divide-y divide-line">
+                    {localRuns.map((run) => (
+                      <div key={run.name} className="py-3 first:pt-0 last:pb-0">
+                        <dt className="text-sm font-medium">{run.name}</dt>
+                        <dd className="mt-1 flex justify-between gap-3 text-xs text-mute">
+                          <span>Exact matches</span>
+                          <span className="tabnum text-ink">{run.exact} of 12</span>
+                        </dd>
+                        <dd className="flex justify-between gap-3 text-xs text-mute">
+                          <span>JSON parse failures</span>
+                          <span className="tabnum text-ink">{run.parseFailures} of 12</span>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mt-3 text-xs leading-relaxed text-faint">
+                    One fixed 12-task set per model; no pipe-count sweep to fit a pointbreak.
+                  </p>
+                </section>
               </div>
             </div>
           </div>
