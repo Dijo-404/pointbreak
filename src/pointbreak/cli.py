@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import Annotated
 
@@ -10,7 +11,9 @@ app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 ConfigOpt = Annotated[Path, typer.Option("--config", help="Path to config.yaml.")]
 ModeOpt = Annotated[Mode, typer.Option("--mode", envvar="POINTBREAK_MODE")]
-RunOpt = Annotated[str, typer.Option("--run", help="Run id under runs/.")]
+RunDefault = Annotated[
+    str | None, typer.Option("--run", help="Run id under runs/. Default: the config family's.")
+]
 
 
 def _cfg(path: Path) -> Config:
@@ -53,21 +56,19 @@ def pilot(
     model: str,
     mode: ModeOpt = Mode.replay,
     config: ConfigOpt = Path("config.yaml"),
-    out: Annotated[Path, typer.Option("--out", help="Pilot report to update.")] = Path(
-        "reports/pilot.json"
-    ),
+    out: Annotated[Path | None, typer.Option("--out", help="Pilot report to update.")] = None,
 ) -> None:
     from .harness.evaluate import make_evaluator
     from .search.pilot import run_pilot
 
     cfg = _cfg(config)
-    typer.echo(run_pilot(cfg, model, make_evaluator(cfg, model, mode), out))
+    typer.echo(run_pilot(cfg, model, make_evaluator(cfg, model, mode), out or cfg.pilot_report()))
 
 
 @app.command()
 def search(
     model: str,
-    run: RunOpt = "main",
+    run: RunDefault = None,
     mode: ModeOpt = Mode.replay,
     config: ConfigOpt = Path("config.yaml"),
 ) -> None:
@@ -75,27 +76,28 @@ def search(
     from .search.loop import run_search
 
     cfg = _cfg(config)
-    typer.echo(run_search(cfg, model, run, make_evaluator(cfg, model, mode)))
+    typer.echo(run_search(cfg, model, cfg.run_name(run), make_evaluator(cfg, model, mode)))
 
 
 @app.command()
-def fit(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> None:
+def fit(run: RunDefault = None, config: ConfigOpt = Path("config.yaml")) -> None:
     from .search.fit import fit_dir
 
-    fit_dir(_cfg(config), run)
+    cfg = _cfg(config)
+    fit_dir(cfg, cfg.run_name(run))
 
 
 @app.command()
 def emit(
-    run: RunOpt = "main",
-    reference: str = "haiku",
+    run: RunDefault = None,
+    reference: str | None = None,
     rl: bool = False,
     config: ConfigOpt = Path("config.yaml"),
 ) -> None:
     from .emit.run import run_emit
 
     cfg = _cfg(config)
-    out = run_emit(cfg, run, reference, Path("benchmark") / cfg.emit.version)
+    out = run_emit(cfg, cfg.run_name(run), reference or cfg.emit.reference, cfg.benchmark_dir())
     typer.echo(out)
     if rl:
         from .emit.rl import write_rl_export
@@ -105,23 +107,25 @@ def emit(
 
 @app.command()
 def validate(
-    run: RunOpt = "main",
+    run: RunDefault = None,
     mode: ModeOpt = Mode.replay,
     config: ConfigOpt = Path("config.yaml"),
 ) -> None:
     from .checks.run import run_all
 
-    summary = run_all(_cfg(config), run, mode)
+    cfg = _cfg(config)
+    summary = run_all(cfg, cfg.run_name(run), mode)
     typer.echo(summary)
     if not summary["ok"]:
         raise typer.Exit(1)
 
 
 @app.command()
-def report(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> None:
+def report(run: RunDefault = None, config: ConfigOpt = Path("config.yaml")) -> None:
     from .report.run import run_report
 
-    run_report(_cfg(config), run)
+    cfg = _cfg(config)
+    run_report(cfg, cfg.run_name(run))
 
 
 @app.command("rebuild-check")
@@ -135,10 +139,11 @@ def rebuild_check(n: int = 20, config: ConfigOpt = Path("config.yaml")) -> None:
 
 
 @app.command()
-def attribute(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> None:
+def attribute(run: RunDefault = None, config: ConfigOpt = Path("config.yaml")) -> None:
     from .attribution.run import run_attribution
 
-    typer.echo(run_attribution(_cfg(config), run))
+    cfg = _cfg(config)
+    typer.echo(run_attribution(cfg, cfg.run_name(run)))
 
 
 @app.command()
@@ -152,32 +157,35 @@ def mutation(config: ConfigOpt = Path("config.yaml")) -> None:
 
 
 @app.command()
-def metrics(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> None:
+def metrics(run: RunDefault = None, config: ConfigOpt = Path("config.yaml")) -> None:
     from .checks.metrics import run_metrics
 
-    typer.echo(run_metrics(_cfg(config), run))
+    cfg = _cfg(config)
+    typer.echo(run_metrics(cfg, cfg.run_name(run)))
 
 
 @app.command()
 def laya(
-    run: RunOpt = "main",
+    run: RunDefault = None,
     mode: ModeOpt = Mode.replay,
     config: ConfigOpt = Path("config.yaml"),
 ) -> None:
     from .attribution.laya import run_laya
 
-    typer.echo(run_laya(_cfg(config), run, mode))
+    cfg = _cfg(config)
+    typer.echo(run_laya(cfg, cfg.run_name(run), mode))
 
 
 @app.command()
 def summarize(
-    run: RunOpt = "main",
+    run: RunDefault = None,
     mode: ModeOpt = Mode.replay,
     config: ConfigOpt = Path("config.yaml"),
 ) -> None:
     from .attribution.summarize import run_summaries
 
-    typer.echo(run_summaries(_cfg(config), run, mode))
+    cfg = _cfg(config)
+    typer.echo(run_summaries(cfg, cfg.run_name(run), mode))
 
 
 @app.command()
@@ -186,31 +194,44 @@ def handcheck(
     n: int | None = None,
     seed: int = 0,
     out: Path = Path("reports/hand_check.md"),
+    key: Path = Path("reports/hand_check_key.json"),
     config: ConfigOpt = Path("config.yaml"),
 ) -> None:
-    from .checks.handcheck import handcheck_sheet
+    from .checks.handcheck import handcheck_key, handcheck_sheet
 
     count = n or _cfg(config).validators.hand_check_tasks
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(handcheck_sheet(benchmark, count, seed))
+    key.write_text(json.dumps(handcheck_key(benchmark, count, seed), indent=2, sort_keys=True))
     typer.echo(out)
+
+
+@app.command("handcheck-score")
+def handcheck_score(
+    sheet: Path = Path("reports/hand_check.md"),
+    key: Path = Path("reports/hand_check_key.json"),
+) -> None:
+    from .checks.handcheck import score
+
+    typer.echo(json.dumps(score(sheet.read_text(), json.loads(key.read_text())), indent=2))
 
 
 @app.command()
 def ablation(
-    run: RunOpt = "main",
+    run: RunDefault = None,
     mode: ModeOpt = Mode.replay,
     config: ConfigOpt = Path("config.yaml"),
 ) -> None:
     from .ablation.run import run_ablation
 
-    typer.echo(run_ablation(_cfg(config), run, mode))
+    cfg = _cfg(config)
+    typer.echo(run_ablation(cfg, cfg.run_name(run), mode))
 
 
 @app.command()
 def phrasing(
     step: Annotated[str, typer.Argument(help="crawl | extract | run")],
-    run: RunOpt = "main",
+    run: RunDefault = None,
     mode: ModeOpt = Mode.replay,
     config: ConfigOpt = Path("config.yaml"),
 ) -> None:
@@ -226,7 +247,7 @@ def phrasing(
     elif step == "run":
         from .phrasing.run import run_phrasing
 
-        typer.echo(run_phrasing(cfg, run, mode))
+        typer.echo(run_phrasing(cfg, cfg.run_name(run), mode))
     else:
         raise typer.BadParameter(step)
 
@@ -246,17 +267,19 @@ def demo(
 
 
 @app.command()
-def interaction(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> None:
+def interaction(run: RunDefault = None, config: ConfigOpt = Path("config.yaml")) -> None:
     from .search.interact import run as run_interaction
 
-    typer.echo(run_interaction(_cfg(config), run))
+    cfg = _cfg(config)
+    typer.echo(run_interaction(cfg, cfg.run_name(run)))
 
 
 @app.command()
-def irt(run: RunOpt = "main", config: ConfigOpt = Path("config.yaml")) -> None:
+def irt(run: RunDefault = None, config: ConfigOpt = Path("config.yaml")) -> None:
     from .search.irt import run as run_irt
 
-    typer.echo(run_irt(_cfg(config), run))
+    cfg = _cfg(config)
+    typer.echo(run_irt(cfg, cfg.run_name(run)))
 
 
 if __name__ == "__main__":

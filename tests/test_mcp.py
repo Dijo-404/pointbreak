@@ -1,12 +1,15 @@
 import json
 import subprocess
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from pointbreak import mcp_server as srv
 from pointbreak import rejections
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def stored(task_id: str) -> list[str]:
@@ -39,8 +42,27 @@ def test_get_task_hides_answer_and_scores():
     answer = stored(task_id)
     assert srv.score(reply(answer), task_id=task_id)["correct"]
     wrong = srv.score("ANSWER: F99", task_id=task_id)
-    assert not wrong["correct"] and wrong["reference"] == answer
+    assert not wrong["correct"]
     assert srv.score("no answer line", task_id=task_id)["parse_fail"]
+
+
+def test_benchmark_scores_hide_the_reference():
+    task_id = srv.list_tasks("beyond")[0]["task_id"]
+    for reply_text in (reply(stored(task_id)), "ANSWER: NONE", "no answer line"):
+        assert set(srv.score(reply_text, task_id=task_id)) == {"correct", "parsed", "parse_fail"}
+
+
+def test_v11_and_extra_ids_score_without_naming_the_benchmark():
+    assert len(srv.list_tasks(benchmark="v1.1")) == 80
+    twin = srv.list_tasks("twin", "v1.1")[0]["task_id"]
+    extra = srv.list_tasks(benchmark="v1-extra")[0]["task_id"]
+    for task_id in (twin, extra):
+        assert srv.score(reply(stored(task_id)), task_id=task_id)["correct"]
+    assert srv.score(reply(stored(twin)), task_id=twin, benchmark="v1.1")["correct"]
+    with pytest.raises(ValueError):
+        srv.score("ANSWER: NONE", task_id=twin, benchmark="v1")
+    with pytest.raises(ValueError, match="benchmark must be one of"):
+        srv.list_tasks(benchmark="v9")
 
 
 @pytest.mark.parametrize("bad", ["../manifest", "easy/x", "", "0" * 16])
@@ -64,7 +86,8 @@ def test_make_task_scores_by_handle_and_keeps_reports_clean(monkeypatch, tmp_pat
     png, meta = srv.make_task([0.2, 0.3, 0.1], index=1, seed=7)
     assert set(meta) == {"handle", "task_id", "params", "question"}
     task = srv.store[meta["handle"]]
-    assert srv.score(reply(task.answer), handle=meta["handle"])["correct"]
+    scored = srv.score(reply(task.answer), handle=meta["handle"])
+    assert scored["correct"] and scored["reference"] == task.answer
     srv.make_task([0.2, 0.3, 0.1], index=2, seed=7)
     srv.make_task([0.2, 0.3, 0.1], index=3, seed=7)
     assert len(srv.store) == 2
@@ -85,8 +108,35 @@ def test_score_rejects_drifted_stored_answer(monkeypatch):
 def test_results_summary():
     out = srv.results()
     assert set(out["pointbreaks"]) == {"haiku", "luna"}
+    assert {"gemini", "gemma", "qwen"} <= set(out["runs"]["extra"])
+    assert "main" not in out["runs"]
     keys = {"dial", "at", "natural", "natural_ci95", "status"}
-    assert all(set(pb) == keys for pbs in out["pointbreaks"].values() for pb in pbs)
+    points = [
+        pb
+        for group in (out["pointbreaks"], *out["runs"].values())
+        for pbs in group.values()
+        for pb in pbs
+    ]
+    assert points and all(set(pb) == keys for pb in points)
+
+
+@pytest.fixture
+def circuit_env(monkeypatch):
+    monkeypatch.setenv("POINTBREAK_CONFIG", str(ROOT / "config.circuit.yaml"))
+    srv.cfg.cache_clear()
+    srv.family.cache_clear()
+    yield
+    srv.cfg.cache_clear()
+    srv.family.cache_clear()
+
+
+def test_config_env_serves_the_circuit_family(circuit_env):
+    assert srv.family().name == "circuit"
+    assert "circuit" in srv.info()["about"]
+    png, meta = srv.make_task([0.2, 0.3, 0.1], index=1, seed=7)
+    task = srv.store[meta["handle"]]
+    assert task.task_id and png[:8] == b"\x89PNG\r\n\x1a\n"
+    assert srv.score(reply(task.answer), handle=meta["handle"])["correct"]
 
 
 def test_import_skips_mcp():
@@ -116,7 +166,7 @@ def test_missing_manifest_is_a_readable_error(monkeypatch, tmp_path):
     import anyio
     from mcp import Client
 
-    monkeypatch.setattr(srv, "BENCH", tmp_path)
+    monkeypatch.setitem(srv.BENCHMARKS, "v1", tmp_path)
 
     async def run():
         async with Client(srv.server()) as client:
@@ -152,7 +202,20 @@ def test_client_round_trip():
             assert json.loads(scored.content[0].text)["correct"]
             bad = await client.call_tool("make_task", {"x": [2, 0, 0]})
             assert bad.is_error and "[0, 1]" in bad.content[0].text
+            nan = await client.call_tool("make_task", {"x": [None, 0.3, 0.1]})
+            assert nan.is_error and "[0, 1]" in nan.content[0].text
+            assert "validation error" not in nan.content[0].text
             manifest = await client.read_resource("pointbreak://manifest")
             assert "files" in json.loads(manifest.contents[0].text)
 
     anyio.run(run)
+
+
+def test_server_starts_without_reading_benchmark(monkeypatch):
+    pytest.importorskip("mcp")
+
+    def unreadable():
+        raise FileNotFoundError("benchmark/v1/manifest.json")
+
+    monkeypatch.setattr(srv, "info", unreadable)
+    assert srv.server() is not None

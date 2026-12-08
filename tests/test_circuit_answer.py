@@ -4,6 +4,9 @@ from pointbreak.families.circuit import answer, crossing, guard
 from pointbreak.families.circuit.schema import Scene
 from pointbreak.harness.parse import parse, score
 
+LONG = 1024
+REACH = (0.2, 0.8)
+
 
 def build(wires, battery, lamps=(), switches=()):
     parts = [battery, *lamps, *(edge for edge, _ in switches)]
@@ -153,8 +156,8 @@ def test_lit_matches_nonzero_current(make, closed):
 
 
 def test_trivial_answers_are_rejected():
-    assert guard.check(series(True))[0] == "trivial_answer"
-    assert guard.check(series(False))[0] == "trivial_answer"
+    assert guard.check(series(True), LONG, *REACH)[0] == "trivial_answer"
+    assert guard.check(series(False), LONG, *REACH)[0] == "trivial_answer"
 
 
 def test_switch_that_never_matters_is_rejected():
@@ -165,7 +168,7 @@ def test_switch_that_never_matters_is_rejected():
         switches=[(((0, 1), (0, 2)), True)],
     )
     assert answer.lit(scene) == ["L1", "L2"]
-    assert guard.check(scene)[0] == "switch_independent"
+    assert guard.check(scene, LONG, *REACH)[0] == "switch_independent"
 
 
 def test_parser_reads_lamp_labels():

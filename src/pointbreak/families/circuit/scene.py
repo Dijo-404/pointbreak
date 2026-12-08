@@ -18,7 +18,9 @@ SPARE = 0.3
 STALLS = 25
 
 
-def sample_scene(params: dict, rng: np.random.Generator) -> dict:
+def sample_scene(
+    params: dict, rng: np.random.Generator, long_side: int, low: float, high: float
+) -> dict:
     n, rate = params["n_pipes"], params["crossing_rate"]
     rejected: Counter = Counter()
     for _ in range(MAX_ATTEMPTS):
@@ -30,7 +32,7 @@ def sample_scene(params: dict, rng: np.random.Generator) -> dict:
             scene = _place(graph, n, rng)
             for _ in range(STATE_DRAWS):
                 _set_states(scene, rng)
-                verdict = guard.check(scene)
+                verdict = guard.check(scene, long_side, low, high)
                 if verdict is None:
                     Scene.model_validate(scene)
                     _log(rejected, n, rate)

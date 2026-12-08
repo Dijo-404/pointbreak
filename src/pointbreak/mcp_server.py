@@ -1,6 +1,7 @@
 import functools
 import json
 import math
+import os
 import secrets
 import threading
 from collections import OrderedDict
@@ -18,26 +19,37 @@ from .harness.parse import parse
 from .harness.parse import score as grade
 from .rejections import muted
 
-BENCH = Path("benchmark") / "v1"
-EXTRA = Path("benchmark") / "v1-extra"
-RUNS = Path("runs") / "main"
+BENCHMARKS = {
+    "v1": Path("benchmark") / "v1",
+    "v1-extra": Path("benchmark") / "v1-extra",
+    "v1.1": Path("benchmark") / "v1.1",
+}
+RUNS = Path("runs")
 REPORTS = Path("reports")
 CAP = 256
-ABOUT = (
-    "Pointbreak finds the point where a vision model breaks. Each task is a pipe network image "
-    "and the question is which fixtures receive water from SOURCE. Answers are computed by graph "
-    "reachability in code. Three dials in [0, 1] set the difficulty, and the reported pointbreak "
-    "is the dial value where a model's accuracy crosses 50%."
-)
+ABOUT = {
+    "pipenet": (
+        "Pointbreak finds the point where a vision model breaks. Each task is a pipe network "
+        "image and the question is which fixtures receive water from SOURCE. Answers are computed "
+        "by graph reachability in code. Three dials in [0, 1] set the difficulty, and the reported "
+        "pointbreak is the dial value where a model's accuracy crosses 50%."
+    ),
+    "circuit": (
+        "Pointbreak finds the point where a vision model breaks. Each task is a circuit diagram "
+        "of lamps, switches and a battery, and the question is which lamps light. Answers are "
+        "computed by graph reachability in code. Three dials in [0, 1] set the difficulty, and the "
+        "reported pointbreak is the dial value where a model's accuracy crosses 50%."
+    ),
+}
 
 store: OrderedDict[str, Task] = OrderedDict()
 lock = threading.Lock()
-ERRORS = (ValueError, OSError, KeyError, RuntimeError)
+ERRORS = (ValueError, OSError, KeyError, RuntimeError, ImportError)
 
 
 @functools.cache
 def cfg():
-    return load_config()
+    return load_config(os.environ.get("POINTBREAK_CONFIG", "config.yaml"))
 
 
 @functools.cache
@@ -46,9 +58,9 @@ def family():
 
 
 def bench(benchmark: str) -> Path:
-    if benchmark not in ("v1", "v1-extra"):
-        raise ValueError("benchmark must be 'v1' or 'v1-extra'")
-    return BENCH if benchmark == "v1" else EXTRA
+    if benchmark not in BENCHMARKS:
+        raise ValueError(f"benchmark must be one of {list(BENCHMARKS)}")
+    return BENCHMARKS[benchmark]
 
 
 @functools.cache
@@ -66,7 +78,7 @@ def catalog(benchmark: str = "v1") -> dict[str, tuple[str, Path]]:
 def info() -> dict:
     tiers = [t for t, _ in catalog().values()]
     return {
-        "about": ABOUT,
+        "about": ABOUT.get(cfg().family, ABOUT["pipenet"]),
         "system_prompt": family().system_prompt,
         "dials": [
             {"name": n, "low": s.low, "high": s.high, "kind": s.kind}
@@ -89,10 +101,13 @@ def list_tasks(tier: str | None = None, benchmark: str = "v1") -> list[dict]:
     return rows
 
 
-def lookup(task_id: str, benchmark: str = "v1") -> tuple[str, Path]:
-    if task_id not in catalog(benchmark):
-        raise ValueError(f"unknown task_id: {task_id!r}")
-    return catalog(benchmark)[task_id]
+def lookup(task_id: str, benchmark: str | None = None) -> tuple[str, Path]:
+    # ids shared by v1 and v1.1 have identical records, so the first benchmark that holds one wins
+    for name in [benchmark] if benchmark else BENCHMARKS:
+        found = catalog(name)
+        if task_id in found:
+            return found[task_id]
+    raise ValueError(f"unknown task_id: {task_id!r}")
 
 
 def get_task(task_id: str, benchmark: str = "v1") -> tuple[bytes, dict]:
@@ -108,9 +123,12 @@ def get_task(task_id: str, benchmark: str = "v1") -> tuple[bytes, dict]:
     }
 
 
-def make_task(x: list[float], index: int = 0, seed: int | None = None) -> tuple[bytes, dict]:
+def make_task(x: list[float | None], index: int = 0, seed: int | None = None) -> tuple[bytes, dict]:
     dials = list(cfg().params)
-    if len(x) != len(dials) or not all(math.isfinite(v) and 0 <= v <= 1 for v in x):
+    # NaN travels as null, so None is accepted here and rejected with the same message
+    if len(x) != len(dials) or not all(
+        v is not None and math.isfinite(v) and 0 <= v <= 1 for v in x
+    ):
         raise ValueError(f"x needs {len(dials)} values in [0, 1], one per dial: {dials}")
     if index < 0:
         raise ValueError("index must be >= 0")
@@ -132,7 +150,12 @@ def make_task(x: list[float], index: int = 0, seed: int | None = None) -> tuple[
     }
 
 
-def score(answer: str, handle: str | None = None, task_id: str | None = None) -> dict:
+def score(
+    answer: str,
+    handle: str | None = None,
+    task_id: str | None = None,
+    benchmark: str | None = None,
+) -> dict:
     if (handle is None) == (task_id is None):
         raise ValueError("pass exactly one of handle or task_id")
     if handle is not None:
@@ -140,15 +163,16 @@ def score(answer: str, handle: str | None = None, task_id: str | None = None) ->
             task = store.get(handle)
         if task is None:
             raise ValueError("unknown or expired handle")
-        layout, question, stored = task.scene, task.question, None
+        reference = family().answer(task.scene, task.question)
     else:
-        record = json.loads((lookup(task_id)[1] / "task.json").read_text())
-        layout, question, stored = record["scene"], record["question"], record["answer"]
-    reference = family().answer(layout, question)
-    if stored is not None and reference != stored:
-        raise RuntimeError(f"stored answer disagrees with reachability for {task_id}")
+        record = json.loads((lookup(task_id, benchmark)[1] / "task.json").read_text())
+        reference = family().answer(record["scene"], record["question"])
+        if reference != record["answer"]:
+            raise RuntimeError(f"stored answer disagrees with reachability for {task_id}")
     parsed = parse(answer)
     correct, jaccard = grade(parsed, reference)
+    if handle is None:  # reference stays hidden; correct is still an exact-match oracle
+        return {"correct": correct, "parsed": parsed, "parse_fail": parsed is None}
     return {
         "correct": correct,
         "jaccard": jaccard,
@@ -158,19 +182,29 @@ def score(answer: str, handle: str | None = None, task_id: str | None = None) ->
     }
 
 
-def results() -> dict:
+def _points(folder: Path) -> list[dict]:
     keep = ("dial", "at", "natural", "natural_ci95", "status")
-    pointbreaks = {
-        alias: [
-            {k: pb[k] for k in keep}
-            for pb in json.loads((RUNS / alias / "fits.json").read_text())["pointbreaks"]
-        ]
-        for alias in cfg().vision_models()
-    }
+    fits = json.loads((folder / "fits.json").read_text())
+    return [{k: pb[k] for k in keep} for pb in fits["pointbreaks"]]
+
+
+def results() -> dict:
+    main = cfg().run_name()
+    pointbreaks = {alias: _points(RUNS / main / alias) for alias in cfg().vision_models()}
+    runs = {}
+    for folder in sorted(RUNS.iterdir()) if RUNS.is_dir() else []:
+        if folder.name == main or not folder.is_dir():
+            continue
+        found = {
+            fits.parent.name: _points(fits.parent) for fits in sorted(folder.glob("*/fits.json"))
+        }
+        if found:
+            runs[folder.name] = found
     calibration = json.loads((REPORTS / "calibration.json").read_text())
     return {
         "pointbreaks": pointbreaks,
-        "pilot": json.loads((REPORTS / "pilot.json").read_text()),
+        "runs": runs,
+        "pilot": json.loads(cfg().pilot_report().read_text()),
         "ablation": json.loads((REPORTS / "ablation.json").read_text()),
         "brier": {alias: c["brier"] for alias, c in calibration.items()},
     }
@@ -181,7 +215,7 @@ def server():
     from mcp.server.mcpserver import MCPServer
     from mcp.server.mcpserver.exceptions import ResourceError, ToolError
 
-    app = MCPServer("pointbreak", instructions=ABOUT)
+    app = MCPServer("pointbreak", instructions=ABOUT.get(cfg().family, ABOUT["pipenet"]))
 
     def show(png: bytes, meta: dict) -> list:
         return [Picture(data=png, format="png"), json.dumps(meta)]
@@ -189,7 +223,7 @@ def server():
     def get_tool(task_id: str, benchmark: str = "v1"):
         return show(*get_task(task_id, benchmark))
 
-    def make_tool(x: list[float], index: int = 0, seed: int | None = None):
+    def make_tool(x: list[float | None], index: int = 0, seed: int | None = None):
         return show(*make_task(x, index, seed))
 
     def safe(fn):
@@ -207,7 +241,11 @@ def server():
         "list_tasks": (list_tasks, "List benchmark task ids with tier and dials, never answers."),
         "get_task": (get_tool, "Return a benchmark task image and its question."),
         "make_task": (make_tool, "Generate a fresh task from dial values x in [0, 1] and a seed."),
-        "score": (score, "Score an answer for a handle or task id and reveal the reference."),
+        "score": (
+            score,
+            "Score an answer for a make_task handle (reveals the reference) or a benchmark "
+            "task id (returns correct and parsed only).",
+        ),
         "results_summary": (results, "Return published pointbreaks and supporting results."),
     }
     for name, (fn, text) in tools.items():
@@ -216,7 +254,7 @@ def server():
     @app.resource("pointbreak://manifest", mime_type="application/json")
     def manifest() -> str:
         try:
-            return (BENCH / MANIFEST).read_text()
+            return (BENCHMARKS["v1"] / MANIFEST).read_text()
         except ERRORS as exc:
             raise ResourceError(f"{type(exc).__name__}: {exc}") from exc
 

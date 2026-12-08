@@ -209,10 +209,6 @@ def label_boxes(scene: dict) -> list[Box]:
     return [box for _, _, box in _plan(scene).labels]
 
 
-def node_pixels(scene: dict) -> dict[str, Point]:
-    return _plan(scene).nodes
-
-
 def draw_clean(scene: dict, rng: np.random.Generator) -> Image.Image:
     s = Scene.model_validate(scene)
     plan = _plan(scene)

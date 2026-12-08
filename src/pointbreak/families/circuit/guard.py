@@ -2,11 +2,8 @@ import copy
 
 from . import answer, crossing, render
 
-SHARE_LOW = 0.2
-SHARE_HIGH = 0.8
 
-
-def check(scene: dict, low: float = SHARE_LOW, high: float = SHARE_HIGH) -> tuple[str, str] | None:
+def check(scene: dict, long_side: int, low: float, high: float) -> tuple[str, str] | None:
     lit = answer.lit(scene)
     share = len(lit) / len(scene["fixtures"])
     if not low <= share <= high:
@@ -17,7 +14,7 @@ def check(scene: dict, low: float = SHARE_LOW, high: float = SHARE_HIGH) -> tupl
         return "crossing_independent", "joining the crossings leaves the answer unchanged"
     if dark := answer.balanced(scene):
         return "ambiguous", f"balanced bridge leaves {dark} without current"
-    if problems := render.label_problems(scene):
+    if problems := render.label_problems(scene, long_side):
         return "illegible", problems[0]
     return None
 

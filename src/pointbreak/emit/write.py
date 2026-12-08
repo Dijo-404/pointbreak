@@ -1,6 +1,8 @@
 import json
+import os
 import platform
 import subprocess
+import warnings
 from importlib.metadata import version
 from pathlib import Path
 
@@ -74,6 +76,8 @@ def _manifest(cfg: Config, fits: dict[str, dict], out: Path) -> dict:
 
 
 def _git_commit() -> str:
+    if os.environ.get("GIT_COMMIT"):
+        return os.environ["GIT_COMMIT"]
     try:
         result = subprocess.run(
             ["git", "rev-parse", "HEAD"],
@@ -83,7 +87,8 @@ def _git_commit() -> str:
             check=True,
         )
     except (OSError, subprocess.CalledProcessError):
-        return ""
+        warnings.warn("git commit unknown: set GIT_COMMIT to record it", stacklevel=2)
+        return "unknown"
     return result.stdout.strip()
 
 

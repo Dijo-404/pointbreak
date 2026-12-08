@@ -11,8 +11,10 @@ from ..harness.types import Evaluator
 from . import DIALS, X_COLS, acquire, fit
 
 HOLDOUT_INDEX = 1000
+LEGACY_FAMILY = "pipenet"  # calls.parquet written before the family column existed
 COLUMNS = [
     "model",
+    "family",
     "phase",
     "round",
     "index",
@@ -32,21 +34,21 @@ def run_search(
 ) -> Path:
     family = families.load_family(cfg)
     path = root / run / alias / "calls.parquet"
-    frame = pd.read_parquet(path) if path.exists() else pd.DataFrame(columns=COLUMNS)
+    frame = read_calls(path, cfg.family) if path.exists() else pd.DataFrame(columns=COLUMNS)
     search = cfg.search
 
-    if not _has(frame, "sobol", 0):
+    if not _has(frame, cfg.family, "sobol", 0):
         xs = acquire.initial_points(search.round0_points, cfg.global_seed)
         indices = range(search.round0_points)
         frame = _extend(frame, _score(family, cfg, alias, evaluate, "sobol", 0, xs, indices), path)
 
     for rnd in range(1, search.rounds + 1):
-        if not _has(frame, "adaptive", rnd):
+        if not _has(frame, cfg.family, "adaptive", rnd):
             frame = _extend(frame, _adaptive_round(family, cfg, alias, evaluate, frame, rnd), path)
-        if not _has(frame, "adaptive", rnd + 1) and _stop_reached(frame, cfg, rnd):
+        if not _has(frame, cfg.family, "adaptive", rnd + 1) and _stop_reached(frame, cfg, rnd):
             break
 
-    if not _has(frame, "holdout", 0):
+    if not _has(frame, cfg.family, "holdout", 0):
         xs = acquire.holdout_points(search.holdout_points, cfg.global_seed + HOLDOUT_INDEX)
         indices = range(HOLDOUT_INDEX, HOLDOUT_INDEX + search.holdout_points)
         frame = _extend(
@@ -56,8 +58,20 @@ def run_search(
     return path
 
 
-def _has(frame: pd.DataFrame, phase: str, rnd: int) -> bool:
-    return bool(((frame["phase"] == phase) & (frame["round"] == rnd)).any())
+def read_calls(path: Path, family: str) -> pd.DataFrame:
+    frame = pd.read_parquet(path)
+    if "family" not in frame:
+        frame["family"] = LEGACY_FAMILY
+    frame["family"] = frame["family"].fillna(LEGACY_FAMILY)
+    other = sorted(set(frame["family"]) - {family})
+    if other:
+        raise ValueError(f"{path} holds {other} calls, config family is {family!r}")
+    return frame
+
+
+def _has(frame: pd.DataFrame, family: str, phase: str, rnd: int) -> bool:
+    mine = (frame["family"] == family) & (frame["phase"] == phase) & (frame["round"] == rnd)
+    return bool(mine.any())
 
 
 def _fit_rows(frame: pd.DataFrame, rnd: int) -> pd.DataFrame:
@@ -131,6 +145,7 @@ def _score(
         rows.append(
             {
                 "model": alias,
+                "family": cfg.family,
                 "phase": phase,
                 "round": rnd,
                 "index": index,

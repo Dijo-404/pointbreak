@@ -16,5 +16,9 @@ def load_family(cfg: Config) -> TaskFamily:
     if cfg.family == "circuit":
         from .circuit import Circuit
 
-        return Circuit(cfg.params)
+        return Circuit(
+            cfg.params,
+            cfg.settings.image_long_side,
+            (cfg.validators.reach_min, cfg.validators.reach_max),
+        )
     raise KeyError(cfg.family)

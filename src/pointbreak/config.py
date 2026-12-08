@@ -102,6 +102,20 @@ class Config(BaseModel):
     def vision_models(self) -> list[str]:
         return [alias for alias, m in self.models.items() if m.role == "vision"]
 
+    # pipenet keeps the original paths; other families get their own, so runs never mix
+    def run_name(self, run: str | None = None) -> str:
+        if run:
+            return run
+        return "main" if self.family == "pipenet" else self.family
+
+    def benchmark_dir(self) -> Path:
+        prefix = "" if self.family == "pipenet" else f"{self.family}-"
+        return Path("benchmark") / f"{prefix}{self.emit.version}"
+
+    def pilot_report(self) -> Path:
+        name = "pilot.json" if self.family == "pipenet" else f"pilot.{self.family}.json"
+        return Path("reports") / name
+
 
 def load_config(path: Path | str = "config.yaml") -> Config:
     raw = yaml.safe_load(Path(path).read_text())

@@ -3,7 +3,6 @@ from dataclasses import dataclass
 
 from PIL import Image, ImageDraw, ImageFont
 
-from pointbreak.config import load_config
 from pointbreak.families.circuit import crossing
 from pointbreak.families.circuit.schema import Scene
 from pointbreak.families.pipenet import fonts
@@ -59,9 +58,8 @@ def _at(origin: Point, along: Point, across: Point, s: float, t: float) -> Point
     )
 
 
-def _plan(scene: dict) -> Plan:
+def _plan(scene: dict, long_side: int) -> Plan:
     sc = Scene.model_validate(scene)
-    long_side = load_config().settings.image_long_side
     unit = long_side / (max(sc.grid) + 1)
     size = (round((sc.grid[0] + 1) * unit), round((sc.grid[1] + 1) * unit))
     nodes = {n: ((x + 1) * unit, (y + 1) * unit) for n, (x, y) in sc.nodes.items()}
@@ -213,13 +211,13 @@ def _number(label: str) -> int:
     return int(label[1:])
 
 
-def label_boxes(scene: dict) -> list[Box]:
-    return [box for _, _, box in _plan(scene).labels]
+def label_boxes(scene: dict, long_side: int) -> list[Box]:
+    return [box for _, _, box in _plan(scene, long_side).labels]
 
 
-def label_problems(scene: dict) -> list[str]:
+def label_problems(scene: dict, long_side: int) -> list[str]:
     try:
-        plan = _plan(scene)
+        plan = _plan(scene, long_side)
     except ValueError as err:
         return [str(err)]
     problems = []
@@ -259,9 +257,9 @@ def _run(draw: ImageDraw.ImageDraw, seg: Segment, hops: list[Point], lw: int, r:
     draw.line([(cursor * SCALE, y1 * SCALE), (hi * SCALE, y1 * SCALE)], fill=INK, width=width)
 
 
-def draw_clean(scene: dict) -> Image.Image:
+def draw_clean(scene: dict, long_side: int) -> Image.Image:
     sc = Scene.model_validate(scene)
-    plan = _plan(scene)
+    plan = _plan(scene, long_side)
     tint, lw = sc.style.tint, sc.style.line_width
     big = Image.new("RGB", (plan.size[0] * SCALE, plan.size[1] * SCALE), tint)
     draw = ImageDraw.Draw(big)
