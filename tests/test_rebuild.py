@@ -11,6 +11,7 @@ from pointbreak.checks import blind as blind_module
 from pointbreak.checks import calibration as calibration_module
 from pointbreak.checks.rebuild import rebuild_check, rebuild_points
 from pointbreak.checks.run import run_all
+from pointbreak.checks.solver import reference
 from pointbreak.config import load_config
 from pointbreak.families.base import ParamSpec
 from pointbreak.harness.types import Mode
@@ -25,9 +26,10 @@ class FakeFamily:
     params = {"x": ParamSpec(0.0, 1.0, "float")}
     system_prompt = ""
 
-    def __init__(self, render_source=None, messages=()):
+    def __init__(self, render_source=None, messages=(), answer_value=("A", "B")):
         self.render_source = render_source
         self.messages = list(messages)
+        self.answer_value = list(answer_value)
 
     def sample_scene(self, params, rng):
         return {"v": int(rng.integers(0, 256))}
@@ -36,7 +38,7 @@ class FakeFamily:
         return "q"
 
     def answer(self, scene, question):
-        return ["A", "B"]
+        return self.answer_value
 
     def render(self, scene, params, rng):
         value = int(rng.integers(0, 256))
@@ -128,6 +130,7 @@ def test_run_all_summary_and_skips_missing_inputs(
     summary = run_all(cfg, "main", Mode.replay)
     assert set(summary) == {
         "ok",
+        "failed",
         "rebuild",
         "answer",
         "blind",
@@ -135,7 +138,8 @@ def test_run_all_summary_and_skips_missing_inputs(
         "validate",
         "skipped",
     }
-    assert summary["ok"] is True
+    assert summary["ok"] is False
+    assert summary["failed"] == ["answer", "independent"]
     assert summary["rebuild"]["ok"] is True
     assert summary["answer"] is None
     assert summary["calibration"] is None
@@ -147,16 +151,20 @@ def test_run_all_summary_and_skips_missing_inputs(
 
 
 def test_run_all_runs_answer_and_calibration_when_inputs_exist(
-    cfg, fake_points, in_tmp, monkeypatch, fake_checks
+    cfg, fake_points, in_tmp, monkeypatch, fake_checks, load_scene
 ):
-    monkeypatch.setattr(families, "load_family", lambda cfg: FakeFamily())
+    scene = load_scene("scene_basic")
+    answer = reference(scene)
+    monkeypatch.setattr(families, "load_family", lambda cfg: FakeFamily(answer_value=answer))
     task_dir = in_tmp / "benchmark" / cfg.emit.version / "easy" / "t"
     task_dir.mkdir(parents=True)
-    record = {"task_id": "t", "question": "q", "answer": ["A", "B"], "scene": {}}
+    record = {"task_id": "t", "question": "q", "answer": answer, "scene": scene}
     (task_dir / "task.json").write_text(json.dumps(record))
     (in_tmp / "runs" / "main").mkdir(parents=True)
     summary = run_all(cfg, "main", Mode.replay)
-    assert summary["answer"] == {"ok": True, "checked": 1, "mismatches": []}
+    assert summary["ok"] is True
+    assert summary["failed"] == []
+    assert summary["answer"]["independent"] == {"checked": 1, "mismatches": [], "ok": True}
     assert summary["calibration"]["brier"] == 0.1
     assert summary["skipped"] == []
     assert fake_checks["calibration"] == ["main"]
@@ -179,7 +187,8 @@ def test_run_all_logs_validate_messages(cfg, fake_points, in_tmp, monkeypatch, f
         families, "load_family", lambda cfg: FakeFamily(messages=["label too small"])
     )
     summary = run_all(cfg, "main", Mode.replay)
-    assert summary["ok"] is True
+    assert summary["ok"] is False
+    assert "validate" in summary["failed"]
     assert len(summary["validate"]) == len(POINTS)
     assert all(v == ["label too small"] for v in summary["validate"].values())
     lines = (in_tmp / "reports" / "rejections.jsonl").read_text().splitlines()

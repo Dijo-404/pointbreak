@@ -12,6 +12,7 @@ from pointbreak.families.pipenet.schema import Scene
 
 CONFIG = Path(__file__).resolve().parents[1] / "config.yaml"
 FIXTURES = ("scene_basic", "scene_overpass")
+NEW_MUTANTS = ("near_pipe_ends_joined", "first_valve_inverted", "label_to_nearest_wrong_fixture")
 
 
 @pytest.fixture
@@ -37,8 +38,9 @@ def test_reference_matches_the_answer_engine_on_the_corpus(cfg):
 def test_every_mutant_is_killed_and_none_is_the_original(cfg):
     report = mutation.run_mutation(cfg)
     assert report["ok"] is True
-    assert report["total"] == report["killed"] == len(report["mutants"]) == 8
-    assert len({m["name"] for m in report["mutants"]}) == 8
+    assert report["total"] == report["killed"] == len(report["mutants"]) == 11
+    assert len({m["name"] for m in report["mutants"]}) == 11
+    assert set(NEW_MUTANTS) <= {m["name"] for m in report["mutants"]}
     assert {m["detected_by"] for m in report["mutants"]} == {"differential"}
 
 
@@ -49,6 +51,38 @@ def test_the_hand_built_scenes_are_needed(cfg, load_scene, name):
     fixtures = [load_scene(n) for n in FIXTURES]
     assert all(mutant(s, FORMAL_QUESTION) == mutation.reference(s) for s in fixtures)
     assert any(mutant(s, FORMAL_QUESTION) != mutation.reference(s) for s in corpus)
+
+
+@pytest.mark.parametrize("name", NEW_MUTANTS)
+def test_new_mutants_change_the_answer_of_a_hand_built_scene(cfg, name):
+    mutant = mutation.MUTANTS[name]
+    assert any(
+        mutant(s, FORMAL_QUESTION) != mutation.reference(s) for s in mutation.build_corpus(cfg)
+    )
+
+
+def test_near_pipe_ends_join_only_adjacent_unpiped_nodes():
+    item = {
+        "nodes": {"n0": [0, 0], "n1": [1, 0], "n2": [1, 1], "n3": [3, 3]},
+        "edges": [["n0", "n1"]],
+    }
+    mutation._near_ends_joined(item)
+    assert item["edges"] == [["n0", "n1"], ["n1", "n2"]]
+
+
+def test_first_valve_inverted_only_touches_v1():
+    item = {"valves": [{"label": "V2", "closed": True}, {"label": "V1", "closed": True}]}
+    mutation._first_valve_inverted(item)
+    assert [v["closed"] for v in item["valves"]] == [True, False]
+
+
+def test_label_goes_to_the_nearest_other_fixture():
+    item = {
+        "nodes": {"a": [0, 0], "b": [5, 0], "c": [1, 0]},
+        "fixtures": {"F1": "a", "F2": "b", "F3": "c"},
+    }
+    mutation._label_to_nearest_wrong(item)
+    assert item["fixtures"] == {"F1": "c", "F2": "b", "F3": "c"}
 
 
 def test_mutants_do_not_change_their_input(cfg):

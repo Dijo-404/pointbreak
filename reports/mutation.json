@@ -1,5 +1,5 @@
 {
-  "killed": 8,
+  "killed": 11,
   "mutants": [
     {
       "detected_by": "differential",
@@ -34,6 +34,21 @@
     {
       "detected_by": "differential",
       "killed": true,
+      "name": "near_pipe_ends_joined"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "first_valve_inverted"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
+      "name": "label_to_nearest_wrong_fixture"
+    },
+    {
+      "detected_by": "differential",
+      "killed": true,
       "name": "always_all_fixtures"
     },
     {
@@ -43,5 +58,5 @@
     }
   ],
   "ok": true,
-  "total": 8
+  "total": 11
 }
