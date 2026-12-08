@@ -1,0 +1,351 @@
+{
+  "answer": [
+    "V2"
+  ],
+  "family": "pipenet",
+  "image_sha256": "51d0efd8613d393ecb10c093cde9d08aa9942267d751ce1d8b8ba53007cfde05",
+  "index": 8000,
+  "p_hat": {
+    "haiku": 0.8685847937812127,
+    "luna": 0.8501258320039241
+  },
+  "params": {
+    "crossing_rate": 0.02302011474967003,
+    "degradation": 0.4704498965293169,
+    "n_pipes": 27
+  },
+  "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F1? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+  "question_type": "leak",
+  "scene": {
+    "edges": [
+      [
+        "n0",
+        "n4"
+      ],
+      [
+        "n1",
+        "n2"
+      ],
+      [
+        "n1",
+        "n6"
+      ],
+      [
+        "n10",
+        "n11"
+      ],
+      [
+        "n10",
+        "n16"
+      ],
+      [
+        "n10",
+        "n4"
+      ],
+      [
+        "n12",
+        "n18"
+      ],
+      [
+        "n12",
+        "n6"
+      ],
+      [
+        "n13",
+        "n14"
+      ],
+      [
+        "n13",
+        "n19"
+      ],
+      [
+        "n13",
+        "n7"
+      ],
+      [
+        "n14",
+        "n20"
+      ],
+      [
+        "n15",
+        "n21"
+      ],
+      [
+        "n15",
+        "n9"
+      ],
+      [
+        "n16",
+        "n22"
+      ],
+      [
+        "n17",
+        "n18"
+      ],
+      [
+        "n18",
+        "n19"
+      ],
+      [
+        "n19",
+        "n25"
+      ],
+      [
+        "n21",
+        "n27"
+      ],
+      [
+        "n23",
+        "n24"
+      ],
+      [
+        "n24",
+        "n25"
+      ],
+      [
+        "n25",
+        "n26"
+      ],
+      [
+        "n26",
+        "n27"
+      ],
+      [
+        "n3",
+        "n9"
+      ],
+      [
+        "n4",
+        "n5"
+      ],
+      [
+        "n5",
+        "n6"
+      ],
+      [
+        "n8",
+        "n9"
+      ]
+    ],
+    "fixtures": {
+      "F1": "n2",
+      "F2": "n23",
+      "F3": "n8",
+      "F4": "n17",
+      "F5": "n20",
+      "F6": "n22",
+      "F7": "n7",
+      "F8": "n11",
+      "F9": "n3"
+    },
+    "grid": [
+      6,
+      5
+    ],
+    "names": {},
+    "nodes": {
+      "n0": [
+        0,
+        0
+      ],
+      "n1": [
+        2,
+        0
+      ],
+      "n10": [
+        0,
+        2
+      ],
+      "n11": [
+        1,
+        2
+      ],
+      "n12": [
+        2,
+        2
+      ],
+      "n13": [
+        3,
+        2
+      ],
+      "n14": [
+        4,
+        2
+      ],
+      "n15": [
+        5,
+        2
+      ],
+      "n16": [
+        0,
+        3
+      ],
+      "n17": [
+        1,
+        3
+      ],
+      "n18": [
+        2,
+        3
+      ],
+      "n19": [
+        3,
+        3
+      ],
+      "n2": [
+        3,
+        0
+      ],
+      "n20": [
+        4,
+        3
+      ],
+      "n21": [
+        5,
+        3
+      ],
+      "n22": [
+        0,
+        4
+      ],
+      "n23": [
+        1,
+        4
+      ],
+      "n24": [
+        2,
+        4
+      ],
+      "n25": [
+        3,
+        4
+      ],
+      "n26": [
+        4,
+        4
+      ],
+      "n27": [
+        5,
+        4
+      ],
+      "n3": [
+        5,
+        0
+      ],
+      "n4": [
+        0,
+        1
+      ],
+      "n5": [
+        1,
+        1
+      ],
+      "n6": [
+        2,
+        1
+      ],
+      "n7": [
+        3,
+        1
+      ],
+      "n8": [
+        4,
+        1
+      ],
+      "n9": [
+        5,
+        1
+      ]
+    },
+    "overpasses": [
+      {
+        "crosses": [
+          [
+            "n1",
+            "n6"
+          ]
+        ],
+        "from": "n0",
+        "to": "n8"
+      }
+    ],
+    "source": "n0",
+    "style": {
+      "closed_share": 0.3393839918892524,
+      "font": 1,
+      "line_width": 2,
+      "tint": [
+        247,
+        233,
+        243
+      ]
+    },
+    "valves": [
+      {
+        "closed": true,
+        "edge": [
+          "n8",
+          "n9"
+        ],
+        "label": "V1"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n5",
+          "n6"
+        ],
+        "label": "V2"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n10",
+          "n11"
+        ],
+        "label": "V3"
+      },
+      {
+        "closed": true,
+        "edge": [
+          "n12",
+          "n18"
+        ],
+        "label": "V4"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n21",
+          "n27"
+        ],
+        "label": "V5"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n13",
+          "n19"
+        ],
+        "label": "V6"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n25",
+          "n26"
+        ],
+        "label": "V7"
+      }
+    ]
+  },
+  "seed": 17406727433819239711,
+  "task_id": "42cbf99128f4d632",
+  "tier": "easy",
+  "tier_basis": "proxy: luna reachability fit",
+  "x": [
+    0.26266318559646606,
+    0.038366857916116714,
+    0.4704498965293169
+  ]
+}

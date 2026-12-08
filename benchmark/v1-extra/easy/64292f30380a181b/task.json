@@ -1,0 +1,274 @@
+{
+  "answer": [
+    "V1"
+  ],
+  "family": "pipenet",
+  "image_sha256": "f87bd47def75f30715f1a6d6c0aba0239d04bf64ba1a28b369a0f212dbced73d",
+  "index": 8004,
+  "p_hat": {
+    "haiku": 0.9097911063842359,
+    "luna": 0.8831894026520677
+  },
+  "params": {
+    "crossing_rate": 0.16475249603390693,
+    "degradation": 0.6819205563515425,
+    "n_pipes": 18
+  },
+  "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F3? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+  "question_type": "leak",
+  "scene": {
+    "edges": [
+      [
+        "n0",
+        "n4"
+      ],
+      [
+        "n1",
+        "n2"
+      ],
+      [
+        "n1",
+        "n5"
+      ],
+      [
+        "n10",
+        "n11"
+      ],
+      [
+        "n10",
+        "n5"
+      ],
+      [
+        "n10",
+        "n9"
+      ],
+      [
+        "n11",
+        "n12"
+      ],
+      [
+        "n12",
+        "n13"
+      ],
+      [
+        "n14",
+        "n15"
+      ],
+      [
+        "n14",
+        "n9"
+      ],
+      [
+        "n15",
+        "n16"
+      ],
+      [
+        "n16",
+        "n17"
+      ],
+      [
+        "n17",
+        "n18"
+      ],
+      [
+        "n2",
+        "n6"
+      ],
+      [
+        "n3",
+        "n7"
+      ],
+      [
+        "n4",
+        "n5"
+      ],
+      [
+        "n6",
+        "n7"
+      ],
+      [
+        "n7",
+        "n8"
+      ]
+    ],
+    "fixtures": {
+      "F1": "n8",
+      "F2": "n3",
+      "F3": "n18",
+      "F4": "n0"
+    },
+    "grid": [
+      5,
+      4
+    ],
+    "names": {},
+    "nodes": {
+      "n0": [
+        0,
+        0
+      ],
+      "n1": [
+        1,
+        0
+      ],
+      "n10": [
+        1,
+        2
+      ],
+      "n11": [
+        2,
+        2
+      ],
+      "n12": [
+        3,
+        2
+      ],
+      "n13": [
+        4,
+        2
+      ],
+      "n14": [
+        0,
+        3
+      ],
+      "n15": [
+        1,
+        3
+      ],
+      "n16": [
+        2,
+        3
+      ],
+      "n17": [
+        3,
+        3
+      ],
+      "n18": [
+        4,
+        3
+      ],
+      "n2": [
+        2,
+        0
+      ],
+      "n3": [
+        3,
+        0
+      ],
+      "n4": [
+        0,
+        1
+      ],
+      "n5": [
+        1,
+        1
+      ],
+      "n6": [
+        2,
+        1
+      ],
+      "n7": [
+        3,
+        1
+      ],
+      "n8": [
+        4,
+        1
+      ],
+      "n9": [
+        0,
+        2
+      ]
+    },
+    "overpasses": [
+      {
+        "crosses": [
+          [
+            "n10",
+            "n9"
+          ]
+        ],
+        "from": "n14",
+        "to": "n5"
+      },
+      {
+        "crosses": [
+          [
+            "n2",
+            "n6"
+          ],
+          [
+            "n3",
+            "n7"
+          ]
+        ],
+        "from": "n1",
+        "to": "n8"
+      },
+      {
+        "crosses": [
+          [
+            "n11",
+            "n12"
+          ]
+        ],
+        "from": "n15",
+        "to": "n8"
+      }
+    ],
+    "source": "n13",
+    "style": {
+      "closed_share": 0.26433610191186385,
+      "font": 0,
+      "line_width": 2,
+      "tint": [
+        249,
+        245,
+        234
+      ]
+    },
+    "valves": [
+      {
+        "closed": false,
+        "edge": [
+          "n16",
+          "n17"
+        ],
+        "label": "V1"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n14",
+          "n15"
+        ],
+        "label": "V2"
+      },
+      {
+        "closed": true,
+        "edge": [
+          "n4",
+          "n5"
+        ],
+        "label": "V3"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n17",
+          "n18"
+        ],
+        "label": "V4"
+      }
+    ]
+  },
+  "seed": 9712605398684209418,
+  "task_id": "64292f30380a181b",
+  "tier": "easy",
+  "tier_basis": "proxy: luna reachability fit",
+  "x": [
+    0.1428926708176732,
+    0.2745874933898449,
+    0.6819205563515425
+  ]
+}

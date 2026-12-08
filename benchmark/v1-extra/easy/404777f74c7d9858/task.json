@@ -1,0 +1,169 @@
+{
+  "answer": [
+    "V2"
+  ],
+  "family": "pipenet",
+  "image_sha256": "4df1f452dea9e248e8a7db340d22db0b24ebe7639f2f8e7e060874415b0ba9ea",
+  "index": 8067,
+  "p_hat": {
+    "haiku": 0.9475921052893924,
+    "luna": 0.9232483361898777
+  },
+  "params": {
+    "crossing_rate": 0.5266534421592951,
+    "degradation": 0.38289589900523424,
+    "n_pipes": 10
+  },
+  "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F2? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+  "question_type": "leak",
+  "scene": {
+    "edges": [
+      [
+        "n0",
+        "n1"
+      ],
+      [
+        "n0",
+        "n4"
+      ],
+      [
+        "n1",
+        "n2"
+      ],
+      [
+        "n10",
+        "n9"
+      ],
+      [
+        "n2",
+        "n3"
+      ],
+      [
+        "n4",
+        "n5"
+      ],
+      [
+        "n5",
+        "n8"
+      ],
+      [
+        "n6",
+        "n9"
+      ],
+      [
+        "n7",
+        "n8"
+      ],
+      [
+        "n8",
+        "n9"
+      ]
+    ],
+    "fixtures": {
+      "F1": "n10",
+      "F2": "n6",
+      "F3": "n7"
+    },
+    "grid": [
+      4,
+      3
+    ],
+    "names": {},
+    "nodes": {
+      "n0": [
+        0,
+        0
+      ],
+      "n1": [
+        1,
+        0
+      ],
+      "n10": [
+        3,
+        2
+      ],
+      "n2": [
+        2,
+        0
+      ],
+      "n3": [
+        3,
+        0
+      ],
+      "n4": [
+        0,
+        1
+      ],
+      "n5": [
+        1,
+        1
+      ],
+      "n6": [
+        2,
+        1
+      ],
+      "n7": [
+        0,
+        2
+      ],
+      "n8": [
+        1,
+        2
+      ],
+      "n9": [
+        2,
+        2
+      ]
+    },
+    "overpasses": [
+      {
+        "crosses": [
+          [
+            "n4",
+            "n5"
+          ]
+        ],
+        "from": "n0",
+        "to": "n8"
+      }
+    ],
+    "source": "n3",
+    "style": {
+      "closed_share": 0.2643696499093233,
+      "font": 1,
+      "line_width": 2,
+      "tint": [
+        234,
+        240,
+        234
+      ]
+    },
+    "valves": [
+      {
+        "closed": true,
+        "edge": [
+          "n10",
+          "n9"
+        ],
+        "label": "V1"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n1",
+          "n2"
+        ],
+        "label": "V2"
+      }
+    ]
+  },
+  "seed": 15700367510655710578,
+  "task_id": "404777f74c7d9858",
+  "tier": "easy",
+  "tier_basis": "proxy: luna reachability fit",
+  "x": [
+    0.024911945685744286,
+    0.8777557369321585,
+    0.38289589900523424
+  ]
+}
