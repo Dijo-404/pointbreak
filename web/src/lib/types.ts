@@ -37,6 +37,7 @@ export interface Run {
   error: string | null;
   created_at: string;
   finished_at: string | null;
+  public: boolean;
 }
 
 export interface RunResult {
@@ -52,6 +53,7 @@ export interface RunResult {
   completion_tokens: number | null;
   cost_usd: number | null;
   latency_ms: number | null;
+  finish_reason?: string | null;
   error: string | null;
   created_at: string;
 }
@@ -69,6 +71,7 @@ export interface ReportRow {
   run_id: string;
   title: string;
   markdown: string;
+  share_token: string | null;
   created_at: string;
 }
 

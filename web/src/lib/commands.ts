@@ -62,6 +62,7 @@ export function buildCommands(signedIn: boolean): Command[] {
     { id: "home", group: "Go to", label: "Home", href: "/" },
     { id: "results", group: "Go to", label: "Results", href: "/results", keywords: "haiku luna models pointbreak" },
     { id: "benchmark", group: "Go to", label: "Benchmark", href: "/benchmark" },
+    { id: "leaderboard", group: "Go to", label: "Leaderboard", href: "/leaderboard", keywords: "ranking public runs" },
     { id: "docs", group: "Go to", label: "Docs", href: "/docs" },
     ...account,
     ...RESULTS.map((s) => ({ id: `results-${s.id}`, group: "Results", label: s.label, href: `/results#${s.id}`, keywords: s.keywords })),

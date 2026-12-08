@@ -5,9 +5,12 @@ import { useMemo, useState } from "react";
 import { Badge, Button, Card, EvidenceTag, Fig, Field, Select, Stat } from "@/components/ui";
 import { Reel } from "@/components/ui/Reel";
 import { Stagger } from "@/components/app/Enter";
+import { PublishCard } from "@/components/app/Publish";
 import { ReviewDialog } from "@/components/app/ReviewDialog";
 import { TierChart } from "@/components/app/TierChart";
+import { saveText } from "@/components/data/download";
 import { formatInterval, formatPct, formatUsd } from "@/components/app/format";
+import { resultsCsv } from "@/lib/csv";
 import type { ReviewRow, RunSummary, Tier } from "@/lib/types";
 
 const tierLabel: Record<Tier, string> = { easy: "Easy", frontier: "Frontier", beyond: "Beyond" };
@@ -156,11 +159,21 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
         </Card>
       </div>
 
+      <PublishCard />
+
       <section aria-labelledby="task-table-title" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="task-table-title" className="font-display text-2xl">
-            Tasks
-          </h2>
+          <div className="flex items-center gap-4">
+            <h2 id="task-table-title" className="font-display text-2xl">
+              Tasks
+            </h2>
+            <Button
+              variant="secondary"
+              onClick={() => saveText(`pointbreak-${rows[0]?.run_id ?? "run"}.csv`, resultsCsv(rows), "text/csv")}
+            >
+              Download CSV
+            </Button>
+          </div>
           <div className="grid w-full grid-cols-1 gap-3 sm:w-auto sm:grid-cols-3">
             <Field label="Tier">
               <Select id="run-filter-tier" value={tier} onChange={(e) => setTier(e.target.value as "all" | Tier)}>

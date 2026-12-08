@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { fail, UUID_RE } from "@/lib/http";
 import { getRun } from "@/lib/runs";
-import { createClient, getUser } from "@/lib/supabase/server";
+import { adminClient } from "@/lib/supabase/admin";
+import { getUser } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -18,11 +19,12 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
   if (!run) return fail(404, "Run not found.");
   if (!ACTIVE.includes(run.status)) return fail(409, `Run is ${run.status}.`);
 
-  const supabase = await createClient();
-  const { error } = await supabase
+  const { error } = await adminClient()
     .from("runs")
     .update({ status: "cancelled", finished_at: new Date().toISOString() })
-    .eq("id", id);
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .in("status", ACTIVE);
   if (error) return fail(500, "Could not cancel the run.");
 
   return new NextResponse(null, { status: 204 });
