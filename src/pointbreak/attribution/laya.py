@@ -31,12 +31,11 @@ CLASS_QUESTIONS = {
 
 def _predictor():
     try:
-        from laya import Router
+        from laya import Agent
     except ImportError as exc:
         raise ImportError("install the laya extra (uv sync --extra laya)") from exc
-    # the card's Router takes no revision,
-    # so REVISION is recorded but the weights are not pinned at load
-    return Router()
+    # Agent, not Router: the Router may route to the multilingual or vega checkpoints
+    return Agent(MODEL_ID, revision=REVISION, device="cpu")
 
 
 def _ask(predictor, state: str, questions: dict[str, str]) -> dict[str, tuple[str, float]]:
