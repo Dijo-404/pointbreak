@@ -66,10 +66,12 @@ def _pointbreaks(cfg: Config, run_dir: Path) -> str:
     return _table(["Model", "Dial", "Degradation", "Pointbreak", "95% CI", "Status"], rows)
 
 
-def _point(entry: dict) -> str:
-    if entry["natural"] is None:
+def _point(entry: dict | None) -> str:
+    if entry is None or entry["natural"] is None:
         return "n/a"
-    return f"{_cell(entry['natural'])} {_cell(entry['natural_ci95'])}"
+    flags = sorted({v for v in (entry.get("flags") or {}).values() if v})
+    text = f"{_cell(entry['natural'])} {_cell(entry['natural_ci95'])}"
+    return f"{text} ({', '.join(flags)})" if flags else text
 
 
 def _envelope(cfg: Config, run_dir: Path) -> str:
@@ -82,6 +84,56 @@ def _envelope(cfg: Config, run_dir: Path) -> str:
             cells = [_point(setting["targets"][t]) for t in ("0.9", "0.75", "0.5")]
             rows.append([alias, setting["at"]["degradation"], *cells])
     return _table(["Model", "Degradation", "p = 0.9", "p = 0.75", "p = 0.5"], rows)
+
+
+def _comparison(cfg: Config, run_dir: Path) -> str:
+    rows = []
+    for r in _json(REPORTS / "comparison.json")["rows"]:
+        sh, env, cache = r["shared_holdout"] or {}, r["envelope"] or {}, r["cache"]
+        targets = env.get("targets", {})
+        rows.append(
+            [
+                r["alias"],
+                r["family"],
+                r["pinned_id"],
+                _point(r["primary_pointbreak"]),
+                r["primary_pointbreak"] and r["primary_pointbreak"]["ci_width"],
+                sh.get("accuracy"),
+                sh.get("wilson95"),
+                sh.get("brier"),
+                *(_point(targets.get(t)) for t in ("0.9", "0.75", "0.5")),
+                cache["calls"],
+                cache["usd"],
+                r["parse_fail_rate"],
+            ]
+        )
+    header = [
+        "Model", "Family", "Pinned ID", "Pointbreak 95% CI", "CI width", "Shared accuracy",
+        "Wilson 95%", "Brier", "p = 0.9", "p = 0.75", "p = 0.5", "Calls", "USD", "Parse fail",
+    ]  # fmt: skip
+    return _table(header, rows)
+
+
+def _forms(cfg: Config, run_dir: Path) -> str:
+    report = _json(REPORTS / "model_forms.json")
+    rows = []
+    for alias, m in sorted(report["models"].items()):
+        held = {f: v["heldout"] for f, v in m["forms"].items()}
+        rows.append(
+            [
+                alias,
+                m["n_train"],
+                m["n_heldout"],
+                *(held[f] and held[f]["brier"] for f in ("additive", "interaction", "spline")),
+                m["lr_interaction_in_sample"]["p_value"],
+                m["verdict"],
+            ]
+        )
+    header = [
+        "Model", "n train", "n held-out", "Brier additive", "Brier interaction", "Brier spline",
+        "LR p (interaction)", "Verdict",
+    ]  # fmt: skip
+    return _table(header, rows)
 
 
 def _pilot(cfg: Config, run_dir: Path) -> str:
@@ -185,6 +237,8 @@ def _tasks(cfg: Config, run_dir: Path) -> str:
 BLOCKS = {
     "pointbreaks": _pointbreaks,
     "envelope": _envelope,
+    "comparison": _comparison,
+    "forms": _forms,
     "pilot": _pilot,
     "ablation": _ablation,
     "attribution": _attribution,

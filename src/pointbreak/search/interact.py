@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import chi2
 
-from ..config import Config
+from ..config import Config, load_config
 from . import X_COLS
 from .fit import fit_logit, predict
 
@@ -39,3 +39,7 @@ def run(cfg: Config, run: str) -> dict:
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return result
+
+
+if __name__ == "__main__":
+    run(load_config("config.yaml"), "main")

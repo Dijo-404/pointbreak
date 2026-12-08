@@ -116,8 +116,32 @@ def test_fit_dir_writes_fits_only_for_aliases_with_calls(sim_frame, cfg, tmp_pat
 
     text = (tmp_path / "run1" / "haiku" / "fits.json").read_text()
     data = json.loads(text)
-    assert set(data) == {"model", "n", "coef", "se", "ci95", "pointbreaks"}
+    assert set(data) == {"model", "n", "coef", "se", "ci95", "fit_path", "pointbreaks"}
     assert data["model"] == "haiku"
     assert text == json.dumps(data, indent=2, sort_keys=True) + "\n"
     assert not (tmp_path / "run1" / "luna" / "fits.json").exists()
     assert not (tmp_path / "run1" / "codex" / "fits.json").exists()
+
+
+def test_fit_path_names_the_estimator_used(sim_frame, cfg):
+    x, y = _xy(sim_frame)
+    assert fit.fit_logit_path(x, y)[1] == "wald"
+    assert fit.fit_run(sim_frame, cfg)["fit_path"] == "wald"
+    sep_x = np.linspace(0, 1, 40)[:, None]
+    fitted, path = fit.fit_logit_path(sep_x, (sep_x[:, 0] > 0.5).astype(float))
+    assert path == "penalised" and np.isfinite(fitted.coef).all()
+    assert np.array_equal(fitted.coef, fit.fit_logit(sep_x, (sep_x[:, 0] > 0.5).astype(float)).coef)
+
+
+def test_fit_dir_rejects_calls_from_another_family(tmp_path):
+    from pointbreak.config import load_config
+    from pointbreak.search.fit import fit_dir
+
+    cfg = load_config("config.yaml")
+    folder = tmp_path / "main" / cfg.vision_models()[0]
+    folder.mkdir(parents=True)
+    pd.DataFrame({"family": ["circuit"], "phase": ["sobol"], "correct": [True]}).to_parquet(
+        folder / "calls.parquet"
+    )
+    with pytest.raises(ValueError, match="config family"):
+        fit_dir(cfg, "main", tmp_path)

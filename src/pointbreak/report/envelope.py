@@ -28,6 +28,7 @@ REPORT = Path("reports") / "reliability_envelope.json"
 TARGETS = (0.9, 0.75, 0.5)
 AUTOMATE, FRONTIER = 0.9, 0.5
 GRID = 60
+MIN_FIT = 96
 DEGRADATIONS = (0.0, 1.0)
 REGION_COLORS = {"high_reliability": "#2ca02c", "uncertain": "#ff7f0e", "unreliable": "#d62728"}
 COLORS = ("#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#8c564b", "#e377c2", "#17becf", "#7f7f7f")
@@ -39,17 +40,35 @@ RISK_NOTE = (
     "Risk-coverage is computed on the model's held-out calls (n=24 per model) and is rough: "
     "each curve point rests on a handful of calls."
 )
+ESCALATION = {"high_reliability": "automate", "uncertain": "review", "unreliable": "escalate"}
+ESCALATION_NOTE = (
+    "Illustrative human-escalation policy: automate in the high_reliability region, send the "
+    "uncertain region to review, escalate above the research frontier. Derived from the bounds "
+    "below; not a validated policy."
+)
 METHOD = (
-    "n_pipes at which the fitted accuracy falls to the target, with the 95% percentile "
-    "bootstrap interval of search/fit.py (pointbreak_ci with a target probability). "
-    "high_reliability: n_pipes <= lower CI bound of the 0.9 point (conservative). "
-    "unreliable: n_pipes > the 0.5 point estimate. uncertain: in between. A bound below the "
-    "tested n_pipes range means the data cannot support that claim inside the range."
+    "n_pipes at which the fitted accuracy falls to each target, with the 95% percentile "
+    "bootstrap interval of search/fit.py (pointbreak_ci). p = 0.5 is the research frontier. "
+    "p = 0.9 is a policy example, not a measured guarantee. Values outside the tested n_pipes "
+    "range are clipped to it and flagged below_range or above_range. high_reliability: "
+    "n_pipes <= lower CI bound of the 0.9 point (conservative). unreliable: n_pipes > the 0.5 "
+    "point. uncertain: in between. automate_certified is false when the 0.9 lower bound is "
+    "below the tested range, or the fit has no holdout phase or fewer than MIN_FIT rows, so no "
+    "automate region is claimed."
 )
 
 
 def _round(values, digits: int = 4) -> list:
     return [round(float(v), digits) for v in values]
+
+
+def _clipped(spec, unit: float) -> tuple[float, str | None]:
+    value = _natural(spec, unit)
+    if value < spec.low:
+        return float(spec.low), "below_range"
+    if value > spec.high:
+        return float(spec.high), "above_range"
+    return float(value), None
 
 
 def target_entry(coef, boots, others: dict[int, float], target: float, spec) -> dict:
@@ -58,47 +77,61 @@ def target_entry(coef, boots, others: dict[int, float], target: float, spec) -> 
         "natural": None,
         "ci95": None,
         "natural_ci95": None,
+        "flags": None,
         "status": "no_frontier",
     }
     x_star = pointbreak(coef, 0, others, target) if boots else None
     ci = pointbreak_ci(boots, 0, others, target) if x_star is not None else None
     if ci is not None:
+        natural, natural_flag = _clipped(spec, x_star)
+        (lo, lo_flag), (hi, hi_flag) = _clipped(spec, ci[0]), _clipped(spec, ci[1])
         entry.update(
             x_star=x_star,
-            natural=_natural(spec, x_star),
+            natural=natural,
             ci95=list(ci),
-            natural_ci95=[_natural(spec, ci[0]), _natural(spec, ci[1])],
+            natural_ci95=[lo, hi],
+            flags={"natural": natural_flag, "lower": lo_flag, "upper": hi_flag},
             status="ok" if 0.0 <= x_star <= 1.0 else "out_of_range",
         )
     return entry
 
 
-def regions(targets: dict, spec) -> dict:
+def regions(targets: dict, spec, trusted: bool) -> dict:
     automate, frontier = targets[str(AUTOMATE)], targets[str(FRONTIER)]
     if automate["natural_ci95"] is None or frontier["natural"] is None:
-        return {"automate_max_pipes": None, "frontier_pipes": None, "regions": None}
+        return {
+            "automate_max_pipes": None,
+            "frontier_pipes": None,
+            "automate_certified": None,
+            "regions": None,
+            "escalation": None,
+        }
     frontier_n = frontier["natural"]
+    certified = trusted and automate["flags"]["lower"] != "below_range"
     safe = min(automate["natural_ci95"][0], frontier_n)
 
     def span(lo, hi):
         a, b = max(lo, spec.low), min(hi, spec.high)
         return [a, b] if a < b else None
 
+    found = {
+        "high_reliability": span(spec.low, safe) if certified else None,
+        "uncertain": span(safe, frontier_n),
+        "unreliable": span(frontier_n, spec.high),
+    }
     return {
         "automate_max_pipes": safe,
         "frontier_pipes": frontier_n,
-        "regions": {
-            "high_reliability": span(spec.low, safe),
-            "uncertain": span(safe, frontier_n),
-            "unreliable": span(frontier_n, spec.high),
-        },
+        "automate_certified": certified,
+        "regions": found,
+        "escalation": {ESCALATION[name]: bounds for name, bounds in found.items()},
     }
 
 
 def classify(n_pipes: float, setting: dict) -> str | None:
     if setting["automate_max_pipes"] is None:
         return None
-    if n_pipes <= setting["automate_max_pipes"]:
+    if setting["automate_certified"] and n_pipes <= setting["automate_max_pipes"]:
         return "high_reliability"
     return "unreliable" if n_pipes > setting["frontier_pipes"] else "uncertain"
 
@@ -153,6 +186,7 @@ def model_envelope(calls: pd.DataFrame, cfg: Config) -> dict:
     y = rows["correct"].to_numpy(dtype=float)
     point = fit_logit(x, y)
     spec = cfg.params[DIAL]
+    trusted = bool((calls["phase"] == "holdout").any()) and len(y) >= MIN_FIT
     lo, hi = point.ci[1]
     has_frontier = not (lo <= 0 <= hi) and point.coef[1] < 0
     boots = bootstrap_fits(x, y, cfg.search.bootstrap, cfg.global_seed) if has_frontier else []
@@ -166,7 +200,7 @@ def model_envelope(calls: pd.DataFrame, cfg: Config) -> dict:
             {
                 "at": {"crossing_rate": cfg.search.stop_crossing, "degradation": degradation},
                 "targets": targets,
-                **regions(targets, spec),
+                **regions(targets, spec, trusted),
                 "curve": _curve(point.coef, boots, others, spec),
             }
         )
@@ -184,9 +218,9 @@ def _matches_fits(entry: dict, fits: dict) -> bool:
         return False
     for setting, pb in zip(entry["settings"], fits["pointbreaks"], strict=True):
         mine = setting["targets"][str(FRONTIER)]
-        if (mine["natural"], mine["natural_ci95"], mine["status"]) != (
-            pb["natural"],
-            pb["natural_ci95"],
+        if (mine["x_star"], mine["ci95"], mine["status"]) != (
+            pb["x_star"],
+            pb["ci95"],
             pb["status"],
         ):
             return False
@@ -279,8 +313,9 @@ def envelope_figure(models: dict, spec, path: Path) -> Path:
     fig.text(
         0.5,
         0.012,
-        f"Curves: fitted accuracy at crossing rate {crossing:g} with 95% bootstrap band; "
-        "dashed lines mark 0.9 and 0.5; bars are 95% CIs of the n_pipes points.\n"
+        f"Curves: fitted accuracy at crossing rate {crossing:g} with 95% bootstrap band; dashed "
+        "lines mark p=0.9 (policy example, not a guarantee) and p=0.5 (research frontier); bars "
+        "are 95% CIs of the n_pipes points, clipped to the tested range.\n"
         f"{DISCLAIMER}\n{RISK_NOTE}",
         ha="center",
         va="bottom",
@@ -297,7 +332,12 @@ def write_report(
     cfg: Config, runs: list[str], root: Path = Path("runs"), report: Path = REPORT
 ) -> dict:
     data = json.loads(report.read_text()) if report.exists() else {}
-    data.update(disclaimer=DISCLAIMER, method=METHOD, risk_coverage_note=RISK_NOTE)
+    data.update(
+        disclaimer=DISCLAIMER,
+        method=METHOD,
+        risk_coverage_note=RISK_NOTE,
+        escalation_note=ESCALATION_NOTE,
+    )
     data.setdefault("runs", {})
     spec = cfg.params[DIAL]
     for run in runs:

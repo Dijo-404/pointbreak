@@ -72,11 +72,15 @@ def _penalised(x: np.ndarray, y: np.ndarray) -> Fit:
     return _make(b, se, len(y))
 
 
-def fit_logit(x: np.ndarray, y: np.ndarray) -> Fit:
+def fit_logit_path(x: np.ndarray, y: np.ndarray) -> tuple[Fit, str]:
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
     fit = _wald(x, y)
-    return fit if fit is not None else _penalised(x, y)
+    return (fit, "wald") if fit is not None else (_penalised(x, y), "penalised")
+
+
+def fit_logit(x: np.ndarray, y: np.ndarray) -> Fit:
+    return fit_logit_path(x, y)[0]
 
 
 def bootstrap_fits(x: np.ndarray, y: np.ndarray, n: int, seed: int) -> list[Fit]:
@@ -135,7 +139,7 @@ def fit_run(calls: pd.DataFrame, cfg: Config) -> dict:
     rows = calls[calls["phase"] != "holdout"]
     x = rows[list(X_COLS)].to_numpy(dtype=float)
     y = rows["correct"].to_numpy(dtype=float)
-    point = fit_logit(x, y)
+    point, path = fit_logit_path(x, y)
     spec = cfg.params[DIAL]
     crossing = _unit(cfg.params["crossing_rate"], cfg.search.stop_crossing)
     lo, hi = point.ci[1]
@@ -172,14 +176,17 @@ def fit_run(calls: pd.DataFrame, cfg: Config) -> dict:
         "coef": point.coef.tolist(),
         "se": point.se.tolist(),
         "ci95": point.ci.tolist(),
+        "fit_path": path,
         "pointbreaks": pointbreaks,
     }
 
 
 def fit_dir(cfg: Config, run: str, root: Path = Path("runs")) -> None:
+    from .loop import read_calls
+
     for alias in cfg.vision_models():
         folder = root / run / alias
         if not (folder / "calls.parquet").exists():
             continue
-        result = fit_run(pd.read_parquet(folder / "calls.parquet"), cfg)
+        result = fit_run(read_calls(folder / "calls.parquet", cfg.family), cfg)
         (folder / "fits.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
