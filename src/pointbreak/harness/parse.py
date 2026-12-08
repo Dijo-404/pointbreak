@@ -1,6 +1,6 @@
 import re
 
-ANSWER_RE = re.compile(r"ANSWER:\s*(NONE|F\d+(?:\s*,\s*F\d+)*)\s*$", re.I | re.M)
+ANSWER_RE = re.compile(r"ANSWER:\s*(NONE|[FLV]\d+(?:\s*,\s*[FLV]\d+)*)\s*$", re.I | re.M)
 
 
 def parse(text: str) -> list[str] | None:

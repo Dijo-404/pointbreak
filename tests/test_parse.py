@@ -21,3 +21,8 @@ def test_score_exact_and_jaccard():
     assert score(["F1"], ["F1", "F2"]) == (False, 0.5)
     assert score(None, ["F1"]) == (False, 0.0)
     assert score([], []) == (True, 1.0)
+
+
+def test_parse_lamp_and_valve_labels():
+    assert parse("ANSWER: L2, L1") == ["L1", "L2"]
+    assert parse("ANSWER: v5, V2") == ["V2", "V5"]

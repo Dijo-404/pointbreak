@@ -695,3 +695,68 @@ Answered on 3 Dec 2026 from the submission form and organiser guide (details in 
 Still open:
 
 - Is a Track 2 format checker mandatory, and how many reported tasks does it expect (10 is assumed)?
+
+## Second family: circuit
+
+A `circuit` task shows a DC schematic with one battery, wires, switches and lamps, and asks which lamps light. It implements the same `TaskFamily` interface as pipenet, so the harness, frontier search, emitter and validators run on it with `--config config.circuit.yaml`. Code is in `src/pointbreak/families/circuit/`. Three samples are in `docs/media/circuit/` (`easy.png`, `mid.png`, `hard.png`).
+
+**Dials.** The search code keys its dials on the pipenet names, so the circuit config reuses them.
+
+| Dial | Meaning in `circuit` | Range in `config.circuit.yaml` |
+| --- | --- | --- |
+| `n_pipes` | components: lamps plus switches (the battery is extra) | 6 to 36 |
+| `crossing_rate` | non-joining crossings per component, so `round(rate * n_pipes)` crossings | 0.0 to 0.4 |
+| `degradation` | the pipenet `degrade` function, unchanged | 0.0 to 1.0 |
+
+**Scene JSON.** Nodes sit on integer lattice points. Every edge is a straight horizontal or vertical run. Components sit on edges of length one. The key names `fixtures` and `valves` are kept so `build_task` flips, twins and the other generic code work unchanged.
+
+```json
+{
+  "grid": [2, 2],
+  "nodes": {"n0": [0, 0], "n1": [1, 0], "n2": [0, 1], "n3": [1, 1]},
+  "edges": [["n0", "n1"], ["n1", "n3"], ["n2", "n3"], ["n0", "n2"]],
+  "battery": ["n0", "n1"],
+  "fixtures": {"L1": ["n1", "n3"]},
+  "valves": [{"label": "S1", "edge": ["n2", "n3"], "closed": true}],
+  "style": {"font": 0, "line_width": 3, "tint": [250, 246, 238], "closed_share": 1.0}
+}
+```
+
+`fixtures` are lamps (label to edge) and `valves` are switches. A crossing is not stored. It is where a horizontal and a vertical edge meet at a lattice point that is a node of neither, so the scene is already the true netlist and nothing connects there.
+
+**Lighting rule.** Wires and closed switches have zero resistance, open switches are open circuits, every lamp has the same positive resistance, and the battery is an ideal source. Lamps are not polarised.
+
+1. Merge every set of nodes joined by wires and closed switches into one net.
+2. Build the net graph: the battery is an edge between its two nets, each lamp is an edge between its two nets.
+3. If the battery's two nets are the same net, the battery is shorted and no lamp lights.
+4. A lamp whose two terminals sit in the same net is bypassed by a wire or closed switch and stays dark.
+5. Any other lamp lights exactly when it lies on a simple loop through the battery. The code tests this as "the lamp is in the same biconnected block as the battery edge" (`networkx.biconnected_components`).
+
+So series lamps light together or not at all, a parallel branch lights while its own path is complete, and a lamp on a dead end or behind an open switch is dark. The rule is topological. For equal lamps it can disagree with a real circuit in one case, a balanced bridge, where the bridge lamp is on a loop but carries no current. `answer.currents` solves the network (nodal analysis), and the sampler and `validate` reject any scene where a lit lamp carries zero current, so rule and physics agree on every shipped task.
+
+**Question template**
+
+> The battery pushes current around the circuit. Wires and closed switches conduct, open switches do not. A lamp lights when current flows through it, so a lamp that a wire or closed switch bypasses stays dark. Which lamps light? Reply with your reasoning, then a final line in the form `ANSWER: L2, L5` or `ANSWER: NONE`.
+
+`harness.parse` accepts `L` labels as well as `F` labels. Scoring is the same exact set match.
+
+**Drawing conventions** (stated in the system prompt)
+
+- A filled dot marks a junction of three or more wires. A hop (small arc) on one wire marks a crossing with no connection and no dot.
+- A lamp is a circle with a cross. The battery is a long and a short plate, labelled BAT.
+- A switch is two small hollow rings. Closed: a thick bar joins the rings. Open: a raised lever ends short of the second ring. The open lever's space is reserved in both states, so flipping a switch for a twin never moves a label.
+
+**Scene generation and guards**
+
+1. Pick lattice holes for the crossings and a random spanning tree plus extra loop edges on the rest. Add a straight wire through each hole in both directions, so the two wires cross there. Keep the 2-core (no dead ends) and trim it until it has just enough length-one edges.
+2. Put the battery, lamps L1…Lk and switches S1…Sm on random length-one edges. Labels are assigned in random order, so numbers carry no positional hint. Close 50 to 85% of the switches.
+3. Reject a draft, and redraw switch states or topology, when any of these hold. Each rejection is logged by kind.
+   - `trivial_answer`: fewer than 20% or more than 80% of lamps light. `validate` reads the bounds from `validators.reach_min` and `reach_max`.
+   - `switch_independent`: the answer equals the all-switches-closed answer, or no single switch flip changes it (so no twin exists).
+   - `crossing_independent`: the scene has crossings and the answer is unchanged when every crossing is treated as a junction (the `crossing_as_joint` misreading).
+   - `ambiguous`: a lit lamp carries no current (balanced bridge).
+   - `illegible`: label geometry fails, see below.
+
+**Label legibility** is checked by geometry, with no OCR. Labels use a font sized at 3% of the image's long side. Each must lie inside the image, clear of every wire, component, junction dot and hop by the line width plus 2 px, clear of other labels, and nearer to its own component than to any other.
+
+**Not yet ported.** The pipenet-specific modules `attribution.classify`, `checks.mutation`, `phrasing.templates`, `ablation` (text and code arms) and `checks.handcheck` read pipenet scene keys or wording and still need circuit versions before those stages run on this family.
