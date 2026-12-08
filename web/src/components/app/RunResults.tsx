@@ -124,8 +124,10 @@ export function RunResults({ rows, summary, shared = false }: { rows: ReviewRow[
         </Card>
 
         <Card className="p-6">
-          <Fig>Cost, tokens and failures</Fig>
+          <Fig>{shared ? "Failures" : "Cost, tokens and failures"}</Fig>
           <Stagger as="dl" className="tabnum mt-4 divide-y divide-line text-sm">
+            {shared ? null : (
+            <>
             <div className="flex justify-between py-2">
               <dt className="text-mute">Cost</dt>
               <dd>{formatUsd(summary.costUsd)}</dd>
@@ -142,6 +144,8 @@ export function RunResults({ rows, summary, shared = false }: { rows: ReviewRow[
               <dt className="text-mute">Median latency</dt>
               <dd>{summary.medianLatencyMs == null ? "—" : `${Math.round(summary.medianLatencyMs)} ms`}</dd>
             </div>
+            </>
+            )}
             <div className="flex justify-between py-2">
               <dt className="text-mute">Parse failures</dt>
               <dd>{summary.parseFails}</dd>

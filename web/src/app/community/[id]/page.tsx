@@ -6,7 +6,6 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { RunResults } from "@/components/app/RunResults";
 import { formatDate, scopeLabel } from "@/components/app/format";
 import { getPublicRun } from "@/lib/community";
-import { summarizeRun } from "@/lib/summary";
 import { getUser } from "@/lib/supabase/server";
 
 type Props = { params: Promise<{ id: string }> };
@@ -20,7 +19,7 @@ export default async function CommunityRunPage({ params }: Props) {
   const [{ id }, signedIn] = await Promise.all([params, getUser().then(Boolean)]);
   const found = await getPublicRun(id);
   if (!found) notFound();
-  const { run, rows } = found;
+  const { run, rows, summary } = found;
 
   return (
     <>
@@ -36,7 +35,7 @@ export default async function CommunityRunPage({ params }: Props) {
             {run.finished_at ? formatDate(run.finished_at) : "—"}. Published by its owner. Model replies stay private.
           </p>
         </header>
-        <RunResults rows={rows} summary={summarizeRun(run, rows)} shared />
+        <RunResults rows={rows} summary={summary} shared />
       </main>
       <SiteFooter />
     </>

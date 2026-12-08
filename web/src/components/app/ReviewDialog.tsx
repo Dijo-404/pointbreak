@@ -192,6 +192,7 @@ function ReviewBody({
       </div>
       )}
 
+      {shared ? null : (
       <dl className="tabnum grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div>
           <dt className="text-mute">Cost</dt>
@@ -210,6 +211,7 @@ function ReviewBody({
           <dd>{row.latency_ms == null ? "—" : `${row.latency_ms} ms`}</dd>
         </div>
       </dl>
+      )}
       {row.error ? <p className="text-sm text-bad">Error: {row.error}</p> : null}
 
       {twinOf || twinTask ? (
