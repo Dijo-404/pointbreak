@@ -3,9 +3,9 @@ MODELS ?= haiku luna
 REFERENCE ?= luna
 PB = uv run pointbreak
 
-.PHONY: sandbox all emit-extra envelope emit-v11 generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report test lint
+.PHONY: sandbox all emit-extra envelope envelope-extra emit-v11 emit-v11-verify generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing truncation sweeps interaction forms compare metrics evidence report ocr test lint
 
-all: generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report
+all: generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing truncation sweeps interaction envelope envelope-extra emit-v11-verify metrics forms compare evidence report
 
 generate:
 	$(PB) rebuild-check --n 20
@@ -43,6 +43,24 @@ phrasing:
 metrics:
 	$(PB) metrics --run $(RUN)
 
+truncation:
+	uv run python scripts/truncation_rerun.py
+
+sweeps:
+	uv run python scripts/sweeps.py $(MODELS)
+
+interaction:
+	$(PB) interaction --run $(RUN)
+
+forms:
+	uv run python -m pointbreak.report.forms
+
+compare:
+	uv run python -m pointbreak.report.compare
+
+ocr:
+	uv run python scripts/ocr_audit.py
+
 evidence:
 	uv run pytest -v > reports/test_log.txt
 
@@ -64,5 +82,11 @@ emit-extra:
 envelope:
 	uv run python -m pointbreak.report.envelope --run $(RUN)
 
+envelope-extra:
+	uv run python -m pointbreak.report.envelope --run extra --config config.extra.yaml
+
 emit-v11:
 	uv run python -m pointbreak.emit.v11 --run $(RUN) --reference $(REFERENCE)
+
+emit-v11-verify:
+	uv run python -c "import json, sys; from pathlib import Path; from pointbreak.config import load_config; from pointbreak.emit.v11 import verify; from pointbreak.families import load_family; cfg = load_config(); r = verify(cfg, Path('benchmark/v1.1'), load_family(cfg)); print(json.dumps(r, indent=2, sort_keys=True)); sys.exit(0 if r['ok'] else 1)"

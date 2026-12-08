@@ -4,8 +4,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends make libfribidi
 RUN pip install --no-cache-dir uv
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md .python-version ./
-RUN uv sync --frozen --no-install-project
+RUN uv sync --frozen --extra hydraulics --no-install-project
 COPY . .
-RUN uv sync --frozen
+RUN uv sync --frozen --extra hydraulics
+ARG GIT_COMMIT=
+ENV GIT_COMMIT=$GIT_COMMIT
 ENV POINTBREAK_MODE=replay
 CMD ["uv", "run", "make", "all"]
