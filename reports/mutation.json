@@ -1,62 +1,79 @@
 {
-  "killed": 11,
+  "killed": 12,
   "mutants": [
     {
+      "category": "wrong valve state",
       "detected_by": "differential",
       "killed": true,
       "name": "ignore_closed_valves"
     },
     {
+      "category": "wrong valve state",
       "detected_by": "differential",
       "killed": true,
       "name": "first_closed_valve_only"
     },
     {
+      "category": "overpass",
       "detected_by": "differential",
       "killed": true,
       "name": "ignore_overpasses"
     },
     {
+      "category": "ambiguous junction",
       "detected_by": "differential",
       "killed": true,
       "name": "crossings_as_joints"
     },
     {
+      "category": "ambiguous junction",
+      "detected_by": "differential",
+      "killed": true,
+      "name": "t_junction_as_crossing"
+    },
+    {
+      "category": "source",
       "detected_by": "differential",
       "killed": true,
       "name": "search_from_neighbour"
     },
     {
+      "category": "label association",
       "detected_by": "differential",
       "killed": true,
       "name": "swap_two_fixtures"
     },
     {
+      "category": "ambiguous junction",
       "detected_by": "differential",
       "killed": true,
       "name": "near_pipe_ends_joined"
     },
     {
+      "category": "wrong valve state",
       "detected_by": "differential",
       "killed": true,
       "name": "first_valve_inverted"
     },
     {
+      "category": "label association",
       "detected_by": "differential",
       "killed": true,
       "name": "label_to_nearest_wrong_fixture"
     },
     {
+      "category": "trivial answer",
       "detected_by": "differential",
       "killed": true,
       "name": "always_all_fixtures"
     },
     {
+      "category": "trivial answer",
       "detected_by": "differential",
       "killed": true,
       "name": "always_none"
     }
   ],
   "ok": true,
-  "total": 11
+  "total": 12
 }

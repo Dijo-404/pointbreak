@@ -12,7 +12,12 @@ from pointbreak.families.pipenet.schema import Scene
 
 CONFIG = Path(__file__).resolve().parents[1] / "config.yaml"
 FIXTURES = ("scene_basic", "scene_overpass")
-NEW_MUTANTS = ("near_pipe_ends_joined", "first_valve_inverted", "label_to_nearest_wrong_fixture")
+NEW_MUTANTS = (
+    "near_pipe_ends_joined",
+    "first_valve_inverted",
+    "label_to_nearest_wrong_fixture",
+    "t_junction_as_crossing",
+)
 
 
 @pytest.fixture
@@ -38,8 +43,9 @@ def test_reference_matches_the_answer_engine_on_the_corpus(cfg):
 def test_every_mutant_is_killed_and_none_is_the_original(cfg):
     report = mutation.run_mutation(cfg)
     assert report["ok"] is True
-    assert report["total"] == report["killed"] == len(report["mutants"]) == 11
-    assert len({m["name"] for m in report["mutants"]}) == 11
+    assert report["total"] == report["killed"] == len(report["mutants"]) == 12
+    assert len({m["name"] for m in report["mutants"]}) == 12
+    assert {m["name"] for m in report["mutants"]} == set(mutation.CATEGORIES)
     assert set(NEW_MUTANTS) <= {m["name"] for m in report["mutants"]}
     assert {m["detected_by"] for m in report["mutants"]} == {"differential"}
 
@@ -59,6 +65,23 @@ def test_new_mutants_change_the_answer_of_a_hand_built_scene(cfg, name):
     assert any(
         mutant(s, FORMAL_QUESTION) != mutation.reference(s) for s in mutation.build_corpus(cfg)
     )
+
+
+def test_every_mutant_has_a_category_in_the_report(cfg):
+    report = mutation.run_mutation(cfg)
+    categories = {m["name"]: m["category"] for m in report["mutants"]}
+    assert categories["t_junction_as_crossing"] == "ambiguous junction"
+    assert categories["first_valve_inverted"] == "wrong valve state"
+    assert categories["label_to_nearest_wrong_fixture"] == "label association"
+    assert set(categories.values()) >= {"wrong valve state", "label association"}
+
+
+def test_t_junction_drops_one_branch_of_a_joint():
+    item = {
+        "edges": [["n0", "n1"], ["n1", "n2"], ["n1", "n3"], ["n2", "n4"]],
+    }
+    mutation._t_junction_as_crossing(item)
+    assert item["edges"] == [["n0", "n1"], ["n1", "n2"], ["n2", "n4"]]
 
 
 def test_near_pipe_ends_join_only_adjacent_unpiped_nodes():
@@ -112,13 +135,17 @@ def test_the_twin_detector_catches_a_memorised_answer(cfg, monkeypatch):
         return seen[json.dumps(item["nodes"]) + json.dumps(item["edges"])]
 
     monkeypatch.setattr(mutation, "MUTANTS", {"memorised": memorised})
+    monkeypatch.setattr(mutation, "CATEGORIES", {"memorised": "memory"})
     report = mutation.run_mutation(cfg)
-    assert report["mutants"] == [{"name": "memorised", "killed": True, "detected_by": "twin"}]
+    assert report["mutants"] == [
+        {"name": "memorised", "category": "memory", "killed": True, "detected_by": "twin"}
+    ]
 
 
 def test_a_broken_control_fails_the_run(cfg, monkeypatch):
     monkeypatch.setattr(mutation.answer, "answer", lambda item, question: [])
     monkeypatch.setattr(mutation, "MUTANTS", {"none": lambda item, question: []})
+    monkeypatch.setattr(mutation, "CATEGORIES", {"none": "trivial answer"})
     assert mutation.run_mutation(cfg)["ok"] is False
 
 

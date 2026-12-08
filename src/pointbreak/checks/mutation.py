@@ -1,6 +1,7 @@
 import copy
 import json
 import math
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
@@ -84,6 +85,14 @@ def _from_neighbour(item: dict) -> None:
         item["source"] = near[0]
 
 
+def _t_junction_as_crossing(item: dict) -> None:
+    degree = Counter(node for edge in item["edges"] for node in edge)
+    joints = sorted(node for node, d in degree.items() if d >= 3)
+    if joints:
+        branch = [edge for edge in item["edges"] if joints[0] in edge][-1]
+        item["edges"].remove(branch)
+
+
 def _swap_fixtures(item: dict) -> None:
     labels = sorted(item["fixtures"])
     if len(labels) > 1:
@@ -118,11 +127,27 @@ def _label_to_nearest_wrong(item: dict) -> None:
         fixtures[label] = others[near]
 
 
+CATEGORIES = {
+    "ignore_closed_valves": "wrong valve state",
+    "first_closed_valve_only": "wrong valve state",
+    "first_valve_inverted": "wrong valve state",
+    "ignore_overpasses": "overpass",
+    "crossings_as_joints": "ambiguous junction",
+    "t_junction_as_crossing": "ambiguous junction",
+    "near_pipe_ends_joined": "ambiguous junction",
+    "search_from_neighbour": "source",
+    "swap_two_fixtures": "label association",
+    "label_to_nearest_wrong_fixture": "label association",
+    "always_all_fixtures": "trivial answer",
+    "always_none": "trivial answer",
+}
+
 MUTANTS: dict[str, Engine] = {
     "ignore_closed_valves": _mutant(_ignore_valves),
     "first_closed_valve_only": _mutant(_first_closed_only),
     "ignore_overpasses": _mutant(_ignore_overpasses),
     "crossings_as_joints": _mutant(_crossings_as_joints),
+    "t_junction_as_crossing": _mutant(_t_junction_as_crossing),
     "search_from_neighbour": _mutant(_from_neighbour),
     "swap_two_fixtures": _mutant(_swap_fixtures),
     "near_pipe_ends_joined": _mutant(_near_ends_joined),
@@ -181,7 +206,14 @@ def run_mutation(cfg: Config) -> dict:
     mutants = []
     for name, engine in MUTANTS.items():
         detected = _detector(engine, cases)
-        mutants.append({"name": name, "killed": detected is not None, "detected_by": detected})
+        mutants.append(
+            {
+                "name": name,
+                "category": CATEGORIES[name],
+                "killed": detected is not None,
+                "detected_by": detected,
+            }
+        )
     killed = sum(m["killed"] for m in mutants)
     result = {
         "ok": control and killed == len(mutants),

@@ -6,5 +6,60 @@
     "ok": true
   },
   "mismatches": [],
-  "ok": true
+  "ok": true,
+  "versions": {
+    "v1": {
+      "checked": 80,
+      "independent": {
+        "checked": 80,
+        "mismatches": [],
+        "ok": true
+      },
+      "mismatches": [],
+      "ok": true
+    },
+    "v1-extra": {
+      "checked": 40,
+      "independent": {
+        "checked": 40,
+        "mismatches": [],
+        "note": "pressure argmin needs EPANET (wntr); only the reachable-set bound is checked",
+        "ok": true,
+        "partial": [
+          "4acc1eb91f6f731e",
+          "62b25d09128b2c49",
+          "6e4503e6b35c1114",
+          "acd547459a6365c4",
+          "bc6191e4b17119a3",
+          "cdadccb0615a9080",
+          "017265d8b1b98fb8",
+          "0afdfa615c9ae03c",
+          "428019961fa81e2f",
+          "5d826a97040616c0",
+          "68a067dbd0bab946",
+          "86b0f96fa01719f8",
+          "fe4da7aa77e7f095",
+          "0156e6afdf2aa37b",
+          "03737e9fd4668191",
+          "4a9be785b78f2ec7",
+          "8632ecf321078fdf",
+          "92e1679f88dd48e2",
+          "c2b000db5f87ed8c",
+          "cfe2c7f429ae7051"
+        ]
+      },
+      "mismatches": [],
+      "ok": true
+    },
+    "v1.1": {
+      "checked": 80,
+      "independent": {
+        "checked": 80,
+        "mismatches": [],
+        "ok": true
+      },
+      "mismatches": [],
+      "ok": true
+    }
+  }
 }

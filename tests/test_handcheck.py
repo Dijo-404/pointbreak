@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
 
-from pointbreak.checks.handcheck import handcheck_sheet
+import pytest
+
+from pointbreak.checks.handcheck import handcheck_key, handcheck_sheet, score
 
 TIER_COUNTS = {"easy": 3, "frontier": 3, "beyond": 3}
 
@@ -97,12 +99,22 @@ def test_same_seed_identical_and_different_seed_changes_selection(tmp_path):
     assert len(set(picks)) > 1
 
 
-def test_empty_answer_shows_none_and_answers_sorted_numerically(tmp_path):
+def test_sheet_never_shows_stored_answers(tmp_path):
     bench = make_benchmark(tmp_path)
     make_task(bench, "beyond", "zz", ["F10", "F2", "F1"])
     sheet = handcheck_sheet(bench, 10, 0)
-    assert "| NONE |" in sheet
-    assert "| F1, F2, F10 |" in sheet
+    assert "F1, F2, F10" not in sheet
+    assert "stored answer" not in sheet
+
+
+def test_key_holds_sorted_answers_for_the_same_rows(tmp_path):
+    bench = make_benchmark(tmp_path)
+    make_task(bench, "beyond", "zz", ["F10", "F2", "F1"])
+    make_task(bench, "beyond", "yy", [])
+    key = handcheck_key(bench, 11, 0)
+    rows = table_rows(handcheck_sheet(bench, 11, 0))
+    assert [row[0] for row in rows] == list(key)
+    assert key["zz"] == ["F1", "F2", "F10"] and key["yy"] == []
 
 
 def test_protocol_and_header_present(tmp_path):
@@ -110,7 +122,7 @@ def test_protocol_and_header_present(tmp_path):
     assert sheet.startswith("# Hand check sheet\n")
     assert "Trace the plan by hand from the image alone" in sheet
     assert "`ANSWER: F1, F3` or `ANSWER: NONE`" in sheet
-    assert "| task_id | tier | image | stored answer | traced answer | match | notes |" in sheet
+    assert "| task_id | tier | image | traced answer | match | notes |" in sheet
     assert sheet.endswith("\n")
 
 
@@ -120,6 +132,62 @@ def test_last_three_columns_empty_and_paths_relative(tmp_path):
     for row in table_rows(sheet):
         tier, image = row[1], row[2]
         assert image == f"{tier}/{row[0]}/image.png"
-        assert row[4:] == ["", "", ""]
+        assert row[3:] == ["", "", ""]
     assert str(tmp_path) not in sheet
     assert "\\" not in sheet
+
+
+def filled(sheet: str, answers: dict[str, str]) -> str:
+    lines = []
+    for line in sheet.splitlines():
+        cells = line.split("|")
+        if len(cells) > 4 and cells[1].strip() in answers:
+            cells[4] = f" {answers[cells[1].strip()]} "
+            line = "|".join(cells)
+        lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
+def test_score_counts_matches_over_filled_rows_only(tmp_path):
+    bench = make_benchmark(tmp_path)
+    sheet = handcheck_sheet(bench, 9, 0)
+    key = handcheck_key(bench, 9, 0)
+    rows = [row[0] for row in table_rows(sheet)]
+    answers = {
+        rows[0]: ", ".join(key[rows[0]]) or "NONE",
+        rows[1]: "ANSWER: " + (", ".join(key[rows[1]]) or "NONE"),
+        rows[2]: "F99",
+        rows[3]: "ANSWER:",
+    }
+    result = score(filled(sheet, answers), key)
+    assert result["scored"] == 3
+    assert result["matches"] == 2
+    assert result["match_rate"] == pytest.approx(2 / 3)
+    assert result["unscored"] == rows[3:]
+
+
+def test_blank_sheet_has_no_match_rate(tmp_path):
+    bench = make_benchmark(tmp_path)
+    key = handcheck_key(bench, 4, 0)
+    result = score(handcheck_sheet(bench, 4, 0), key)
+    assert result == {"scored": 0, "matches": 0, "match_rate": None, "unscored": list(key)}
+
+
+def test_score_rejects_a_task_missing_from_the_key(tmp_path):
+    bench = make_benchmark(tmp_path)
+    sheet = filled(handcheck_sheet(bench, 2, 0), {})
+    with pytest.raises(ValueError, match="not in the key"):
+        score(sheet, {})
+
+
+def test_deleted_rows_count_as_unscored_and_labels_are_lenient(tmp_path):
+    bench = make_benchmark(tmp_path)
+    sheet = handcheck_sheet(bench, 9, 0)
+    key = handcheck_key(bench, 9, 0)
+    rows = [row[0] for row in table_rows(sheet)]
+    kept = "\n".join(line for line in sheet.splitlines() if f"| {rows[0]} |" not in line)
+    answers = {rows[1]: " ".join(key[rows[1]]) or "NONE", rows[2]: ",".join(key[rows[2]]) + ","}
+    result = score(filled(kept, answers), key)
+    assert result["scored"] == 2
+    assert result["matches"] == 2
+    assert result["unscored"] == [*rows[3:], rows[0]]

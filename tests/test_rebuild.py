@@ -170,14 +170,17 @@ def test_run_all_runs_answer_and_calibration_when_inputs_exist(
     assert fake_checks["calibration"] == ["main"]
 
 
-def test_run_all_stops_on_answer_mismatch(cfg, fake_points, in_tmp, monkeypatch, fake_checks):
+def test_run_all_fails_answer_stage_on_mismatch(
+    cfg, fake_points, in_tmp, monkeypatch, fake_checks
+):
     monkeypatch.setattr(families, "load_family", lambda cfg: FakeFamily())
     task_dir = in_tmp / "benchmark" / cfg.emit.version / "easy" / "t"
     task_dir.mkdir(parents=True)
     record = {"task_id": "t", "question": "q", "answer": ["A"], "scene": {}}
     (task_dir / "task.json").write_text(json.dumps(record))
-    with pytest.raises(RuntimeError):
-        run_all(cfg, "main", Mode.replay)
+    summary = run_all(cfg, "main", Mode.replay)
+    assert summary["ok"] is False
+    assert summary["failed"] == ["answer", "independent"]
     report = json.loads((in_tmp / "reports" / "answer_check.json").read_text())
     assert report["ok"] is False
 
