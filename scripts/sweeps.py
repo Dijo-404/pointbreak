@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from pointbreak.harness.types import Mode
 from pointbreak.search import fit, loop
 
 ROOT = Path(__file__).resolve().parent.parent
+MODE = Mode(os.environ.get("POINTBREAK_MODE", Mode.replay))
 N_PIPES = 52
 PER_LEVEL = 6
 INDEX = 100_000
@@ -46,7 +48,7 @@ def points(cfg) -> list[tuple[str, float, tuple[float, float, float], int]]:
 def run_model(cfg, family, alias: str, path: Path) -> pd.DataFrame:
     pts = points(cfg)
     built = [loop._build(family, cfg, x, index) for _, _, x, index in pts]
-    results = {r.task_id: r for r in make_evaluator(cfg, alias, Mode.record)([t for _, t in built])}
+    results = {r.task_id: r for r in make_evaluator(cfg, alias, MODE)([t for _, t in built])}
     rows = []
     for (dial, value, x, _), (used, task) in zip(pts, built, strict=True):
         res = results[task.task_id]

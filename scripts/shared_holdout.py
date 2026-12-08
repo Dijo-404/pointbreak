@@ -1,5 +1,6 @@
+import argparse
 import json
-import sys
+import os
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +15,7 @@ from pointbreak.search import X_COLS, acquire, loop
 from pointbreak.search.fit import predict
 
 ROOT = Path(__file__).resolve().parent.parent
-N_POINTS = 40
+N_POINTS = 100
 SEED_OFFSET = 2000
 INDEX = 50_000
 BINS = 5
@@ -25,6 +26,10 @@ MAIN = ("haiku", "luna")
 def fit_path(alias: str) -> Path:
     run = "main" if alias in MAIN else "extra"
     return ROOT / "runs" / run / alias / "fits.json"
+
+
+def config_path(alias: str) -> Path:
+    return ROOT / ("config.yaml" if alias in MAIN else "config.extra.yaml")
 
 
 def log_loss(p: np.ndarray, y: np.ndarray) -> float:
@@ -64,34 +69,36 @@ def summarize(alias: str, frame: pd.DataFrame) -> dict:
 
 
 if __name__ == "__main__":
-    cfg = load_config(ROOT / "config.extra.yaml")
-    family = load_family(cfg)
-    xs = acquire.initial_points(N_POINTS, cfg.global_seed + SEED_OFFSET)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("aliases", nargs="+")
+    parser.add_argument("--points", type=int, default=N_POINTS)
+    args = parser.parse_args()
+    mode = Mode(os.environ.get("POINTBREAK_MODE", "replay"))
     models = {}
-    for alias in sys.argv[1:]:
+    for alias in args.aliases:
+        cfg = load_config(config_path(alias))
+        family = load_family(cfg)
+        xs = acquire.initial_points(args.points, cfg.global_seed + SEED_OFFSET)
         path = ROOT / "runs" / "shared_holdout" / alias / "calls.parquet"
-        if not path.exists():
-            evaluate = make_evaluator(cfg, alias, Mode.record)
-            frame = loop._score(
-                family, cfg, alias, evaluate, "shared", 0, xs, range(INDEX, INDEX + N_POINTS)
-            )
-            path.parent.mkdir(parents=True, exist_ok=True)
-            frame.to_parquet(path, index=False)
-        frame = pd.read_parquet(path)
+        evaluate = make_evaluator(cfg, alias, mode)
+        frame = loop._score(
+            family, cfg, alias, evaluate, "shared", 0, xs, range(INDEX, INDEX + args.points)
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        frame.to_parquet(path, index=False)
         if not fit_path(alias).exists():
             print(alias, "evaluated, no fit yet")
             continue
-        models[alias] = summarize(alias, frame)
+        models[alias] = summarize(alias, frame) | {"max_tokens": cfg.settings.max_tokens}
         m = models[alias]
-        print(alias, round(m["accuracy"], 3), round(m["own_fit"]["brier"], 3))
+        print(alias, m["n"], round(m["accuracy"], 3), round(m["own_fit"]["brier"], 3))
     out = ROOT / "reports" / "shared_holdout.json"
     old = json.loads(out.read_text())["models"] if out.exists() else {}
     report = {
-        "n_points": N_POINTS,
+        "n_points": args.points,
         "design": "scrambled Sobol",
         "seed": cfg.global_seed + SEED_OFFSET,
         "task_index_base": INDEX,
-        "max_tokens": cfg.settings.max_tokens,
         "models": old | models,
     }
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")

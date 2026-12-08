@@ -1,0 +1,69 @@
+{
+  "aliases": {
+    "gemini": {
+      "cache_usd": 0.057394,
+      "live_calls": 60,
+      "model_id": "google/gemini-3.1-flash-lite"
+    },
+    "gemma": {
+      "cache_usd": 0.014177,
+      "live_calls": 60,
+      "model_id": "google/gemma-4-31b-it"
+    },
+    "haiku": {
+      "cache_usd": 0.091311,
+      "live_calls": 60,
+      "model_id": "anthropic/claude-haiku-5.5"
+    },
+    "llama4": {
+      "cache_usd": 0.269381,
+      "live_calls": 220,
+      "live_calls_breakdown": {
+        "search": 120,
+        "shared_holdout": 100
+      },
+      "model_id": "meta-llama/llama-4-maverick",
+      "search_fit_calls": 120,
+      "search_usd_note": "120 calls, search batch 1; holdout 100 pts in batch 2"
+    },
+    "luna": {
+      "cache_usd": 0.122267,
+      "live_calls": 60,
+      "model_id": "openai/gpt-6-luna"
+    },
+    "qwen": {
+      "cache_usd": 0.365098,
+      "live_calls": 100,
+      "model_id": "qwen/qwen3.8-flash"
+    }
+  },
+  "cache_usd_live_calls_this_task": 0.919628,
+  "cap_usd_for_this_task": 5.0,
+  "ledger_start_utc": "2026-12-08T11:52:31.258403+00:00",
+  "per_client_max_usd_config": 0.5,
+  "pre_existing_not_in_this_task": {
+    "llama4": {
+      "calls": 10,
+      "note": "pilot rows recorded before this task",
+      "usd": 0.010499
+    },
+    "mistral": {
+      "calls": 10,
+      "note": "pilot rows recorded before this task",
+      "usd": 0.002329
+    }
+  },
+  "replay_proof": {
+    "command": "POINTBREAK_MODE=replay shared_holdout.py + search/fit llama4",
+    "holdout_log_summary_identical": true,
+    "new_cache_rows": 0,
+    "report_md5_identical": true
+  },
+  "stop_rule_reached": false,
+  "stop_rule_usd": 4.5,
+  "usage_after": 4.421251358,
+  "usage_after_source": "GET https://openrouter.ai/api/v1/key after holdout batch 2",
+  "usage_before": 3.506522206,
+  "usage_before_source": "GET https://openrouter.ai/api/v1/key (usage field)",
+  "usage_delta_account_usd": 0.914729
+}

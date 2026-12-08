@@ -1,6 +1,7 @@
 import asyncio
 import json
 import math
+import os
 from collections import Counter
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from pointbreak.search import X_COLS, fit
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "reports" / "truncation_rerun.json"
+MODE = Mode(os.environ.get("POINTBREAK_MODE", Mode.replay))
 
 
 def rerun(alias: str, base, cfg, family) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
@@ -32,7 +34,7 @@ def rerun(alias: str, base, cfg, family) -> tuple[dict, pd.DataFrame, pd.DataFra
     pngs = [prepare(t.image, cfg.settings.image_long_side) for t in tasks]
     cache = SqliteCache(ROOT / "cache" / "responses.db")
     provider = make_backend(cfg.models[alias].provider)
-    new, old = Client(cfg, provider, cache, Mode.record), Client(base, provider, cache, Mode.replay)
+    new, old = Client(cfg, provider, cache, MODE), Client(base, provider, cache, Mode.replay)
 
     async def ask_all():
         args = [

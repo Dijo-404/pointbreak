@@ -1,0 +1,488 @@
+{
+  "notes": {
+    "envelope": "p=0.9 is a policy example, not a guarantee; p=0.5 is the research frontier",
+    "primary": "n_pipes pointbreak at crossing 0.3, degradation 0, 95% percentile bootstrap"
+  },
+  "rows": [
+    {
+      "alias": "gemini",
+      "cache": {
+        "calls": 264,
+        "usd": 0.23582649999999986
+      },
+      "calls_on_disk": {
+        "run": 144,
+        "shared": 100
+      },
+      "config": "config.extra.yaml",
+      "envelope": {
+        "automate_certified": false,
+        "automate_max_pipes": 8.0,
+        "degradation": 0.0,
+        "targets": {
+          "0.5": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 23.75797919238112,
+            "natural_ci95": [
+              19.89033613034139,
+              27.78637262847594
+            ]
+          },
+          "0.75": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 18.537251568546345,
+            "natural_ci95": [
+              11.649504681801151,
+              22.431154830510472
+            ]
+          },
+          "0.9": {
+            "flags": {
+              "lower": "below_range",
+              "natural": null,
+              "upper": null
+            },
+            "natural": 13.316523944711568,
+            "natural_ci95": [
+              8.0,
+              20.189027272627612
+            ]
+          }
+        }
+      },
+      "family": "google",
+      "parse_fail_rate": 0.0,
+      "partial": false,
+      "pinned_id": "google/gemini-3.1-flash-lite",
+      "primary_pointbreak": {
+        "ci_width": 7.896036498134553,
+        "natural": 23.75797919238112,
+        "natural_ci95": [
+          19.89033613034139,
+          27.78637262847594
+        ],
+        "status": "ok"
+      },
+      "provider": "openrouter",
+      "run": "extra",
+      "shared_holdout": {
+        "accuracy": 0.14,
+        "brier": 0.0970036435968751,
+        "correct": 14,
+        "n": 100,
+        "wilson95": [
+          0.08526265754464905,
+          0.22137360383807236
+        ]
+      }
+    },
+    {
+      "alias": "gemma",
+      "cache": {
+        "calls": 230,
+        "usd": 0.045896714999999984
+      },
+      "calls_on_disk": {
+        "run": 120,
+        "shared": 100
+      },
+      "config": "config.extra.yaml",
+      "envelope": {
+        "automate_certified": false,
+        "automate_max_pipes": 8.0,
+        "degradation": 0.0,
+        "targets": {
+          "0.5": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 15.92014676049629,
+            "natural_ci95": [
+              12.380636868068756,
+              19.40040728412326
+            ]
+          },
+          "0.75": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 12.254914544396717,
+            "natural_ci95": [
+              8.430920374040465,
+              15.684451933115568
+            ]
+          },
+          "0.9": {
+            "flags": {
+              "lower": "below_range",
+              "natural": null,
+              "upper": null
+            },
+            "natural": 8.589682328297144,
+            "natural_ci95": [
+              8.0,
+              12.801045323431111
+            ]
+          }
+        }
+      },
+      "family": "google",
+      "parse_fail_rate": 0.0,
+      "partial": false,
+      "pinned_id": "google/gemma-4-31b-it",
+      "primary_pointbreak": {
+        "ci_width": 7.019770416054506,
+        "natural": 15.92014676049629,
+        "natural_ci95": [
+          12.380636868068756,
+          19.40040728412326
+        ],
+        "status": "ok"
+      },
+      "provider": "openrouter",
+      "run": "extra",
+      "shared_holdout": {
+        "accuracy": 0.08,
+        "brier": 0.06517274170763915,
+        "correct": 8,
+        "n": 100,
+        "wilson95": [
+          0.04109296948581091,
+          0.14998266879403072
+        ]
+      }
+    },
+    {
+      "alias": "haiku",
+      "cache": {
+        "calls": 619,
+        "usd": 0.9942872000000003
+      },
+      "calls_on_disk": {
+        "run": 168,
+        "shared": 100
+      },
+      "config": "config.yaml",
+      "envelope": {
+        "automate_certified": false,
+        "automate_max_pipes": 8.0,
+        "degradation": 0.0,
+        "targets": {
+          "0.5": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 57.30825374431807,
+            "natural_ci95": [
+              49.00541252786185,
+              68.88230014867807
+            ]
+          },
+          "0.75": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 40.77244153442265,
+            "natural_ci95": [
+              27.68823487042714,
+              50.46230515355785
+            ]
+          },
+          "0.9": {
+            "flags": {
+              "lower": "below_range",
+              "natural": null,
+              "upper": null
+            },
+            "natural": 24.23662932452721,
+            "natural_ci95": [
+              8.0,
+              38.77065167176871
+            ]
+          }
+        }
+      },
+      "family": "anthropic",
+      "parse_fail_rate": 0.041044776119402986,
+      "partial": false,
+      "pinned_id": "anthropic/claude-haiku-5.5",
+      "primary_pointbreak": {
+        "ci_width": 19.87688762081622,
+        "natural": 57.30825374431807,
+        "natural_ci95": [
+          49.00541252786185,
+          68.88230014867807
+        ],
+        "status": "ok"
+      },
+      "provider": "openrouter",
+      "run": "main",
+      "shared_holdout": {
+        "accuracy": 0.61,
+        "brier": 0.18564888127451604,
+        "correct": 61,
+        "n": 100,
+        "wilson95": [
+          0.5120283616749817,
+          0.699832780680298
+        ]
+      }
+    },
+    {
+      "alias": "llama4",
+      "cache": {
+        "calls": 230,
+        "usd": 0.27987952000000016
+      },
+      "calls_on_disk": {
+        "run": 120,
+        "shared": 100
+      },
+      "config": "config.extra.yaml",
+      "envelope": {
+        "automate_certified": false,
+        "automate_max_pipes": 8.0,
+        "degradation": 0.0,
+        "targets": {
+          "0.5": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 14.099566692325908,
+            "natural_ci95": [
+              11.686060842675838,
+              18.437174619743587
+            ]
+          },
+          "0.75": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 11.427512233848027,
+            "natural_ci95": [
+              8.931824146522544,
+              15.510915476833373
+            ]
+          },
+          "0.9": {
+            "flags": {
+              "lower": "below_range",
+              "natural": null,
+              "upper": null
+            },
+            "natural": 8.755457775370148,
+            "natural_ci95": [
+              8.0,
+              12.866354219407206
+            ]
+          }
+        }
+      },
+      "family": "meta-llama",
+      "parse_fail_rate": 0.2409090909090909,
+      "partial": false,
+      "pinned_id": "meta-llama/llama-4-maverick",
+      "primary_pointbreak": {
+        "ci_width": 6.751113777067749,
+        "natural": 14.099566692325908,
+        "natural_ci95": [
+          11.686060842675838,
+          18.437174619743587
+        ],
+        "status": "ok"
+      },
+      "provider": "openrouter",
+      "run": "extra",
+      "shared_holdout": {
+        "accuracy": 0.13,
+        "brier": 0.07133293497678446,
+        "correct": 13,
+        "n": 100,
+        "wilson95": [
+          0.07757093858414264,
+          0.20980521894809878
+        ]
+      }
+    },
+    {
+      "alias": "luna",
+      "cache": {
+        "calls": 636,
+        "usd": 1.3085995499999987
+      },
+      "calls_on_disk": {
+        "run": 168,
+        "shared": 100
+      },
+      "config": "config.yaml",
+      "envelope": {
+        "automate_certified": false,
+        "automate_max_pipes": 8.0,
+        "degradation": 0.0,
+        "targets": {
+          "0.5": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 50.51423305954988,
+            "natural_ci95": [
+              42.313380230018765,
+              59.19951775035077
+            ]
+          },
+          "0.75": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 36.212834547319304,
+            "natural_ci95": [
+              24.490275693484634,
+              45.746081156909455
+            ]
+          },
+          "0.9": {
+            "flags": {
+              "lower": "below_range",
+              "natural": null,
+              "upper": null
+            },
+            "natural": 21.911436035088723,
+            "natural_ci95": [
+              8.0,
+              35.92024917487033
+            ]
+          }
+        }
+      },
+      "family": "openai",
+      "parse_fail_rate": 0.1044776119402985,
+      "partial": false,
+      "pinned_id": "openai/gpt-6-luna",
+      "primary_pointbreak": {
+        "ci_width": 16.886137520332007,
+        "natural": 50.51423305954988,
+        "natural_ci95": [
+          42.313380230018765,
+          59.19951775035077
+        ],
+        "status": "ok"
+      },
+      "provider": "openrouter",
+      "run": "main",
+      "shared_holdout": {
+        "accuracy": 0.57,
+        "brier": 0.16175629031779845,
+        "correct": 57,
+        "n": 100,
+        "wilson95": [
+          0.4721521169586435,
+          0.6626686099947162
+        ]
+      }
+    },
+    {
+      "alias": "qwen",
+      "cache": {
+        "calls": 159,
+        "usd": 0.603706044
+      },
+      "calls_on_disk": {
+        "run": 48,
+        "shared": 100
+      },
+      "config": "config.extra.yaml",
+      "envelope": {
+        "automate_certified": false,
+        "automate_max_pipes": 12.086134847536332,
+        "degradation": 0.0,
+        "targets": {
+          "0.5": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 51.88867120099872,
+            "natural_ci95": [
+              35.366161019104354,
+              72.28888075765198
+            ]
+          },
+          "0.75": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 40.6508378915006,
+            "natural_ci95": [
+              25.08738280047703,
+              63.31480151613954
+            ]
+          },
+          "0.9": {
+            "flags": {
+              "lower": null,
+              "natural": null,
+              "upper": null
+            },
+            "natural": 29.413004582002475,
+            "natural_ci95": [
+              12.086134847536332,
+              55.10712358402354
+            ]
+          }
+        }
+      },
+      "family": "qwen",
+      "parse_fail_rate": 0.14189189189189189,
+      "partial": true,
+      "pinned_id": "qwen/qwen3.8-flash",
+      "primary_pointbreak": {
+        "ci_width": 36.92271973854763,
+        "natural": 51.88867120099872,
+        "natural_ci95": [
+          35.366161019104354,
+          72.28888075765198
+        ],
+        "status": "ok"
+      },
+      "provider": "openrouter",
+      "run": "extra",
+      "shared_holdout": {
+        "accuracy": 0.42,
+        "brier": 0.1514109503257374,
+        "correct": 42,
+        "n": 100,
+        "wilson95": [
+          0.327982249185113,
+          0.5179369200110473
+        ]
+      }
+    }
+  ]
+}

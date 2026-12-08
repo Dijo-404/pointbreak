@@ -17,18 +17,18 @@
   },
   "haiku": {
     "cached_calls": 0,
-    "calls": 448,
-    "completion_tokens": 1204555,
+    "calls": 619,
+    "completion_tokens": 1796894,
     "parse_fail": 11,
-    "prompt_tokens": 712549,
-    "usd": 0.6735324
+    "prompt_tokens": 958402,
+    "usd": 0.9942872
   },
   "luna": {
     "cached_calls": 0,
-    "calls": 448,
-    "completion_tokens": 1514957,
+    "calls": 636,
+    "completion_tokens": 2405480,
     "parse_fail": 28,
-    "prompt_tokens": 611865,
-    "usd": 0.833928025
+    "prompt_tokens": 847258,
+    "usd": 1.30859955
   }
 }
