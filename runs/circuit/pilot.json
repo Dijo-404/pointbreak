@@ -1,0 +1,13 @@
+{
+  "gemini": {
+    "easy": {
+      "accuracy": 1.0,
+      "n": 5
+    },
+    "flat": false,
+    "hard": {
+      "accuracy": 0.0,
+      "n": 5
+    }
+  }
+}

@@ -13,7 +13,9 @@ EASY_X = (0.0, 0.0, 0.0)
 HARD_X = (1.0, 1.0, 1.0)
 
 
-def run_pilot(cfg: Config, alias: str, evaluate: Evaluator) -> dict:
+def run_pilot(
+    cfg: Config, alias: str, evaluate: Evaluator, report_path: Path = Path("reports/pilot.json")
+) -> dict:
     k = cfg.pilot.tasks_per_corner
     if not 1 <= k <= MAX_TASKS_PER_CORNER:
         raise ValueError(f"pilot.tasks_per_corner must be 1 to {MAX_TASKS_PER_CORNER}, got {k}")
@@ -47,7 +49,6 @@ def run_pilot(cfg: Config, alias: str, evaluate: Evaluator) -> dict:
         s = stats[name]
         print(f"{alias} {name} n={s['n']} accuracy={s['accuracy']:.2f}")
 
-    report_path = Path("reports") / "pilot.json"
     report = json.loads(report_path.read_text()) if report_path.exists() else {}
     report[alias] = {**stats, "flat": flat}
     report_path.parent.mkdir(parents=True, exist_ok=True)

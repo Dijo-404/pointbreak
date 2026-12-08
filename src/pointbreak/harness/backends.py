@@ -69,11 +69,12 @@ class OpenRouter(_Provider):
         body = _chat_body(model, system, question, image_png, settings)
         data = await self._post(OPENROUTER_URL, headers, body)
         usage = _usage(
-            data.get("usage") or {},
+            {**(data.get("usage") or {}), "finish_reason": data["choices"][0].get("finish_reason")},
             {
                 "prompt_tokens": "prompt_tokens",
                 "completion_tokens": "completion_tokens",
                 "cost": "cost",
+                "finish_reason": "finish_reason",
             },
         )
         return Completion(text=data["choices"][0]["message"].get("content") or "", usage=usage)
@@ -111,8 +112,12 @@ class Anthropic(_Provider):
         data = await self._post(ANTHROPIC_URL, headers, body)
         text = "".join(block["text"] for block in data["content"] if block.get("type") == "text")
         usage = _usage(
-            data.get("usage") or {},
-            {"input_tokens": "prompt_tokens", "output_tokens": "completion_tokens"},
+            {**(data.get("usage") or {}), "stop_reason": data.get("stop_reason")},
+            {
+                "input_tokens": "prompt_tokens",
+                "output_tokens": "completion_tokens",
+                "stop_reason": "finish_reason",
+            },
         )
         return Completion(text=text, usage=usage)
 
@@ -127,8 +132,12 @@ class OpenAI(_Provider):
         body = _chat_body(model, system, question, image_png, settings)
         data = await self._post(OPENAI_URL, headers, body)
         usage = _usage(
-            data.get("usage") or {},
-            {"prompt_tokens": "prompt_tokens", "completion_tokens": "completion_tokens"},
+            {**(data.get("usage") or {}), "finish_reason": data["choices"][0].get("finish_reason")},
+            {
+                "prompt_tokens": "prompt_tokens",
+                "completion_tokens": "completion_tokens",
+                "finish_reason": "finish_reason",
+            },
         )
         return Completion(text=data["choices"][0]["message"].get("content") or "", usage=usage)
 

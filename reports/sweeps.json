@@ -1,0 +1,284 @@
+{
+  "fixed": {
+    "crossing_rate_in_degradation_sweep": 0.3,
+    "degradation_in_crossing_sweep": 0.0
+  },
+  "max_tokens": 16000,
+  "models": {
+    "haiku": {
+      "crossing_rate": {
+        "ci_includes_zero": true,
+        "levels": [
+          {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.0,
+            "wilson": [
+              0.09676933255921683,
+              0.7000116786584712
+            ]
+          },
+          {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.15,
+            "wilson": [
+              0.09676933255921683,
+              0.7000116786584712
+            ]
+          },
+          {
+            "accuracy": 0.5,
+            "correct": 3,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.3,
+            "wilson": [
+              0.18761280689940868,
+              0.8123871931005913
+            ]
+          },
+          {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.45,
+            "wilson": [
+              0.09676933255921683,
+              0.7000116786584712
+            ]
+          },
+          {
+            "accuracy": 0.5,
+            "correct": 3,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.6,
+            "wilson": [
+              0.18761280689940868,
+              0.8123871931005913
+            ]
+          }
+        ],
+        "method": "wald",
+        "slope_ci95": [
+          -1.5248267275290206,
+          2.6421966133793204
+        ],
+        "slope_per_range": 0.5586849429251498,
+        "slope_se": 1.063016158394985
+      },
+      "degradation": {
+        "ci_includes_zero": true,
+        "levels": [
+          {
+            "accuracy": 0.5,
+            "correct": 3,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.0,
+            "wilson": [
+              0.18761280689940868,
+              0.8123871931005913
+            ]
+          },
+          {
+            "accuracy": 0.6666666666666666,
+            "correct": 4,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.25,
+            "wilson": [
+              0.29998832134152864,
+              0.9032306674407831
+            ]
+          },
+          {
+            "accuracy": 0.5,
+            "correct": 3,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.5,
+            "wilson": [
+              0.18761280689940868,
+              0.8123871931005913
+            ]
+          },
+          {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.75,
+            "wilson": [
+              0.03005258587173032,
+              0.563509436563646
+            ]
+          },
+          {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 1.0,
+            "wilson": [
+              0.03005258587173032,
+              0.563509436563646
+            ]
+          }
+        ],
+        "method": "wald",
+        "slope_ci95": [
+          -4.405912496097914,
+          0.21694763797015515
+        ],
+        "slope_per_range": -2.0944824290638793,
+        "slope_se": 1.1793010546092013
+      }
+    },
+    "luna": {
+      "crossing_rate": {
+        "ci_includes_zero": true,
+        "levels": [
+          {
+            "accuracy": 0.8333333333333334,
+            "correct": 5,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.0,
+            "wilson": [
+              0.43649056343635395,
+              0.9699474141282697
+            ]
+          },
+          {
+            "accuracy": 0.0,
+            "correct": 0,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.15,
+            "wilson": [
+              0.0,
+              0.3903430336530645
+            ]
+          },
+          {
+            "accuracy": 0.5,
+            "correct": 3,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.3,
+            "wilson": [
+              0.18761280689940868,
+              0.8123871931005913
+            ]
+          },
+          {
+            "accuracy": 0.5,
+            "correct": 3,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.45,
+            "wilson": [
+              0.18761280689940868,
+              0.8123871931005913
+            ]
+          },
+          {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.6,
+            "wilson": [
+              0.03005258587173032,
+              0.563509436563646
+            ]
+          }
+        ],
+        "method": "wald",
+        "slope_ci95": [
+          -3.6224930560084396,
+          0.7418892638435621
+        ],
+        "slope_per_range": -1.4403018960824387,
+        "slope_se": 1.1133628366969393
+      },
+      "degradation": {
+        "ci_includes_zero": true,
+        "levels": [
+          {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.0,
+            "wilson": [
+              0.09676933255921683,
+              0.7000116786584712
+            ]
+          },
+          {
+            "accuracy": 0.3333333333333333,
+            "correct": 2,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.25,
+            "wilson": [
+              0.09676933255921683,
+              0.7000116786584712
+            ]
+          },
+          {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.5,
+            "wilson": [
+              0.03005258587173032,
+              0.563509436563646
+            ]
+          },
+          {
+            "accuracy": 0.6666666666666666,
+            "correct": 4,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 0.75,
+            "wilson": [
+              0.29998832134152864,
+              0.9032306674407831
+            ]
+          },
+          {
+            "accuracy": 0.16666666666666666,
+            "correct": 1,
+            "n": 6,
+            "parse_fail": 0,
+            "value": 1.0,
+            "wilson": [
+              0.03005258587173032,
+              0.563509436563646
+            ]
+          }
+        ],
+        "method": "wald",
+        "slope_ci95": [
+          -2.147072425420251,
+          2.147072425420251
+        ],
+        "slope_per_range": -3.453962771416433e-17,
+        "slope_se": 1.0954451150103321
+      }
+    }
+  },
+  "n_pipes": 52,
+  "per_level": 6,
+  "task_index_base": 100000
+}
