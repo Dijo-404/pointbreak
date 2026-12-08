@@ -6,6 +6,8 @@ let lenis: Lenis | null = null;
 export function initScroll() {
   if (lenis || typeof window === "undefined" || prefersReducedMotion()) return () => {};
   const instance = new Lenis({
+    // html is h-full, so only body grows with the page; Lenis must watch it to keep its scroll limit current.
+    content: document.body,
     lerp: 0.11,
     smoothWheel: true,
     wheelMultiplier: 0.9,
@@ -24,7 +26,7 @@ export function initScroll() {
   };
 }
 
-const getScroll =() => (lenis ? lenis.scroll : window.scrollY);
+const getScroll = () => (lenis ? lenis.scroll : window.scrollY);
 
 export function stopScroll(stop: boolean) {
   if (!lenis) return;
