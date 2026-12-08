@@ -204,6 +204,28 @@ On the 24 held-out calls per model, the Brier score is 0.152 for Haiku and 0.126
 | luna | 0.63 | 0.67 | -0.033 | [-0.18, 0.11] | 1 |
 <!-- /table:phrasing -->
 
+### 6. Follow-up runs (8 Dec 2026)
+
+Run after the submission with `max_tokens` 16000, for about 1.10 USD in total. The headline results above are unchanged.
+
+More models ([runs/extra](runs/extra), 50% point along pipe count at crossing rate 0.3):
+
+| Model | Clean | 95% CI | Degraded | 95% CI | Calls |
+| --- | --- | --- | --- | --- | --- |
+| gemini-3.1-flash-lite | 23.8 | [19.9, 27.8] | 16.8 | [13.5, 22.0] | 120 |
+| gemma-4-31b | 15.9 | [12.4, 19.4] | 11.4 | [7.7, 14.7] | 96 |
+| qwen3.8-flash (partial) | 51.9 | [35.4, 72.3] | 30.1 | [13.1, 49.8] | 48 |
+
+Qwen3.8 is partial: the first 48 search points only, and 8 of its 59 calls hit the 16000-token cap. Qwen3-VL-30B, Gemini 2.5 Flash Lite and Mistral Small failed the pilot (flat curves).
+
+Shared holdout ([reports/shared_holdout.json](reports/shared_holdout.json)): the same 40 points for every model. Each model's own fit beats a constant predictor on Brier score (Haiku 0.171 vs 0.240, Luna 0.180 vs 0.244, Gemini 0.085 vs 0.109, Gemma 0.023 vs 0.048).
+
+One-dial sweeps at 52 pipes ([reports/sweeps.json](reports/sweeps.json), 6 tasks per level): every slope interval for crossing rate and degradation includes zero for Haiku and Luna, so the sweeps do not show an effect either.
+
+Reliability envelope ([reports/reliability_envelope.json](reports/reliability_envelope.json)): the 90%-accuracy point is 24 [3, 39] pipes for Haiku and 22 [3, 36] for Luna on clean images. No pipe count in the tested range (8 to 80) is certified at 90% for any model, so these thresholds are illustrative, not a deployment policy.
+
+The circuit family passed a pilot with Gemini (5 of 5 easy, 0 of 5 hard); no search has run on it.
+
 ## Hand check
 
 A person traces 10 benchmark tasks by hand from the image alone and compares the result with the stored answer ([reports/hand_check.md](reports/hand_check.md)). The sheet is written and the traced answers are empty: not yet measured.
@@ -227,7 +249,7 @@ The automated validators:
 | Test log | n/a | [test_log.txt](reports/test_log.txt) |
 <!-- /table:validators -->
 
-Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byte for byte), [answer_check](reports/answer_check.json) (all 80 stored answers reproduce from their scene graphs), [blind_baseline](reports/blind_baseline.json) (an empty image scores 0 of 30 for both models, so the answer is not in the question), [mutation](reports/mutation.json) (8 of 8 deliberately wrong solvers are caught) and [rejections](reports/rejections.jsonl) (every scene or twin the generator threw away, with a reason).
+Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byte for byte), [answer_check](reports/answer_check.json) (all 80 stored answers reproduce from their scene graphs), [blind_baseline](reports/blind_baseline.json) (an empty image scores 0 of 30 for both models, so the answer is not in the question), [mutation](reports/mutation.json) (11 of 11 deliberately wrong solvers are caught) and [rejections](reports/rejections.jsonl) (every scene or twin the generator threw away, with a reason).
 
 ## What's real
 
@@ -239,8 +261,12 @@ Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byt
 | Web app | **Live** | [pointbreak-five.vercel.app](https://pointbreak-five.vercel.app) on Vercel with Supabase |
 | Crossing rate and degradation effects | **Not shown** | both coefficient intervals include zero for both models |
 | Hand check and summary check | **Not done** | the sheets are written and empty |
-| Leak and pressure question types, item-response fit | **Code only** | tested, not used by the benchmark |
-| Laya cross-check | **Fake predictor only** | the real weights were not downloaded, so no Laya result is claimed |
+| Independent answer check | **Verified** | a separate BFS solver reproduces all 80 stored answers, and validation now fails if any check fails |
+| Benchmark v1.1 | **Built** | same tasks with repaired twins: 20 of 20 in the reach band, no model runs yet |
+| Leak and pressure questions | **Built** | 40 tasks in `benchmark/v1-extra`, no model runs yet |
+| Item-response fit | **Code only** | tested, not run on real data |
+| Laya cross-check | **Run, weak** | real model, agreement 0.15 to 0.68 with the deterministic classes |
+| Reliability envelope | **Estimated** | pipe count at 90%, 75% and 50% accuracy per model ([reports/reliability_envelope.json](reports/reliability_envelope.json)); no pipe count in the tested range is certified at 90% |
 
 ## Evaluation settings
 
@@ -252,14 +278,15 @@ Recorded spend is $0.67 for Haiku, $0.83 for Luna and $0.71 for the Codex arm, a
 
 - One task family and two vision models. The code arm adds one Codex model and Claude only writes the failure summaries and extracts phrasing, so neither is a third vision model.
 - 168 calls per model. Intervals on the pointbreaks are wide (16 to 20 pipes), and the two models' intervals overlap.
-- Parse failures count as wrong answers: 11 of 168 for Haiku and 28 of 168 for Luna ([runs/main/*/calls.parquet](runs/main)). They cluster at large pipe counts and are probably token-limit truncation, which we did not confirm. Luna's lower frontier may partly come from this.
+- Parse failures count as wrong answers: 11 of 168 for Haiku and 28 of 168 for Luna ([runs/main/*/calls.parquet](runs/main)). Every one of them hit the 6000-token cap, and 27 of Luna's 28 are empty replies ([reports/truncation.json](reports/truncation.json)). Re-asked at 16000 tokens, all 39 parse and 8 are correct; a refit with those answers moves the clean-image frontier to 60.0 [50.6, 75.8] pipes for Haiku and 54.0 [45.5, 64.4] for Luna ([reports/truncation_rerun.json](reports/truncation_rerun.json)). The headline table keeps the original run.
 - The blind baseline passed (0% for both models), so there is no sign the question leaks the answer. The pilot curves are not flat.
 - Crossing rate and degradation did not show a measurable effect, so the headline is about pipe count only.
 - Scenes above 48 pipes come from the repaired sampler and are not stable against earlier generator versions. Scenes at 48 pipes or fewer are byte-identical to the original sampler.
-- The OCR legibility check is not used. The benchmark was emitted without `tesseract`, and the Docker image leaves it out so replay matches. An audit with `tesseract` 5 in a container flagged 77 of 80 benchmark tasks as having an unreadable label, including [an easy task a person reads without trouble](benchmark/v1/easy/11f122db4d2dd370/image.png), so the check gives false alarms. Label placement is checked by geometry only, and the hand check covers legibility by eye.
-- 14 of the 20 twins sit outside the 20% to 80% reach band that main tasks must meet: 12 reach more than 80% of fixtures and 2 reach none. Twins are only checked for an answer change, and a valve flip can raise or cut the reach.
+- The OCR legibility check now reads each label from a cropped, upscaled image and flags 0 of 80 benchmark tasks with `tesseract` 5.5 (the old whole-image check flagged 77). It is still skipped when `tesseract` is missing, so the Docker replay is unchanged, and it catches blank, covered or blurred labels but not a label read as the wrong digit.
+- In `benchmark/v1`, 14 of the 20 twins sit outside the 20% to 80% reach band that main tasks must meet: 12 reach more than 80% of fixtures and 2 reach none. [benchmark/v1.1](benchmark/v1.1/manifest.json) picks each twin from every single-valve flip so both scenes stay in the band (20 of 20), replacing 5 Frontier tasks. The reported model results still use v1, and 20 of the v1.1 images have no model answers yet.
 - The hand check and the summary check are human steps that are not done yet.
-- Stretch work is code only. The leak-isolation and lowest-pressure question types (`families/pipenet/leak.py`, `pressure.py`) and the item-response fit (`search/irt.py`) exist with tests, but the benchmark uses only the reachability question. The item-response fit was not run on real data: the search runs never evaluated the benchmark items, and two models cannot identify item parameters. The MCP server tests that start a client need `uv sync --extra mcp`. The pressure module needs `uv sync --extra hydraulics`, and `wntr` also needs `six`, which `uv.lock` does not list. The Laya cross-check (`attribution/laya.py`, extra `laya`) is tested with a fake predictor only: the real model's weights were not downloaded, so `reports/laya_checks.json` does not exist and no Laya result is claimed anywhere.
+- The leak-isolation and lowest-pressure question types now have their own set, [benchmark/v1-extra](benchmark/v1-extra/manifest.json) (20 tasks each), tiered by Luna's reachability fit as a stand-in, so how hard they really are is not measured. The item-response fit (`search/irt.py`) was not run on real data. The MCP server tests that start a client need `uv sync --extra mcp`, and the pressure module needs `uv sync --extra hydraulics`. The Laya cross-check ran on the real model ([reports/laya_checks.json](reports/laya_checks.json)): its agreement with the deterministic failure classes is 0.15 to 0.68 and only 30.5% of its confident answers are right, so it is a weak side signal and no finding rests on it.
+- The `circuit` family (`families/circuit`, `config.circuit.yaml`) is built and tested but has no full model run, and the attribution, mutation, phrasing and ablation stages are still pipenet-only.
 - The failure classifier cannot separate crossing-as-joint from other errors ([#92](https://github.com/Dijo-404/pointbreak/issues/92)).
 
 ## Run in Docker
