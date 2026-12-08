@@ -12,8 +12,12 @@ from pointbreak import rejections
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def task_json(task_id: str) -> dict:
+    return json.loads((srv.lookup(task_id)[1] / "task.json").read_text())
+
+
 def stored(task_id: str) -> list[str]:
-    return json.loads((srv.lookup(task_id)[1] / "task.json").read_text())["answer"]
+    return task_json(task_id)["answer"]
 
 
 def reply(answer: list[str]) -> str:
@@ -55,7 +59,9 @@ def test_benchmark_scores_hide_the_reference():
 def test_v11_and_extra_ids_score_without_naming_the_benchmark():
     assert len(srv.list_tasks(benchmark="v1.1")) == 80
     twin = srv.list_tasks("twin", "v1.1")[0]["task_id"]
-    extra = srv.list_tasks(benchmark="v1-extra")[0]["task_id"]
+    # pressure questions need the hydraulics extra, so score a leak question
+    ids = [t["task_id"] for t in srv.list_tasks(benchmark="v1-extra")]
+    extra = next(i for i in ids if task_json(i)["question_type"] == "leak")
     for task_id in (twin, extra):
         assert srv.score(reply(stored(task_id)), task_id=task_id)["correct"]
     assert srv.score(reply(stored(twin)), task_id=twin, benchmark="v1.1")["correct"]
