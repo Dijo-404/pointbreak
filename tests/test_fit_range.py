@@ -32,7 +32,7 @@ def test_status_follows_the_tested_range(cfg, const, status):
     [(-1e-9, "out_of_range"), (0.0, "ok"), (1.0, "ok"), (1 + 1e-9, "out_of_range")],
 )
 def test_range_bounds_are_inclusive(cfg, monkeypatch, x_star, status):
-    monkeypatch.setattr(fit, "pointbreak", lambda coef, dial, others: x_star)
+    monkeypatch.setattr(fit, "pointbreak", lambda coef, dial, others, target=0.5: x_star)
     frame = simulate([1.5, -3.0, 0.0, 0.0], cfg.params, seed=5)
     entry = fit.fit_run(frame, cfg)["pointbreaks"][0]
     assert entry["status"] == status

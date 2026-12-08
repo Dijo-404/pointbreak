@@ -1,4 +1,5 @@
 import json
+import math
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -100,18 +101,21 @@ def predict(coef: np.ndarray, x: np.ndarray) -> np.ndarray:
     return 1 / (1 + np.exp(-(coef[0] + x @ coef[1:])))
 
 
-def pointbreak(coef: np.ndarray, dial: int, others: dict[int, float]) -> float | None:
+def pointbreak(
+    coef: np.ndarray, dial: int, others: dict[int, float], target: float = 0.5
+) -> float | None:
     denom = coef[dial + 1]
     if denom == 0:
         return None
     rest = sum(coef[j + 1] * v for j, v in others.items() if j != dial)
-    return float(-(coef[0] + rest) / denom)
+    shift = math.log(target / (1 - target))
+    return float(-(coef[0] + rest - shift) / denom)
 
 
 def pointbreak_ci(
-    boots: list[Fit], dial: int, others: dict[int, float]
+    boots: list[Fit], dial: int, others: dict[int, float], target: float = 0.5
 ) -> tuple[float, float] | None:
-    vals = [pointbreak(b.coef, dial, others) for b in boots]
+    vals = [pointbreak(b.coef, dial, others, target) for b in boots]
     vals = [v for v in vals if v is not None and np.isfinite(v)]
     if len(vals) < 2:
         return None
