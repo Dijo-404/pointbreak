@@ -53,7 +53,7 @@ Owner is the person who does the item. Status is as of 5 Dec 2026. A second pers
 - [x] `docs/explanation.md` declares every model and AI tool used. Owner: Dijo-404. Evidence: [explanation.md](explanation.md)
 - [ ] Deck exported to PDF under 5 MB from the organiser template. Owner: Dijo-404. Status: outline written. Evidence: [deck.md](deck.md)
 - [x] Live web app deployed at https://pointbreak-five.vercel.app (public pages, sign-in, runs and reports). Owner: Dijo-404. Evidence: [web/README.md](../web/README.md)
-- [ ] Demo video recorded and uploaded, and the link opens without sign-in. Owner: Dijo-404. Status: a render exists on the `demo-video` branch at `videos/pointbreak-demo/renders/video.mp4`, not on `main`. It is not uploaded and its link has not been checked without sign-in. Script: [demo/script.md](../demo/script.md)
+- [ ] Demo video recorded and uploaded, and the link opens without sign-in. Owner: Dijo-404. Status: the HyperFrames render and its source are on `main` at `videos/pointbreak-demo/` (render: `videos/pointbreak-demo/renders/video.mp4`), and the README walkthrough is `docs/media/readme/pointbreak.mp4`. It is not uploaded and its link has not been checked without sign-in. Script: [demo/script.md](../demo/script.md)
 - [ ] Repository is public and the licence is present. Owner: Dijo-404. Status: the licence is present (MIT, [LICENSE](../LICENSE)) but the repository is private on GitHub as of 5 Dec, and the form needs a public link. Making it public is the owner's decision.
 - [ ] Form fields filled, brief and stack within 1024 characters. Owner: Dijo-404. Status: drafts above, team name and size still to enter.
 - [ ] Submitted by 8 PM IST on 6 Dec. Owner: Dijo-404. Record the time and the confirmation here.
