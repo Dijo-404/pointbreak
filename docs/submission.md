@@ -21,7 +21,7 @@ Pointbreak finds the difficulty setting where each multimodal model's accuracy f
 
 ## Technology Stack (draft, 836 characters)
 
-Python 3.11, uv, Docker, Make, GitHub Actions. Generator: networkx, numpy, Pillow, OpenCV (degradation), pytesseract (legibility check, not used in the final run). Search and statistics: scipy (Sobol sampling), statsmodels (logistic fit), bootstrap and Wilson intervals, pandas, pyarrow. Evaluation: httpx clients for OpenRouter and Anthropic (OpenAI backend included) with a SQLite response cache (record, replay, live). Models: anthropic/claude-haiku-5.5 and openai/gpt-6-luna evaluated via OpenRouter; Claude API (claude-haiku-5-5) for failure summaries and phrasing extraction; openai/gpt-5.3-codex via OpenRouter for the sandboxed code-arm ablation; Firecrawl for real plumbing questions; ElevenLabs for demo narration. Typer CLI, pydantic config, matplotlib, pytest, ruff. Built with Claude Code agents working from GitHub issues.
+Python 3.11, uv, Docker, Make, GitHub Actions. Generator: networkx, numpy, Pillow, OpenCV (degradation), pytesseract (label OCR audit, not in the Docker image). Search and statistics: scipy (Sobol sampling), statsmodels (logistic fit), bootstrap and Wilson intervals, pandas, pyarrow. Evaluation: httpx clients for OpenRouter and Anthropic (OpenAI backend included) with a SQLite response cache (record, replay, live). Models: anthropic/claude-haiku-5.5 and openai/gpt-6-luna evaluated via OpenRouter; Claude API (claude-haiku-5-5) for failure summaries and phrasing extraction; openai/gpt-5.3-codex via OpenRouter for the sandboxed code-arm ablation; Firecrawl for real plumbing questions; ElevenLabs for demo narration. Typer CLI, pydantic config, matplotlib, pytest, ruff. Built with Claude Code agents working from GitHub issues.
 
 Model IDs match `config.yaml`. Add numbers only after they exist in `reports/`.
 
@@ -45,15 +45,15 @@ Slides: 1 team name, problem statement and team leader; 2 brief about the idea; 
 
 Owner is the person who does the item. Status is as of 5 Dec 2026. A second person must still verify each item marked done.
 
-- [ ] Hand check of 10 tasks traced by a person and recorded in `README.md`. Owner: teammate, not yet assigned. Status: sheet written, traced answers empty. Evidence: [reports/hand_check.md](../reports/hand_check.md)
-- [ ] Check of the model-written failure summaries against the images. Owner: teammate, not yet assigned. Status: checklist written, boxes empty. Evidence: [reports/summary_check.md](../reports/summary_check.md)
+- [ ] Hand check of 10 tasks traced by a person and recorded in `README.md`. Owner: teammate, not yet assigned. Status: sheet is blinded (no answer column), traced answers empty, 0 of 10. The key is in [reports/hand_check_key.json](../reports/hand_check_key.json) and `pointbreak handcheck-score` scores a filled sheet. The 10 ids are the same as the earlier sheet, which printed the answers, so a blind accuracy claim needs a fresh sample. Evidence: [reports/hand_check.md](../reports/hand_check.md)
+- [ ] Check of the model-written failure summaries against the images. Owner: teammate, not yet assigned. Status: checklist written, 30 boxes (10 per failure class), none ticked. Evidence: [reports/summary_check.md](../reports/summary_check.md)
 - [x] README headings filled with real numbers only. Owner: Dijo-404. Status: done, second-person number check pending. Evidence: [README.md](../README.md)
-- [x] `make all` passes in Docker in replay mode. Owner: Dijo-404. Status: passed from a fresh clone with `--network none`, repeated at commit `cb4ed4f` in 162 s build and 529 s run, with every generated report byte-identical to the committed one except the test log. Details: [docker.md](docker.md)
+- [x] `make all` passes in Docker in replay mode. Owner: Dijo-404. Status: passed from a fresh clone with `--network none` at commit `cb4ed4f` (162 s build, 529 s run, every generated report byte-identical except the test log). Not re-run after the 8 Dec changes. Details: [docker.md](docker.md)
 - [x] `rebuild-check` passes on 20 tasks, with matching hashes on host and in the container. Owner: Dijo-404. Evidence: [reports/rebuild_check.json](../reports/rebuild_check.json)
 - [x] `docs/explanation.md` declares every model and AI tool used. Owner: Dijo-404. Evidence: [explanation.md](explanation.md)
 - [ ] Deck exported to PDF under 5 MB from the organiser template. Owner: Dijo-404. Status: outline written. Evidence: [deck.md](deck.md)
 - [x] Live web app deployed at https://pointbreak-five.vercel.app (public pages, sign-in, runs and reports). Owner: Dijo-404. Evidence: [web/README.md](../web/README.md)
-- [ ] Demo video recorded and uploaded, and the link opens without sign-in. Owner: Dijo-404. Status: not recorded. Script: [demo/script.md](../demo/script.md)
+- [ ] Demo video recorded and uploaded, and the link opens without sign-in. Owner: Dijo-404. Status: a render exists on the `demo-video` branch at `videos/pointbreak-demo/renders/video.mp4`, not on `main`. It is not uploaded and its link has not been checked without sign-in. Script: [demo/script.md](../demo/script.md)
 - [ ] Repository is public and the licence is present. Owner: Dijo-404. Status: the licence is present (MIT, [LICENSE](../LICENSE)) but the repository is private on GitHub as of 5 Dec, and the form needs a public link. Making it public is the owner's decision.
 - [ ] Form fields filled, brief and stack within 1024 characters. Owner: Dijo-404. Status: drafts above, team name and size still to enter.
 - [ ] Submitted by 8 PM IST on 6 Dec. Owner: Dijo-404. Record the time and the confirmation here.

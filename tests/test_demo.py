@@ -27,6 +27,16 @@ REPORTS = {
         for alias in ("haiku", "luna")
     },
     "attribution": {"haiku": {"crossing_as_joint": {"count": 7, "task_ids": []}}},
+    "answer_check": {"checked": 80, "ok": True},
+    "mutation": {"total": 12, "killed": 12},
+    "comparison": {
+        "rows": [
+            {"primary_pointbreak": {"natural": 24.0}},
+            {"primary_pointbreak": {"natural": 16.0}},
+            {"shared_holdout": {"accuracy": 0.61}},
+            {"primary_pointbreak": {"natural": 14.0}},
+        ]
+    },
 }
 POINT = {
     "natural": 52.02,
@@ -50,7 +60,7 @@ def write_fixtures(root: Path) -> tuple[Path, Path]:
 
 def test_template_length_and_numbers():
     text = TEMPLATE.read_text()
-    assert 330 <= len(text.split()) <= 420
+    assert 225 <= len(text.split()) <= 300
     assert not re.search(r"\d", re.sub(r"\{\{[^{}]*\}\}", "", text))
 
 
@@ -58,13 +68,13 @@ def test_render(tmp_path):
     reports, runs = write_fixtures(tmp_path)
     text = render_script(TEMPLATE, reports, runs)
     assert "{{" not in text and "}}" not in text
-    assert "at 52 pipes, with a confidence interval from 39 to 71" in text
-    assert "Luna's point sits at 39 pipes" in text
-    assert "marked out of range" in text
-    assert "Haiku scores 50% when" in text
-    assert "a gap of 6.7 percentage points" in text
-    assert "from -2.0 to 15.3" in text
-    assert "For Haiku, 7 wrong answers" in text
+    assert "that point is 52 pipes, with a ninety-five percent interval from 39 to 71" in text
+    assert "For Luna it is 52 pipes, from 39 to 71" in text
+    assert "reproduces all 80 stored answers" in text
+    assert "We also planted 12 wrong solvers, and the checks caught 12" in text
+    assert "Gemini, Gemma and Llama four reach their fifty percent points" in text
+    assert "at 24, 16 and 14 pipes" in text
+    assert "Haiku gets 61% right" in text
 
 
 def test_render_deterministic(tmp_path):

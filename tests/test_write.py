@@ -152,13 +152,21 @@ def test_manifest_keys(tmp_path):
     assert len(files) == len([p for p in out.rglob("*") if p.is_file()]) - 1
 
 
-def test_git_commit_falls_back_to_empty(tmp_path, monkeypatch):
+def test_git_commit_falls_back_to_unknown_with_warning(tmp_path, monkeypatch):
     def fail(*args, **kwargs):
         raise OSError("no git")
 
+    monkeypatch.delenv("GIT_COMMIT", raising=False)
     monkeypatch.setattr(subprocess, "run", fail)
+    with pytest.warns(UserWarning, match="GIT_COMMIT"):
+        _, _, _, out = build_benchmark(tmp_path / "bench")
+    assert json.loads((out / "manifest.json").read_text())["git_commit"] == "unknown"
+
+
+def test_git_commit_env_wins(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_COMMIT", "abc123")
     _, _, _, out = build_benchmark(tmp_path / "bench")
-    assert json.loads((out / "manifest.json").read_text())["git_commit"] == ""
+    assert json.loads((out / "manifest.json").read_text())["git_commit"] == "abc123"
 
 
 def test_two_writes_are_identical(tmp_path):

@@ -54,28 +54,28 @@ def test_background_is_tint(load_scene):
 
 def test_joint_gets_dot(load_scene):
     scene = load_scene("scene_basic")
-    n1 = render.node_pixels(scene)["n1"]
+    n1 = render._plan(scene).nodes["n1"]
     img = draw(scene)
     assert at(img, near(n1, 0, -0.05)) == INK
 
 
 def test_bend_gets_no_dot(load_scene):
     scene = load_scene("scene_basic")
-    n4 = render.node_pixels(scene)["n4"]
+    n4 = render._plan(scene).nodes["n4"]
     img = draw(scene)
     assert at(img, near(n4, -0.05, 0.05)) == TINT
 
 
 def test_overpass_endpoint_gets_dot_at_degree_two(load_scene):
     scene = load_scene("scene_overpass")
-    n3 = render.node_pixels(scene)["n3"]
+    n3 = render._plan(scene).nodes["n3"]
     img = draw(scene)
     assert at(img, near(n3, 0.05, -0.05)) == INK
 
 
 def test_crossing_has_no_dot_or_fill(load_scene):
     scene = load_scene("scene_overpass")
-    nodes = render.node_pixels(scene)
+    nodes = render._plan(scene).nodes
     cross = ((nodes["n2"][0]), (nodes["n2"][1] + nodes["n4"][1]) / 2)
     img = draw(scene)
     assert at(img, cross) == INK
@@ -91,7 +91,7 @@ def test_crossing_has_no_dot_or_fill(load_scene):
 
 def test_closed_and_open_bowties_differ(load_scene):
     scene = load_scene("scene_basic")
-    nodes = render.node_pixels(scene)
+    nodes = render._plan(scene).nodes
     img = draw(scene)
     closed_mid = ((nodes["n2"][0]), (nodes["n2"][1] + nodes["n4"][1]) / 2)
     open_mid = ((nodes["n1"][0]), (nodes["n1"][1] + nodes["n6"][1]) / 2)
@@ -134,7 +134,7 @@ def test_label_boxes_avoid_pipes_symbols_and_each_other(load_scene, monkeypatch)
     crowded["names"] = {"F1": "Kitchen sink"}
     scenes = [load_scene("scene_basic"), load_scene("scene_overpass"), long_name]
     for scene in scenes + [near_tank, crowded]:
-        nodes = render.node_pixels(scene)
+        nodes = render._plan(scene).nodes
         segments = [(nodes[a], nodes[b]) for a, b in scene["edges"]]
         segments += [(nodes[o["from"]], nodes[o["to"]]) for o in scene["overpasses"]]
         boxes = render.label_boxes(scene)

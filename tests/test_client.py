@@ -223,7 +223,8 @@ def test_concurrency_survives_several_event_loops():
 
 def test_budget_stops_after_max_calls():
     cfg = make_cfg(max_calls=2)
-    client = Client(cfg, FakeBackend(), FakeCache(), Mode.live)
+    backend = FakeBackend()
+    client = Client(cfg, backend, FakeCache(), Mode.record)
 
     async def run_three():
         await client.ask("haiku", "t1", b"img", "q1", "sys")
@@ -233,6 +234,7 @@ def test_budget_stops_after_max_calls():
 
     asyncio.run(run_three())
     assert client.calls == 2
+    assert backend.calls == 2
 
 
 def test_budget_stops_when_cost_reaches_max_usd():

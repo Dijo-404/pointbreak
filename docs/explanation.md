@@ -34,8 +34,13 @@ Docker: base image `python:3.11-slim` for the main image (with `make`), and for 
 | luna | `openai/gpt-6-luna` | OpenRouter | vision |
 | codex | `openai/gpt-5.3-codex` | OpenRouter | code arm |
 | claude | `claude-haiku-5-5` | Anthropic API | text: failure summaries and phrasing extraction |
+| gemini | `google/gemini-3.1-flash-lite` | OpenRouter | follow-up vision (`config.extra.yaml`) |
+| gemma | `google/gemma-4-31b-it` | OpenRouter | follow-up vision |
+| llama4 | `meta-llama/llama-4-maverick` | OpenRouter | follow-up vision, the fifth family |
+| qwen | `qwen/qwen3.8-flash` | OpenRouter | follow-up vision |
+| gemini25, qwenvl, mistral | `google/gemini-2.5-flash-lite`, `qwen/qwen3-vl-30b-a3b-instruct`, `mistralai/mistral-small-3.2-24b-instruct` | OpenRouter | pilot only, not searched (flat curves) |
 
-Source: [config.yaml](../config.yaml). Codex goes through OpenRouter because OpenAI's chat endpoint rejects it ([docs/decisions.md](decisions.md)). Temperature is 0 and is hashed into every cache key, so repeat calls stay as close to the recorded answers as the API allows. The Anthropic request omits the field because the model rejects it, and neither OpenRouter model lists it as supported, so it may have no effect live. Luna is the tiering reference because Haiku's fitted accuracy stayed above the Beyond cutoff.
+Source: [config.yaml](../config.yaml) and [config.extra.yaml](../config.extra.yaml), which has `max_tokens` 16000. Codex goes through OpenRouter because OpenAI's chat endpoint rejects it ([docs/decisions.md](decisions.md)). Temperature is 0 and is hashed into every cache key, so repeat calls stay as close to the recorded answers as the API allows. The Anthropic request omits the field because the model rejects it, and neither OpenRouter model lists it as supported, so it may have no effect live. Luna is the tiering reference because Haiku's fitted accuracy stayed above the Beyond cutoff.
 
 ## Task variation strategy
 
@@ -71,7 +76,7 @@ Result: only pipe count showed a measurable effect. The 95% intervals for the cr
 - Max tokens raised from 600 to 6000, because hidden reasoning tokens count toward the limit.
 - Pipe range widened from 8 to 48 up to 8 to 80, because Luna's lowest predicted accuracy was 0.293 (first-run fit, commit ad3f7e9, at 48 pipes, crossing rate 0.6 and degradation 1) and the Beyond tier stayed empty ([docs/decisions.md](decisions.md)).
 - Tiering reference changed from Haiku to Luna.
-- Spend capped at $2 for each model in each stage ([config.yaml](../config.yaml)). Recorded spend is $0.67 (Haiku), $0.83 (Luna) and $0.71 (Codex) ([reports/metrics.json](../reports/metrics.json)); the Anthropic API returns no cost, so Claude shows $0.
+- Spend capped at $2 for each model in each stage ([config.yaml](../config.yaml)). Recorded spend is $0.99 (Haiku), $1.31 (Luna) and $0.71 (Codex) ([reports/metrics.json](../reports/metrics.json)); the Anthropic API returns no cost, so Claude shows $0.
 - Codex routed through OpenRouter, and `temperature` dropped from Anthropic requests.
 - Runs went one process at a time after the host ran out of memory twice.
 - Phrasing names moved from the image into the question, because the renderer cannot place long labels in dense scenes ([docs/decisions.md](decisions.md)).

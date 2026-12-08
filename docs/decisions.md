@@ -135,3 +135,28 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **Not checked:** a run against the real OpenRouter with a valid key has not been run, so cost and timing figures on the new-run page are estimates. Email sign-up depends on Supabase's built-in mail sender, which is rate limited, and email confirmation is left on.
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)
+
+## Matched twins in benchmark v1.1 (2026-12-08)
+
+- **Answer:** each Frontier task's twin is chosen from every single-valve flip so that both scenes stay in the reach band [0.2, 0.8], the band main tasks must meet. 20 of 20 twins are in the band, and 5 Frontier tasks were replaced to get there. `benchmark/v1.1` is the set. The reported model results still use v1, and the ablation and phrasing tests still use v1 twins.
+- **Why:** 14 of the 20 v1 twins sit outside the band (12 reach more than 80% of fixtures, 2 reach none). A twin outside the band does not match the main-task rule.
+- **Source:** [benchmark/v1.1/manifest.json](../benchmark/v1.1/manifest.json) (`twin_strategy` matched, `twin_band`), checks from `make emit-v11-verify`.
+- **Open:** no model has been run on v1.1 yet.
+- **Date:** 2026-12-08
+- **Checked by:** Claude Code (docs owner), from the files named
+
+## MCP score no longer reveals benchmark keys (2026-12-08)
+
+- **Answer:** `score` with a `task_id` returns only `correct`, `parsed` and `parse_fail`. It no longer returns the reference answer or the Jaccard score. A `handle` from `make_task` still returns the reference, because that task was generated for the caller.
+- **Why:** a public benchmark id that returned its reference would hand out the answer key for every task.
+- **Source:** [src/pointbreak/mcp_server.py](../src/pointbreak/mcp_server.py) `score`, and [docs/mcp.md](mcp.md).
+- **Date:** 2026-12-08
+- **Checked by:** Claude Code (docs owner), from the files named
+
+## Fifth model family: Llama 4 Maverick (2026-12-08)
+
+- **Answer:** Llama 4 Maverick (`meta-llama/llama-4-maverick`, via OpenRouter) is the fifth family, under the alias `llama4`. It was searched and fitted. Mistral Small was not searched.
+- **Why:** Llama 4 passed the pilot (easy 0.8, hard 0.0). Mistral failed it, with easy accuracy 0.2 on 5 tasks and a flat curve ([runs/extra/pilot.json](../runs/extra/pilot.json)). Llama 4's parse-failure rate is 0.24 ([reports/comparison.json](../reports/comparison.json)), and those failures count as wrong, so its curve is biased low.
+- **Open:** Mistral needs a decision: drop it, or pin a different vision model.
+- **Date:** 2026-12-08
+- **Checked by:** Claude Code (docs owner), from the files named

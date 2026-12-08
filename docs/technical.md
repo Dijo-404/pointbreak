@@ -256,7 +256,7 @@ def cache_key(model: str, settings: dict, prompt_version: str, image_png: bytes,
 | `replay` | Return cached | Fail loudly | Judges, CI, Docker default |
 | `live` | Call API anyway | Call API | Checking drift, never for reported numbers |
 
-**Reliability.** `asyncio` with a semaphore of 3 concurrent calls, and up to 8 retries with exponential backoff on 429 and 5xx. Each call's tokens and cost go to the cache row. `max_calls` and `max_usd` in the config stop a `Client` when either is reached. Each stage makes one `Client` per model.
+**Reliability.** `asyncio` with a semaphore of 3 concurrent calls, and up to 8 retries with exponential backoff on 429 and 5xx. Each call's tokens and cost go to the cache row. `max_calls` and `max_usd` in the config stop a `Client` when either is reached. Each stage makes one `Client` per model. The cap is checked before each backend call and cache hits do not count. `tests/test_client.py` checks that `max_calls: 2` makes 2 backend calls and `max_usd: 1.0` at 0.5 per call makes 2.
 
 **Blind baseline.** The same question is sent once per task with the image replaced by a blank image of the same size. Accuracy there should be near zero; if it isn't, the question leaks the answer.
 
@@ -324,8 +324,12 @@ def next_batch(fit_boot, k=24, min_dist=0.1, seed=0):
 ### Checking the fit
 
 - **Holdout calibration:** Brier score on the 24 holdout calls, and a 4-bin reliability plot with Wilson intervals.
-- **Interaction test (stretch):** add `x_pipes · x_degr` and keep it if a likelihood-ratio test gives p < 0.05.
+- **Interaction test:** add `x_pipes · x_degr` and keep it if a likelihood-ratio test gives p < 0.05. `search/interact.py` writes [reports/interaction.json](../reports/interaction.json). Haiku (p 0.85) and Luna (p 0.55) keep no interaction term.
 - **Cross-model IRT (stretch):** fit a 2-parameter IRT model on the final benchmark items to get per-item difficulty. `search/irt.py` is a numpy and scipy fit, not `py-irt`, and was not run on real data: no benchmark task id appears in `runs/main/*/calls.parquet`, which `run` reads ([decisions.md](decisions.md)).
+
+### Model forms
+
+`report/forms.py` compares three forms on the same search rows: additive (the current fit), pairwise interaction (the three dial products) and a restricted cubic spline per dial (knots 0.1, 0.5, 0.9 on the unit scale). Each form is scored on held-out rows: the shared holdout plus the run's own holdout, pooled. A paired bootstrap gives the Brier difference from additive with a 95% interval. Two comparisons per model are made without correction, so one flag is weak evidence. The result is [reports/model_forms.json](../reports/model_forms.json). `report/compare.py` puts the primary fit, shared-holdout accuracy and Brier, the envelope and the cost of each alias in one table: [reports/comparison.json](../reports/comparison.json).
 
 ### Headline figures
 
@@ -400,7 +404,7 @@ Either result is a finding. A gap means formal-template benchmarks overstate rea
 
 ### Added cost
 
-The text arm adds 60 calls, the code arm 30, the Claude summaries about 10 per model and the phrasing test 120 (30 images, 2 phrasings, 2 models) plus a few Claude extraction calls, roughly 235 in total. [reports/metrics.json](../reports/metrics.json) records 930 model calls: 448 per vision model (178 of them from the discarded first run over 8 to 48 pipes), 30 Codex and 4 Claude. `max_calls: 900` and `max_usd: 2` are checked per `Client`, and each stage makes one `Client` per model, so they cap each model in each stage, not the whole run. Only calls that reach the API count. ElevenLabs and Firecrawl are billed on their own accounts.
+The text arm adds 60 calls, the code arm 30, the Claude summaries about 10 per model and the phrasing test 120 (30 images, 2 phrasings, 2 models) plus a few Claude extraction calls, roughly 235 in total. [reports/metrics.json](../reports/metrics.json) counts cached calls per alias from the response cache: 619 for Haiku, 636 for Luna, 30 Codex and 4 Claude. `max_calls: 900` and `max_usd: 2` are checked per `Client`, and each stage makes one `Client` per model, so they cap each model in each stage, not the whole run. Only calls that reach the API count. ElevenLabs and Firecrawl are billed on their own accounts.
 
 ## Benchmark emission
 
@@ -461,13 +465,13 @@ Half the score (25% + 25%) rides on this section, so every check below writes ev
 
 | Validator | What it checks | On failure | Evidence file |
 | --- | --- | --- | --- |
-| Answer independence | Answer is recomputed from scene JSON alone and matches | Abort the run | `reports/answer_check.json` |
+| Answer independence | Answer is recomputed from the scene graph by an independent solver, for v1, v1.1 and v1-extra. Any mismatch or solver error fails the answer or independent stage | Fail the validate stage | `reports/answer_check.json` |
 | Trivial-answer guard | 20–80% of fixtures reachable | Resample the scene | `reports/rejections.jsonl` |
 | Label legibility | Tesseract finds every F and V label on the clean render (degradation 0). Not used: it is skipped without `tesseract`, which the Docker image leaves out because it gave false alarms ([decisions.md](decisions.md)); label placement is checked by geometry | Reject the task | `reports/rejections.jsonl` |
 | Twin validity | Twin's answer differs from the original's | Drop the twin | `reports/rejections.jsonl` |
 | Blind baseline | Accuracy with a blank image, 30 tasks per model | Flag if above 10% | `reports/blind_baseline.json` |
 | Rebuild hashes | 20 tasks rebuilt from seed have identical image and JSON hashes | Fail CI | `reports/rebuild_check.json` |
-| Hand check | 10 tasks traced by a teammate against the stored answer | Fix the generator | README table |
+| Hand check | 10 tasks traced by a teammate. The sheet has no answer column; `pointbreak handcheck-score` compares it with `reports/hand_check_key.json` | Fix the generator | README section, `reports/hand_check.md` |
 | Holdout calibration | Brier score and reliability bins on unseen calls | Report honestly | `reports/calibration.json` |
 
 The rejection log is itself evidence: a factory that throws away bad tasks, and says why, reads as rigorous.
@@ -496,7 +500,7 @@ ENV POINTBREAK_MODE=replay
 CMD ["uv", "run", "make", "all"]
 ```
 
-`make all` runs generate → pilot → evaluate (replay) → fit → emit → validate → mutation → attribute → summarize → ablation → phrasing → metrics → evidence → report. `validate` follows `emit` because the answer check reads the written benchmark. The response cache ships with the repo (or as a release asset if it is large), so judges reproduce every number without an API key.
+`make all` runs generate → pilot → evaluate (replay) → fit → emit → validate → mutation → attribute → summarize → ablation → phrasing → truncation → sweeps → interaction → envelope → emit-v11-verify → metrics → forms → compare → evidence → report. `validate` follows `emit` because the answer check reads the written benchmark. The response cache ships with the repo (or as a release asset if it is large), so judges reproduce every number without an API key.
 
 ### README headings
 
@@ -654,7 +658,7 @@ You have about three and a half days, so the plan front-loads the end-to-end pat
 
 ## Budget, risks and open questions
 
-The plan budgeted about 420 model calls for the pilot, search, holdout and blind baseline. [reports/metrics.json](../reports/metrics.json) records 930 model calls, 448 per vision model plus 30 Codex and 4 Claude, including the ablation and phrasing arms and 178 calls per model from the discarded first run over 8 to 48 pipes. The caps in `budget` apply to each model in each stage, not to this total. The biggest risk is a flat accuracy curve, and the 10-call pilot catches it on day two.
+The plan budgeted about 420 model calls for the pilot, search, holdout and blind baseline. [reports/metrics.json](../reports/metrics.json) counts 619 Haiku and 636 Luna calls, plus 30 Codex and 4 Claude, from the response cache. The cache keeps calls from the discarded first run over 8 to 48 pipes, so the count is above the planned budget. The caps in `budget` apply to each model in each stage, not to this total. The biggest risk is a flat accuracy curve, and the 10-call pilot catches it on day two.
 
 ### Call budget
 
@@ -665,9 +669,9 @@ The plan budgeted about 420 model calls for the pilot, search, holdout and blind
 | Holdout | 24 | 48 |
 | Blind baseline | 30 | 60 |
 | **Total** | **208** | **416** |
-| **Recorded, all stages** | **448** | **896** |
+| **Recorded (metrics.json, Haiku / Luna)** | **619 / 636** | **1,255** |
 
-The recorded 448 per model includes 178 calls per model (pilot 10, search 144, holdout 24) from the discarded first run over 8 to 48 pipes. The shipped run in `runs/main` holds 168 calls per model.
+The shipped run in `runs/main` holds 168 calls per model. The recorded counts are higher because the cache keeps calls from the discarded first run over 8 to 48 pipes and from later runs.
 
 `max_calls: 900` leaves room for smoke tests and one rerun. Estimate cost before the first run as calls × (input tokens × input price + output tokens × output price), using each model's OpenRouter price page. Budget roughly 1,000–1,600 input tokens per call for the image plus prompt, and up to 6000 output tokens.
 
@@ -758,5 +762,7 @@ So series lamps light together or not at all, a parallel branch lights while its
    - `illegible`: label geometry fails, see below.
 
 **Label legibility** is checked by geometry, with no OCR. Labels use a font sized at 3% of the image's long side. Each must lie inside the image, clear of every wire, component, junction dot and hop by the line width plus 2 px, clear of other labels, and nearer to its own component than to any other.
+
+**Run paths.** The family picks the paths. Circuit search, fit and emit write `runs/circuit`, read `benchmark/circuit-v1`, and the pilot writes `reports/pilot.circuit.json`. Pipenet paths (`runs/main`, `benchmark/v1`, `reports/pilot.json`) do not change. Circuit runs add a `family` column to `calls.parquet`. A file with no column counts as pipenet. `run_search` refuses rows from another family, and `emit` checks that family before it reads fits. Reach bounds and image size come from the config passed in. Limits: `fit_dir` with an explicit `--run` and the `validate` command do not check the family yet.
 
 **Not yet ported.** The pipenet-specific modules `attribution.classify`, `checks.mutation`, `phrasing.templates`, `ablation` (text and code arms) and `checks.handcheck` read pipenet scene keys or wording and still need circuit versions before those stages run on this family.

@@ -74,7 +74,7 @@ Details are in [web/README.md](web/README.md). The old static page is kept in [s
 <details>
 <summary>Use it from Claude Desktop, Claude Code or Cursor (MCP)</summary>
 
-Any MCP client can fetch tasks, generate new ones and score answers through the `pointbreak-mcp` server: see [docs/mcp.md](docs/mcp.md).
+Any MCP client can fetch tasks, generate new ones and score answers through the `pointbreak-mcp` server: see [docs/mcp.md](docs/mcp.md). The server serves benchmark v1, v1.1 and v1-extra, and the fits of the extra models. With `POINTBREAK_CONFIG=config.circuit.yaml` it serves the circuit family. Scoring a benchmark id returns only `correct`, `parsed` and `parse_fail`. The reference comes back only for a task the server generated.
 </details>
 
 ## How the pipeline works
@@ -118,7 +118,7 @@ Failures were sorted into exclusive classes by comparing each wrong answer with 
 
 "other" is the largest class for both models: those wrong answers match none of the single-misreading hypotheses. A second, non-exclusive block records which failures are consistent with a given misreading. For Luna, 5 failures are consistent with reading a crossing as a joint and Haiku has none. The classifier cannot isolate that failure ([#92](https://github.com/Dijo-404/pointbreak/issues/92)), so treat the crossing-as-joint count as a lower bound on what the data allows, not as a measurement of how often it happens.
 
-The one-paragraph descriptions of each failure class in [reports/attribution_summaries.json](reports/attribution_summaries.json) are **model-written** (Claude, from the failed responses). A person must check 10 of them against the images using [reports/summary_check.md](reports/summary_check.md); that check is not done yet.
+The one-paragraph descriptions of each failure class in [reports/attribution_summaries.json](reports/attribution_summaries.json) are **model-written** (Claude, from the failed responses). There are 3 summaries, one per class. A person must check each one against the images using [reports/summary_check.md](reports/summary_check.md), which has 30 unticked boxes (10 task ids per class). That check is not done yet.
 
 ## Pilot results
 
@@ -206,19 +206,55 @@ On the 24 held-out calls per model, the Brier score is 0.152 for Haiku and 0.126
 
 ### 6. Follow-up runs (8 Dec 2026)
 
-Run after the submission with `max_tokens` 16000, for about 1.10 USD in total. The headline results above are unchanged.
+The follow-up ran with `max_tokens` 16000 and added models under [runs/extra](runs/extra) plus a 100-point shared holdout for every model. The headline fits above are unchanged. Spend is ledgered for this follow-up only: account usage rose by 0.91 USD and the cache records 0.92 USD for its 560 live calls ([reports/spend.json](reports/spend.json)). Earlier runs have no ledger, so their spend is not in the files.
 
-More models ([runs/extra](runs/extra), 50% point along pipe count at crossing rate 0.3):
+More models (50% point along pipe count at crossing rate 0.3, from each `fits.json`):
 
-| Model | Clean | 95% CI | Degraded | 95% CI | Calls |
+| Model | Clean | 95% CI | Degraded | 95% CI | Calls, run / shared holdout |
 | --- | --- | --- | --- | --- | --- |
-| gemini-3.1-flash-lite | 23.8 | [19.9, 27.8] | 16.8 | [13.5, 22.0] | 120 |
-| gemma-4-31b | 15.9 | [12.4, 19.4] | 11.4 | [7.7, 14.7] | 96 |
-| qwen3.8-flash (partial) | 51.9 | [35.4, 72.3] | 30.1 | [13.1, 49.8] | 48 |
+| gemini-3.1-flash-lite | 23.8 | [19.9, 27.8] | 16.8 | [13.5, 22.0] | 144 / 100 |
+| gemma-4-31b | 15.9 | [12.4, 19.4] | 11.4 | [7.7, 14.7] | 120 / 100 |
+| llama-4-maverick | 14.1 | [11.7, 18.4] | 15.0 | [12.3, 17.6] | 120 / 100 |
+| qwen3.8-flash | 51.9 | [35.4, 72.3] | 30.1 | [13.1, 49.8] | 48 / 100 |
 
-Qwen3.8 is partial: the first 48 search points only, and 8 of its 59 calls hit the 16000-token cap. Qwen3-VL-30B, Gemini 2.5 Flash Lite and Mistral Small failed the pilot (flat curves).
+Qwen's search has 48 points. Its partial flag was lost in a `fits.json` rewrite, so read its row as partial. Llama 4's degraded point is above its clean point, which the fit does not explain, so the comparison uses only the clean points. Qwen3-VL-30B, Gemini 2.5 Flash Lite and Mistral Small failed the pilot with flat curves ([runs/extra/pilot.json](runs/extra/pilot.json)). Mistral was not searched. Llama 4 passed the pilot (easy 0.8, hard 0.0) and was searched.
 
-Shared holdout ([reports/shared_holdout.json](reports/shared_holdout.json)): the same 40 points for every model. Each model's own fit beats a constant predictor on Brier score (Haiku 0.171 vs 0.240, Luna 0.180 vs 0.244, Gemini 0.085 vs 0.109, Gemma 0.023 vs 0.048).
+Shared holdout ([reports/shared_holdout.json](reports/shared_holdout.json)): the same 100 points for every model. Each model's own fit has a lower Brier score than a constant predictor: Haiku 0.186 against 0.238, Luna 0.162 against 0.245, Gemini 0.097 against 0.120, Gemma 0.065 against 0.074, Llama 4 0.071 against 0.113 and Qwen 0.151 against 0.244. Accuracy on these points is 0.61 for Haiku, 0.57 for Luna, 0.14 for Gemini, 0.08 for Gemma, 0.13 for Llama 4 and 0.42 for Qwen.
+
+<!-- table:comparison -->
+| Model | Family | Pinned ID | Pointbreak 95% CI | CI width | Shared accuracy | Wilson 95% | Brier | p = 0.9 | p = 0.75 | p = 0.5 | Calls | USD | Parse fail |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gemini | google | google/gemini-3.1-flash-lite | 23.76 [19.89, 27.79] | 7.9 | 0.14 | [0.085, 0.22] | 0.097 | 13.32 [8, 20.19] (below_range) | 18.54 [11.65, 22.43] | 23.76 [19.89, 27.79] | 264 | 0.24 | 0 |
+| gemma | google | google/gemma-4-31b-it | 15.92 [12.38, 19.4] | 7.02 | 0.08 | [0.041, 0.15] | 0.065 | 8.59 [8, 12.8] (below_range) | 12.25 [8.43, 15.68] | 15.92 [12.38, 19.4] | 230 | 0.046 | 0 |
+| haiku | anthropic | anthropic/claude-haiku-5.5 | 57.31 [49.01, 68.88] | 19.88 | 0.61 | [0.51, 0.7] | 0.19 | 24.24 [8, 38.77] (below_range) | 40.77 [27.69, 50.46] | 57.31 [49.01, 68.88] | 619 | 0.99 | 0.041 |
+| llama4 | meta-llama | meta-llama/llama-4-maverick | 14.1 [11.69, 18.44] | 6.75 | 0.13 | [0.078, 0.21] | 0.071 | 8.76 [8, 12.87] (below_range) | 11.43 [8.93, 15.51] | 14.1 [11.69, 18.44] | 230 | 0.28 | 0.24 |
+| luna | openai | openai/gpt-6-luna | 50.51 [42.31, 59.2] | 16.89 | 0.57 | [0.47, 0.66] | 0.16 | 21.91 [8, 35.92] (below_range) | 36.21 [24.49, 45.75] | 50.51 [42.31, 59.2] | 636 | 1.31 | 0.1 |
+| qwen | qwen | qwen/qwen3.8-flash | 51.89 [35.37, 72.29] | 36.92 | 0.42 | [0.33, 0.52] | 0.15 | 29.41 [12.09, 55.11] | 40.65 [25.09, 63.31] | 51.89 [35.37, 72.29] | 159 | 0.6 | 0.14 |
+<!-- /table:comparison -->
+
+Reliability envelope ([reports/reliability_envelope.json](reports/reliability_envelope.json)): the pipe count at which accuracy is predicted to reach 50%, 75% and 90% on clean images, with 95% intervals. The 50% point is the research frontier. The 90% point is an example for a policy, not a guarantee. Bounds outside the tested range of 8 to 80 pipes are clipped and flagged. The file also gives illustrative escalation regions (automate, review, escalate) derived from the bounds. They are an example and not a validated policy. The file marks Qwen `automate_certified: true`. The fit does not support that: it uses 48 search points and its held-out accuracy is 0.42. Treat it as an open issue, not a result.
+
+<!-- table:envelope -->
+| Model | Degradation | p = 0.9 | p = 0.75 | p = 0.5 |
+| --- | --- | --- | --- | --- |
+| haiku | 0 | 24.24 [8, 38.77] (below_range) | 40.77 [27.69, 50.46] | 57.31 [49.01, 68.88] |
+| haiku | 1 | 17 [8, 32.55] (below_range) | 33.54 [17.58, 43.81] | 50.07 [40.7, 59.43] |
+| luna | 0 | 21.91 [8, 35.92] (below_range) | 36.21 [24.49, 45.75] | 50.51 [42.31, 59.2] |
+| luna | 1 | 9.97 [8, 23.52] (below_range) | 24.27 [11.97, 33.45] | 38.58 [31.09, 47.16] |
+<!-- /table:envelope -->
+
+Model forms ([reports/model_forms.json](reports/model_forms.json)): additive, pairwise-interaction and spline fits compared on held-out rows (124 per model for five models, 100 for Qwen). For Haiku, Luna, Gemini, Gemma and Llama 4 the three forms cannot be told apart, because the paired Brier intervals include zero. For Qwen the additive form predicts held-out rows best (Brier 0.151, against 0.165 for interaction and 0.233 for spline). Each model has two uncorrected comparisons, so a single flag is weak evidence. The in-sample interaction test does not keep the interaction term for Haiku or Luna ([reports/interaction.json](reports/interaction.json): p 0.85 and 0.55).
+
+<!-- table:forms -->
+| Model | n train | n held-out | Brier additive | Brier interaction | Brier spline | LR p (interaction) | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| gemini | 120 | 124 | 0.1 | 0.1 | 0.1 | 0.039 | cannot tell forms apart: Brier CIs include 0 (held-out n=124) |
+| gemma | 96 | 124 | 0.059 | 0.054 | 0.054 | 0.39 | cannot tell forms apart: Brier CIs include 0 (held-out n=124) |
+| haiku | 144 | 124 | 0.18 | 0.18 | 0.18 | 0.73 | cannot tell forms apart: Brier CIs include 0 (held-out n=124) |
+| llama4 | 96 | 124 | 0.061 | 0.058 | 0.065 | 0.3 | cannot tell forms apart: Brier CIs include 0 (held-out n=124) |
+| luna | 144 | 124 | 0.15 | 0.16 | 0.15 | 0.78 | cannot tell forms apart: Brier CIs include 0 (held-out n=124) |
+| qwen | 48 | 100 | 0.15 | 0.16 | 0.23 | 0.72 | interaction, spline differs from additive (held-out n=100) |
+<!-- /table:forms -->
 
 One-dial sweeps at 52 pipes ([reports/sweeps.json](reports/sweeps.json), 6 tasks per level): every slope interval for crossing rate and degradation includes zero for Haiku and Luna, so the sweeps do not show an effect either.
 
@@ -228,7 +264,9 @@ The circuit family passed a pilot with Gemini (5 of 5 easy, 0 of 5 hard); no sea
 
 ## Hand check
 
-A person traces 10 benchmark tasks by hand from the image alone and compares the result with the stored answer ([reports/hand_check.md](reports/hand_check.md)). The sheet is written and the traced answers are empty: not yet measured.
+A person traces 10 benchmark tasks by hand from the image alone ([reports/hand_check.md](reports/hand_check.md)). The sheet has no answer column. The stored answers are in [reports/hand_check_key.json](reports/hand_check_key.json), and `pointbreak handcheck-score` scores a filled sheet against the key (both default to the report files) and prints the match rate as JSON. Zero of 10 are traced, so there is no match rate yet.
+
+The 10 task ids are the same as in the earlier sheet, which printed the stored answers, so the tracer may have seen them. A blind accuracy claim needs a fresh seed or a new benchmark sample.
 
 The automated validators:
 
@@ -236,20 +274,20 @@ The automated validators:
 | Validator | Outcome | Evidence |
 | --- | --- | --- |
 | Answer independence | true | [answer_check.json](reports/answer_check.json) |
-| Trivial-answer guard | 9163 rejected | [rejections.jsonl](reports/rejections.jsonl) |
+| Trivial-answer guard | 9647 rejected | [rejections.jsonl](reports/rejections.jsonl) |
 | Label legibility | 0 rejected | [rejections.jsonl](reports/rejections.jsonl) |
 | Twin validity | 0 rejected | [rejections.jsonl](reports/rejections.jsonl) |
 | Blind baseline | flagged haiku: false, luna: false | [blind_baseline.json](reports/blind_baseline.json) |
 | Rebuild hashes | true | [rebuild_check.json](reports/rebuild_check.json) |
 | Hand check | n/a | [hand_check.md](reports/hand_check.md) |
 | Holdout calibration | Brier haiku: 0.15, luna: 0.13 | [calibration.json](reports/calibration.json) |
-| Calls haiku | 448 calls, 0.67 USD, 11 parse failures | [metrics.json](reports/metrics.json), [calls.parquet](runs/main/haiku/calls.parquet) |
-| Calls luna | 448 calls, 0.83 USD, 28 parse failures | [metrics.json](reports/metrics.json), [calls.parquet](runs/main/luna/calls.parquet) |
-| Mutation | 8 of 8 killed | [mutation.json](reports/mutation.json) |
+| Calls haiku | 619 calls, 0.99 USD, 11 parse failures | [metrics.json](reports/metrics.json), [calls.parquet](runs/main/haiku/calls.parquet) |
+| Calls luna | 636 calls, 1.31 USD, 28 parse failures | [metrics.json](reports/metrics.json), [calls.parquet](runs/main/luna/calls.parquet) |
+| Mutation | 12 of 12 killed | [mutation.json](reports/mutation.json) |
 | Test log | n/a | [test_log.txt](reports/test_log.txt) |
 <!-- /table:validators -->
 
-Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byte for byte), [answer_check](reports/answer_check.json) (all 80 stored answers reproduce from their scene graphs), [blind_baseline](reports/blind_baseline.json) (an empty image scores 0 of 30 for both models, so the answer is not in the question), [mutation](reports/mutation.json) (11 of 11 deliberately wrong solvers are caught) and [rejections](reports/rejections.jsonl) (every scene or twin the generator threw away, with a reason).
+Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byte for byte), [answer_check](reports/answer_check.json) (all 80 stored answers reproduce from their scene graphs), [blind_baseline](reports/blind_baseline.json) (an empty image scores 0 of 30 for both models, so the answer is not in the question), [mutation](reports/mutation.json) (12 of 12 deliberately wrong solvers are caught) and [rejections](reports/rejections.jsonl) (every scene or twin the generator threw away, with a reason).
 
 ## What's real
 
@@ -260,9 +298,9 @@ Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byt
 | Offline replay | **Verified** | A fresh clone replayed every recorded model call in Docker with networking disabled. |
 | Web app | **Live** | [pointbreak-five.vercel.app](https://pointbreak-five.vercel.app) on Vercel with Supabase |
 | Crossing rate and degradation effects | **Not shown** | both coefficient intervals include zero for both models |
-| Hand check and summary check | **Not done** | the sheets are written and empty |
-| Independent answer check | **Verified** | a separate BFS solver reproduces all 80 stored answers, and validation now fails if any check fails |
-| Benchmark v1.1 | **Built** | same tasks with repaired twins: 20 of 20 in the reach band, no model runs yet |
+| Hand check and summary check | **Not done** | the hand sheet has 0 of 10 traced answers; the summary check has 30 unticked boxes |
+| Independent answer check | **Verified** | a separate solver reproduces all stored answers in v1 (80), v1.1 (80) and v1-extra (40, of which 20 pressure answers are a reachable-set bound only). Validation fails if any check fails |
+| Benchmark v1.1 | **Built** | 5 Frontier tasks replaced by repaired twins; 20 of 20 twins in the reach band. Ablation and phrasing still use v1 twins. No model runs yet |
 | Leak and pressure questions | **Built** | 40 tasks in `benchmark/v1-extra`, no model runs yet |
 | Item-response fit | **Code only** | tested, not run on real data |
 | Laya cross-check | **Run, weak** | real model, agreement 0.15 to 0.68 with the deterministic classes |
@@ -272,21 +310,21 @@ Sources: [rebuild_check](reports/rebuild_check.json) (20 of 20 tasks rebuild byt
 
 Fixed in [config.yaml](config.yaml) and hashed into every response-cache key: temperature 0, 6000 max tokens, images sent as base64 PNG at 1024 px on the long side, prompt version `v1`. The cache key also holds the model id, the provider, the system prompt, the question and the image bytes. The Anthropic request carries no `temperature` field because the model rejects it, and neither OpenRouter model lists `temperature` as supported, so temperature 0 may have no effect on live reruns. Replay from the cache is exact.
 
-Recorded spend is $0.67 for Haiku, $0.83 for Luna and $0.71 for the Codex arm, all through OpenRouter. The Anthropic API does not return a cost, so Claude shows $0 ([reports/metrics.json](reports/metrics.json)). Each model had a $2 cap in each stage.
+Recorded spend (replayed from the cache, [reports/metrics.json](reports/metrics.json)) is $0.99 for Haiku, $1.31 for Luna and $0.71 for the Codex arm, all through OpenRouter. The Anthropic API does not return a cost, so Claude shows $0 ([reports/metrics.json](reports/metrics.json)). Each model had a $2 cap in each stage.
 
 ## Limitations
 
-- One task family and two vision models. The code arm adds one Codex model and Claude only writes the failure summaries and extracts phrasing, so neither is a third vision model.
+- One task family. The headline uses two vision models. Four more vision models have search runs in section 6, with fewer points and no headline claim. The code arm adds one Codex model, and Claude only writes the failure summaries and extracts phrasing, so neither is a vision model in the comparison.
 - 168 calls per model. Intervals on the pointbreaks are wide (16 to 20 pipes), and the two models' intervals overlap.
 - Parse failures count as wrong answers: 11 of 168 for Haiku and 28 of 168 for Luna ([runs/main/*/calls.parquet](runs/main)). Every one of them hit the 6000-token cap, and 27 of Luna's 28 are empty replies ([reports/truncation.json](reports/truncation.json)). Re-asked at 16000 tokens, all 39 parse and 8 are correct; a refit with those answers moves the clean-image frontier to 60.0 [50.6, 75.8] pipes for Haiku and 54.0 [45.5, 64.4] for Luna ([reports/truncation_rerun.json](reports/truncation_rerun.json)). The headline table keeps the original run.
 - The blind baseline passed (0% for both models), so there is no sign the question leaks the answer. The pilot curves are not flat.
 - Crossing rate and degradation did not show a measurable effect, so the headline is about pipe count only.
 - Scenes above 48 pipes come from the repaired sampler and are not stable against earlier generator versions. Scenes at 48 pipes or fewer are byte-identical to the original sampler.
-- The OCR legibility check now reads each label from a cropped, upscaled image and flags 0 of 80 benchmark tasks with `tesseract` 5.5 (the old whole-image check flagged 77). It is still skipped when `tesseract` is missing, so the Docker replay is unchanged, and it catches blank, covered or blurred labels but not a label read as the wrong digit.
-- In `benchmark/v1`, 14 of the 20 twins sit outside the 20% to 80% reach band that main tasks must meet: 12 reach more than 80% of fixtures and 2 reach none. [benchmark/v1.1](benchmark/v1.1/manifest.json) picks each twin from every single-valve flip so both scenes stay in the band (20 of 20), replacing 5 Frontier tasks. The reported model results still use v1, and 20 of the v1.1 images have no model answers yet.
+- The OCR legibility check reads each label from a cropped, upscaled image and flags 0 of 80 benchmark/v1 tasks with `tesseract` 5.5.0 ([reports/ocr_check.json](reports/ocr_check.json), `scripts/ocr_audit.py`). It needs `tesseract` on the host. The Docker image does not install it, so the replay skips the check. It catches blank, covered or blurred labels, but not a label read as the wrong digit.
+- In `benchmark/v1`, 14 of the 20 twins sit outside the 20% to 80% reach band that main tasks must meet: 12 reach more than 80% of fixtures and 2 reach none. [benchmark/v1.1](benchmark/v1.1/manifest.json) picks each twin from every single-valve flip so both scenes stay in the band (20 of 20), replacing 5 Frontier tasks. The reported model results still use v1, and 20 of the v1.1 images have no model answers yet. The ablation and phrasing tests also use v1 twins, and some of those fall outside the band.
 - The hand check and the summary check are human steps that are not done yet.
 - The leak-isolation and lowest-pressure question types now have their own set, [benchmark/v1-extra](benchmark/v1-extra/manifest.json) (20 tasks each), tiered by Luna's reachability fit as a stand-in, so how hard they really are is not measured. The item-response fit (`search/irt.py`) was not run on real data. The MCP server tests that start a client need `uv sync --extra mcp`, and the pressure module needs `uv sync --extra hydraulics`. The Laya cross-check ran on the real model ([reports/laya_checks.json](reports/laya_checks.json)): its agreement with the deterministic failure classes is 0.15 to 0.68 and only 30.5% of its confident answers are right, so it is a weak side signal and no finding rests on it.
-- The `circuit` family (`families/circuit`, `config.circuit.yaml`) is built and tested but has no full model run, and the attribution, mutation, phrasing and ablation stages are still pipenet-only.
+- The `circuit` family (`families/circuit`, `config.circuit.yaml`) is built and tested but has no full model run. It has its own paths: `runs/circuit`, `benchmark/circuit-v1` and `reports/pilot.circuit.json`. The attribution, mutation, phrasing and ablation stages are still pipenet-only.
 - The failure classifier cannot separate crossing-as-joint from other errors ([#92](https://github.com/Dijo-404/pointbreak/issues/92)).
 
 ## Run in Docker
@@ -311,6 +349,8 @@ git clone https://github.com/Dijo-404/pointbreak.git && cd pointbreak
 uv sync
 POINTBREAK_MODE=replay make all     # replays from cache/responses.db and rewrites reports/
 ```
+
+`make all` does not run the reliability envelope for the extra models. Run it with `uv run python -m pointbreak.report.envelope --run extra --config config.extra.yaml`. Set `POINTBREAK_MODE=replay` for any command that could call a model.
 
 <details>
 <summary>Lint and test (no keys needed)</summary>

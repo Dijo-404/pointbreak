@@ -24,13 +24,18 @@ Every command takes `--config` (default `config.yaml`). Commands that call a mod
 | `mutation` | `checks.mutation.run_mutation`, exits 1 when a mutant survives |
 | `metrics` | `checks.metrics.run_metrics` |
 | `laya` | `attribution.laya.run_laya` (optional, not part of `make all`) |
-| `handcheck` | `checks.handcheck.handcheck_sheet`, written to `reports/hand_check.md` |
+| `handcheck` | `checks.handcheck.handcheck_sheet`, written to `reports/hand_check.md` (no answer column) and the key to `reports/hand_check_key.json` |
+| `handcheck-score` | `checks.handcheck.score`: scores a filled sheet against the key and prints `scored`, `matches`, `match_rate` and `unscored` as JSON to stdout. Writes no file |
 | `ablation` | `ablation.run.run_ablation` |
 | `phrasing crawl\|extract\|run` | `phrasing.crawl.crawl`, `phrasing.extract.extract_patterns`, `phrasing.run.run_phrasing` |
 | `interaction`, `irt` | `search.interact.run`, `search.irt.run` |
 | `demo` | `demo.script.render_script`, `demo.narrate.narrate`, `demo.mux.mux` |
 
-`make all` runs `generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report`. `evidence` writes the pytest log to `reports/test_log.txt`. `validate` follows `emit` because the answer check reads the written benchmark, and it needs run data for the blind baseline and calibration checks. `handcheck` is manual and not part of `make all`.
+Four report modules run with `python -m`, not through `pointbreak`: `pointbreak.report.envelope` (`--run`, `--config`; for the extra models use `--run extra --config config.extra.yaml`), `pointbreak.report.forms`, `pointbreak.report.compare`, and `pointbreak.search.interact` (the `interaction` command).
+
+`scripts/sweeps.py` and `scripts/truncation_rerun.py` read `POINTBREAK_MODE` and default to `replay`. `scripts/shared_holdout.py` takes `--points` (default 100) and reads the same variable.
+
+`make all` runs `generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing truncation sweeps interaction envelope emit-v11-verify metrics forms compare evidence report`. `emit-extra`, `ocr` and the shared-holdout script are not in it. `evidence` writes the pytest log to `reports/test_log.txt`. `validate` follows `emit` because the answer check reads the written benchmark, and it needs run data for the blind baseline and calibration checks. `handcheck` is manual and not part of `make all`.
 
 ## Already implemented
 
@@ -169,7 +174,7 @@ A twin adds `"twin_of": "<task_id>"` and `"flip": "V2"`, and `emit.types.Entry.f
 
 ## fits.json
 
-`runs/<run>/<alias>/fits.json`. Coefficient order is `[const, n_pipes, crossing_rate, degradation]` on unit-cube inputs. The fit uses every row with `phase` not equal to `holdout`.
+`runs/<run>/<alias>/fits.json`. Coefficient order is `[const, n_pipes, crossing_rate, degradation]` on unit-cube inputs. The fit uses every row with `phase` not equal to `holdout`. `fit_path` is `wald` or `penalised` (from `fit_logit_path`). It records which path produced the fit and does not change the coefficients.
 
 ```json
 {
@@ -205,7 +210,7 @@ benchmark/v1/
   rl_export.jsonl
 ```
 
-`manifest.json` holds `global_seed`, `git_commit`, `config_sha256`, `python`, `packages` (name to version), `models` (alias to `id`, `coef`, `pointbreaks`) and `files` (relative path to SHA-256). `emit.load.load_benchmark` recomputes each answer from the stored scene and raises on any mismatch.
+`manifest.json` holds `global_seed`, `git_commit` (from the `GIT_COMMIT` environment variable, else `git rev-parse HEAD`, else `unknown` with a warning, in `emit.write._git_commit`), `config_sha256`, `python`, `packages` (name to version), `models` (alias to `id`, `coef`, `pointbreaks`) and `files` (relative path to SHA-256). `emit.load.load_benchmark` recomputes each answer from the stored scene and raises on any mismatch.
 
 ## Reports
 
@@ -213,7 +218,7 @@ All under `reports/`, written as JSON with the determinism rules above.
 
 | File | Writer | Shape |
 | --- | --- | --- |
-| `answer_check.json` | `checks.answer` | `{ok, checked, mismatches: [task_id]}` |
+| `answer_check.json` | `checks.answer` | `{ok, checked, mismatches: [task_id], versions: {version: {ok, checked, mismatches, independent: {ok, checked, mismatches}}}}`. `versions` holds `v1`, `v1.1` and `v1-extra`. A solver or family error counts as a mismatch. `independent` lists `partial` ids where only the reachable-set bound is checked |
 | `rebuild_check.json` | `checks.rebuild` | `{ok, n, tasks: [{task_id, image_sha256, json_sha256, match}]}` |
 | `blind_baseline.json` | `checks.blind` | `{alias: {n, accuracy, flagged}}` |
 | `calibration.json` | `checks.calibration` | `{alias: {n, brier, bins}}`, from the holdout rows and `fits.json`; `bins` follow `stats.reliability_bins` |
@@ -225,11 +230,17 @@ All under `reports/`, written as JSON with the determinism rules above.
 | `phrasing.json` | `phrasing.run` | `{alias: {formal, casual, gap, ci95, p_value, per_template}}` |
 | `interaction.json` | `search.interact` | `{alias: {lr_stat, p_value, keep}}` |
 | `irt.json` | `search.irt` | `{task_id: difficulty}` |
-| `hand_check.md` | `checks.handcheck` | table of tasks for a teammate to fill |
-| `mutation.json` | `checks.mutation` | `{ok, killed, total, mutants: [{name, killed, detected_by}]}` |
+| `hand_check.md` | `checks.handcheck` | table of tasks for a teammate to fill: task id, tier, image path, traced answer, match, notes. It has no answer column |
+| `hand_check_key.json` | `checks.handcheck` | `{task_id: [fixture ids]}`. The stored answers for the sheet. Read by `handcheck-score` only |
+| `mutation.json` | `checks.mutation` | `{ok, killed, total, mutants: [{name, category, killed, detected_by}]}` |
 | `metrics.json` | `checks.metrics` | `{alias: {calls, cached_calls, prompt_tokens, completion_tokens, usd, parse_fail}}` from the response cache and `calls.parquet` |
 | `laya_checks.json` | `attribution.laya` | `{model: {id, revision}, checks: [{kind, task_id, answer, probability}], agreement, calibration}` |
-| `summary_check.md` | `attribution.summarize` | checklist for the teammate who checks the Claude summaries |
+| `summary_check.md` | `attribution.summarize` | checklist for the teammate who checks the Claude summaries: one box per task id, 10 per failure class |
+| `reliability_envelope.json` | `report.envelope` | `{disclaimer, method, escalation_note, risk_coverage_note, runs: {run: {alias: {settings: [{at, targets}]}}}}`. Each target is keyed `"0.5"`, `"0.75"` or `"0.9"` and holds `natural`, `natural_ci95` and `flags` (`below_range` or `above_range`). Values outside 8 to 80 pipes are clipped and flagged |
+| `model_forms.json` | `report.forms` | `{method, verdict, models: {alias: {run, n_train, n_heldout, forms: {additive, interaction, spline}, lr_interaction_in_sample, paired_brier_vs_additive, differs, verdict}}}`. `forms` holds held-out Brier and log loss per form |
+| `comparison.json` | `report.compare` | `{notes, rows: [{alias, family, provider, pinned_id, config, run, primary_pointbreak, shared_holdout, envelope, cache, calls_on_disk, parse_fail_rate, partial}]}`, one row per alias |
+| `ocr_check.json` | `scripts/ocr_audit.py` | `{benchmark, checked, flagged, labels, tesseract}`. `labels` lists flagged labels. It needs `tesseract` on the host |
+| `spend.json` | no command writes it | `{aliases, cache_usd_live_calls_this_task, usage_before, usage_after, usage_delta_account_usd, stop_rule_usd, pre_existing_not_in_this_task, replay_proof}`. Account usage comes from the OpenRouter key endpoint, and cache cost from `cache/responses.db` |
 | `test_log.txt` | `make evidence` | pytest output |
 
 ## Shared files and output ownership
@@ -255,7 +266,7 @@ The default run id is `main`. Run directories hold no timestamps.
 
 ## README markers
 
-`report.tables.fill_readme` rewrites the text between `<!-- table:NAME -->` and `<!-- /table:NAME -->`. The names are `pointbreaks`, `pilot`, `ablation`, `attribution`, `phrasing`, `validators` and `tasks`. A block whose source file is missing is left untouched.
+`report.tables.fill_readme` rewrites the text between `<!-- table:NAME -->` and `<!-- /table:NAME -->`. The names are `pointbreaks`, `envelope`, `comparison`, `forms`, `pilot`, `ablation`, `attribution`, `phrasing`, `validators` and `tasks`. A block whose source file is missing is left untouched. `pointbreak report` also rewrites the figures in `runs/<run>/figures/`. To refresh only the tables, call `fill_readme` directly. The `envelope` block reads the `main` run only.
 
 ## Empty image
 

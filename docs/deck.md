@@ -76,7 +76,7 @@ Notes: Every model and AI tool is declared, including the Claude Code agents tha
 
 ## 9. Estimated cost
 
-- Recorded spend: Haiku $0.67, Luna $0.83, Codex $0.71 ([reports/metrics.json](../reports/metrics.json)).
+- Recorded spend: Haiku $0.99, Luna $1.31, Codex $0.71 ([reports/metrics.json](../reports/metrics.json)).
 - 168 calls per model for the search, 30 per ablation arm.
 - Replay from the cache costs nothing.
 
