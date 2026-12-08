@@ -16,7 +16,7 @@ import type { ReviewRow, RunSummary, Tier } from "@/lib/types";
 const tierLabel: Record<Tier, string> = { easy: "Easy", frontier: "Frontier", beyond: "Beyond" };
 const tierOrder: Tier[] = ["easy", "frontier", "beyond"];
 
-export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunSummary }) {
+export function RunResults({ rows, summary, shared = false }: { rows: ReviewRow[]; summary: RunSummary; shared?: boolean }) {
   const [tier, setTier] = useState<"all" | Tier>("all");
   const [outcome, setOutcome] = useState<"all" | "right" | "wrong">("all");
   const [twin, setTwin] = useState<"all" | "twins" | "other">("all");
@@ -204,7 +204,11 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
 
         <p className="text-xs text-mute">
           Showing {filtered.length} of {rows.length} tasks.
-          {filtered.length > 0 ? " Select a row to review the image, both answers and the model’s reply." : null}
+          {filtered.length > 0
+            ? shared
+              ? " Select a row to review the image and both answers. The owner keeps model replies private."
+              : " Select a row to review the image, both answers and the model’s reply."
+            : null}
         </p>
         <p className="text-xs text-mute lg:hidden">Scroll sideways to see every column.</p>
 
@@ -290,7 +294,7 @@ export function RunResults({ rows, summary }: { rows: ReviewRow[]; summary: RunS
         </div>
       </section>
 
-      <ReviewDialog row={open} rows={rows} onClose={() => setOpenId(null)} onOpen={setOpenId} />
+      <ReviewDialog row={open} rows={rows} shared={shared} onClose={() => setOpenId(null)} onOpen={setOpenId} />
     </div>
   );
 }

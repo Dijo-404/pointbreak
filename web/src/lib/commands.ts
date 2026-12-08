@@ -75,6 +75,7 @@ export function buildCommands(signedIn: boolean): Command[] {
     { id: "benchmark", group: "Go to", label: "Benchmark", href: "/benchmark" },
     { id: "handcheck", group: "Go to", label: "Hand check", href: "/handcheck", keywords: "trace audit blind key" },
     { id: "leaderboard", group: "Go to", label: "Leaderboard", href: "/leaderboard", keywords: "ranking public runs" },
+    { id: "community", group: "Go to", label: "Community runs", href: "/community", keywords: "public published user runs results" },
     { id: "docs", group: "Go to", label: "Docs", href: "/docs" },
     ...account,
     ...RESULTS.map((s) => ({ id: `results-${s.id}`, group: "Results", label: s.label, href: `/results#${s.id}`, keywords: s.keywords })),

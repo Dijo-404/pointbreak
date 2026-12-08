@@ -4,6 +4,7 @@ const pub: NavItem[] = [
   { href: "/results", label: "Results" },
   { href: "/benchmark", label: "Benchmark" },
   { href: "/leaderboard", label: "Leaderboard" },
+  { href: "/community", label: "Community" },
   { href: "/docs", label: "Docs" },
 ];
 

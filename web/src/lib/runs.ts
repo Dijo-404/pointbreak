@@ -45,8 +45,8 @@ export async function tally(
 }
 
 // Rows exist only for finished tasks, so answers are joined only for finished work.
-export async function getReviewRows(runId: string): Promise<ReviewRow[]> {
-  const supabase = await createClient();
+export async function getReviewRows(runId: string, client?: SupabaseClient): Promise<ReviewRow[]> {
+  const supabase = client ?? (await createClient());
   const { data, error } = await supabase
     .from("run_results")
     .select("*")

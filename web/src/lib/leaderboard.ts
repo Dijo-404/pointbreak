@@ -5,6 +5,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import type { Interval, RunScope, Tier } from "@/lib/types";
 
 export interface BoardRun {
+  id: string;
   name: string;
   modelId: string;
   scope: RunScope;
@@ -50,6 +51,7 @@ export async function getBoard(sort: "overall" | "frontier"): Promise<BoardRun[]
     const k = rows.reduce((s, r) => s + r.k, 0);
     const { name, model_id, scope, finished_at } = rows[0];
     return {
+      id: rows[0].run_id,
       name,
       modelId: model_id,
       scope,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink, Eyebrow, Fig, Frame, PageHeader, Stat } from "@/components/ui";
 import { RunStatusBadge } from "@/components/app/StatusBadge";
+import { PublishToggle } from "@/components/app/Publish";
 import { Grow, Stagger } from "@/components/app/Enter";
 import { Reel } from "@/components/ui/Reel";
 import { formatDate, formatPct, formatUsd, scopeLabel } from "@/components/app/format";
@@ -33,7 +34,7 @@ export default async function RunsPage() {
     <>
       <PageHeader
         title="Runs"
-        lead="Each run asks one model the same pipe-network questions and scores its answers."
+        lead="Each run asks one model the same pipe-network questions and scores its answers. Publish a finished run to share it on the community page."
         actions={<ButtonLink href="/app/runs/new">New run</ButtonLink>}
       />
 
@@ -99,13 +100,14 @@ export default async function RunsPage() {
                   <p className="tabnum text-xs text-mute">
                     Accuracy {acc == null ? "—" : formatPct(acc)}, spent {formatUsd(run.spent_usd)}, {formatDate(run.created_at)}
                   </p>
+                  {run.status === "done" ? <PublishToggle runId={run.id} initial={run.public} name={run.name} /> : null}
                 </li>
               );
             })}
           </Stagger>
 
           <div className="hidden overflow-x-auto rounded-xl border border-line bg-card sm:block">
-            <table className="w-full text-left text-sm lg:min-w-[720px]">
+            <table className="w-full text-left text-sm lg:min-w-[860px]">
               <thead className="border-b border-line">
                 <tr>
                   <th scope="col" className="eyebrow px-4 py-3 font-normal">Name</th>
@@ -115,6 +117,7 @@ export default async function RunsPage() {
                   <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Accuracy</th>
                   <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Spent</th>
                   <th scope="col" className="eyebrow px-4 py-3 font-normal">Date</th>
+                  <th scope="col" className="eyebrow px-4 py-3 font-normal">Public</th>
                 </tr>
               </thead>
               <Stagger as="tbody">
@@ -156,6 +159,13 @@ export default async function RunsPage() {
                       </td>
                       <td className="tabnum px-4 py-3 text-right">{formatUsd(run.spent_usd)}</td>
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-mute">{formatDate(run.created_at)}</td>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        {run.status === "done" ? (
+                          <PublishToggle runId={run.id} initial={run.public} name={run.name} />
+                        ) : (
+                          <span className="text-xs text-mute">After it finishes</span>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}

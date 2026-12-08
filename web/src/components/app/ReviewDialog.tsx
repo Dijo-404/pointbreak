@@ -13,9 +13,10 @@ type Props = {
   rows: ReviewRow[];
   onClose: () => void;
   onOpen: (taskId: string) => void;
+  shared?: boolean;
 };
 
-export function ReviewDialog({ row, rows, onClose, onOpen }: Props) {
+export function ReviewDialog({ row, rows, onClose, onOpen, shared = false }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const motion = useRef<{ pause: () => unknown } | undefined>(undefined);
   const [kept, setKept] = useState(row);
@@ -90,7 +91,7 @@ export function ReviewDialog({ row, rows, onClose, onOpen }: Props) {
       aria-labelledby="review-title"
       className="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[90vh] overflow-auto overscroll-contain rounded-xl border border-line bg-card p-0 text-ink backdrop:bg-paper/70 backdrop:transition-opacity backdrop:duration-[240ms] starting:open:backdrop:opacity-0 data-[closing]:backdrop:opacity-0"
     >
-      {body ? <ReviewBody row={body} rows={rows} onOpen={onOpen} onClose={onClose} /> : null}
+      {body ? <ReviewBody row={body} rows={rows} onOpen={onOpen} onClose={onClose} shared={shared} /> : null}
     </dialog>
   );
 }
@@ -100,11 +101,13 @@ function ReviewBody({
   rows,
   onOpen,
   onClose,
+  shared,
 }: {
   row: ReviewRow;
   rows: ReviewRow[];
   onOpen: (taskId: string) => void;
   onClose: () => void;
+  shared: boolean;
 }) {
   const parsed = row.parsed ?? [];
   const missed = row.answer.filter((item) => !parsed.includes(item));
@@ -172,6 +175,9 @@ function ReviewBody({
         </div>
       </div>
 
+      {shared ? (
+        <p className="text-sm text-mute">The owner keeps model replies private. Only the parsed answer is public.</p>
+      ) : (
       <div>
         <h3 className="text-sm font-medium">
           Model output <span className="font-normal text-mute">(model-written, unedited)</span>
@@ -184,6 +190,7 @@ function ReviewBody({
           {row.response ?? "No reply stored."}
         </pre>
       </div>
+      )}
 
       <dl className="tabnum grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
         <div>

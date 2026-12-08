@@ -121,7 +121,7 @@ export default async function LeaderboardPage({
           </div>
 
           {board.length === 0 ? (
-            <Notice>No public runs yet. Finish a run and choose Make public on its page.</Notice>
+            <Notice>No public runs yet. Finish a run and choose Publish on its page.</Notice>
           ) : (
             <div className="overflow-x-auto rounded-xl border border-line bg-card">
               <table className="w-full min-w-[860px] text-left text-sm">
@@ -139,10 +139,15 @@ export default async function LeaderboardPage({
                 </thead>
                 <tbody>
                   {board.map((run, i) => (
-                    <tr key={i} className="border-b border-line last:border-0 align-top">
+                    <tr key={run.id} className="border-b border-line last:border-0 align-top">
                       <td className="tabnum px-4 py-3 text-mute">{i + 1}</td>
                       <td className="max-w-[280px] px-4 py-3">
-                        <span className="wrap-anywhere block font-medium">{run.name}</span>
+                        <Link
+                          href={`/community/${run.id}`}
+                          className="wrap-anywhere block font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                        >
+                          {run.name}
+                        </Link>
                         <span className="wrap-anywhere block font-mono text-xs text-mute">{run.modelId}</span>
                         <span className="block text-xs text-mute">{scopeLabel(run.scope)}</span>
                       </td>
