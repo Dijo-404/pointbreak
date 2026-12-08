@@ -1,0 +1,264 @@
+{
+  "answer": [
+    "F3"
+  ],
+  "family": "pipenet",
+  "image_sha256": "a9f0ca4b336071098b38b5e7270daccd5fd7665096e7aa346054ce4af3369fba",
+  "index": 9032,
+  "p_hat": {
+    "haiku": 0.9287733972225933,
+    "luna": 0.9036323485835067
+  },
+  "params": {
+    "crossing_rate": 0.4406199837103486,
+    "degradation": 0.23590373154729605,
+    "n_pipes": 16
+  },
+  "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+  "question_type": "pressure",
+  "scene": {
+    "edges": [
+      [
+        "n0",
+        "n5"
+      ],
+      [
+        "n1",
+        "n2"
+      ],
+      [
+        "n1",
+        "n6"
+      ],
+      [
+        "n10",
+        "n6"
+      ],
+      [
+        "n11",
+        "n14"
+      ],
+      [
+        "n11",
+        "n7"
+      ],
+      [
+        "n12",
+        "n8"
+      ],
+      [
+        "n13",
+        "n16"
+      ],
+      [
+        "n13",
+        "n9"
+      ],
+      [
+        "n14",
+        "n15"
+      ],
+      [
+        "n15",
+        "n16"
+      ],
+      [
+        "n2",
+        "n3"
+      ],
+      [
+        "n3",
+        "n4"
+      ],
+      [
+        "n5",
+        "n6"
+      ],
+      [
+        "n6",
+        "n7"
+      ],
+      [
+        "n7",
+        "n8"
+      ]
+    ],
+    "fixtures": {
+      "F1": "n10",
+      "F2": "n0",
+      "F3": "n12",
+      "F4": "n4"
+    },
+    "grid": [
+      5,
+      4
+    ],
+    "names": {},
+    "nodes": {
+      "n0": [
+        0,
+        0
+      ],
+      "n1": [
+        1,
+        0
+      ],
+      "n10": [
+        1,
+        2
+      ],
+      "n11": [
+        2,
+        2
+      ],
+      "n12": [
+        3,
+        2
+      ],
+      "n13": [
+        4,
+        2
+      ],
+      "n14": [
+        2,
+        3
+      ],
+      "n15": [
+        3,
+        3
+      ],
+      "n16": [
+        4,
+        3
+      ],
+      "n2": [
+        2,
+        0
+      ],
+      "n3": [
+        3,
+        0
+      ],
+      "n4": [
+        4,
+        0
+      ],
+      "n5": [
+        0,
+        1
+      ],
+      "n6": [
+        1,
+        1
+      ],
+      "n7": [
+        2,
+        1
+      ],
+      "n8": [
+        3,
+        1
+      ],
+      "n9": [
+        4,
+        1
+      ]
+    },
+    "overpasses": [
+      {
+        "crosses": [
+          [
+            "n7",
+            "n8"
+          ]
+        ],
+        "from": "n14",
+        "to": "n3"
+      },
+      {
+        "crosses": [
+          [
+            "n6",
+            "n7"
+          ]
+        ],
+        "from": "n10",
+        "to": "n2"
+      },
+      {
+        "crosses": [
+          [
+            "n12",
+            "n8"
+          ]
+        ],
+        "from": "n14",
+        "to": "n4"
+      },
+      {
+        "crosses": [
+          [
+            "n7",
+            "n8"
+          ]
+        ],
+        "from": "n11",
+        "to": "n3"
+      }
+    ],
+    "source": "n9",
+    "style": {
+      "closed_share": 0.2904442726472968,
+      "font": 1,
+      "line_width": 2,
+      "tint": [
+        237,
+        235,
+        236
+      ]
+    },
+    "valves": [
+      {
+        "closed": false,
+        "edge": [
+          "n1",
+          "n2"
+        ],
+        "label": "V1"
+      },
+      {
+        "closed": true,
+        "edge": [
+          "n5",
+          "n6"
+        ],
+        "label": "V2"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n13",
+          "n16"
+        ],
+        "label": "V3"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n14",
+          "n15"
+        ],
+        "label": "V4"
+      }
+    ]
+  },
+  "seed": 1716793053275845863,
+  "task_id": "017265d8b1b98fb8",
+  "tier": "easy",
+  "tier_basis": "proxy: luna reachability fit",
+  "x": [
+    0.11419362295418978,
+    0.7343666395172477,
+    0.23590373154729605
+  ]
+}

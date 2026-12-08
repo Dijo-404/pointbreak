@@ -24,7 +24,9 @@ def classify(p_hat: float, cfg: Config) -> str | None:
     return None
 
 
-def select(cfg: Config, family: TaskFamily, coefs: dict[str, np.ndarray]) -> list[Entry]:
+def select(
+    cfg: Config, family: TaskFamily, coefs: dict[str, np.ndarray], strategy: str = "first"
+) -> list[Entry]:
     tiers = ("easy", "frontier", "beyond")
     counts = {tier: 0 for tier in tiers}
     entries: list[Entry] = []
@@ -34,7 +36,8 @@ def select(cfg: Config, family: TaskFamily, coefs: dict[str, np.ndarray]) -> lis
         for x in sobol.random(cfg.search.candidates):
             if k == MAX_CANDIDATES or all(counts[t] >= cfg.emit.per_tier for t in tiers):
                 break
-            entry = _candidate(cfg, family, coefs, tuple(float(v) for v in x), k, counts)
+            point = tuple(float(v) for v in x)
+            entry = _candidate(cfg, family, coefs, point, k, counts, strategy)
             k += 1
             if entry is not None:
                 counts[entry.tier] += 1
@@ -52,6 +55,7 @@ def _candidate(
     x: tuple[float, ...],
     k: int,
     counts: dict[str, int],
+    strategy: str,
 ) -> Entry | None:
     index = FIRST_INDEX + k
     p_hat = {
@@ -68,8 +72,12 @@ def _candidate(
         return None
     flip = None
     if tier == "frontier":
-        flip = twins.find_flip(family, x, index, cfg.global_seed)
+        band = (cfg.validators.reach_min, cfg.validators.reach_max)
+        flip = twins.find_flip(family, x, index, cfg.global_seed, strategy, band)
         if flip is None:
-            log_rejection("twin_invalid", task.task_id, "no valve changes the reachable set")
+            detail = "no valve changes the reachable set"
+            if strategy == "matched":
+                detail = "no single flip changes the answer with both reaches in band"
+            log_rejection("twin_invalid", task.task_id, detail)
             return None
     return Entry(task=task, tier=tier, x=x, index=index, p_hat=p_hat, flip=flip)

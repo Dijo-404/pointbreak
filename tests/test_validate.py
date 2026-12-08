@@ -1,16 +1,15 @@
 import shutil
 from types import SimpleNamespace
 
-import pytesseract
 import pytest
-from matplotlib import font_manager
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 from pointbreak.families.base import Task
 from pointbreak.families.pipenet import answer, render, validate
 from pointbreak.families.pipenet.prompt import FORMAL_QUESTION
 
 REAL_ILLEGIBLE = validate._illegible_labels
+REAL_DRAW = render.draw_clean
 TESSERACT = shutil.which("tesseract") is not None
 
 
@@ -111,12 +110,26 @@ def test_missing_tesseract_warns_and_skips(load_scene, monkeypatch, rejected):
     assert rejected == []
 
 
+@pytest.mark.parametrize(
+    ("label", "read", "ok"),
+    [
+        ("F11", "F11", True),
+        ("F11", "F1", True),
+        ("V5", "V", True),
+        ("F1", "", False),
+        ("F1", "7", False),
+    ],
+)
+def test_tolerant_match(label, read, ok):
+    assert validate._matches(label, read) is ok
+
+
 @pytest.mark.skipif(not TESSERACT, reason="tesseract binary not installed")
 def test_blank_render_reports_every_label(load_scene, monkeypatch, rejected):
     scene = load_scene("scene_basic")
     monkeypatch.setattr(validate, "_illegible_labels", REAL_ILLEGIBLE)
     monkeypatch.setattr(
-        render, "draw_clean", lambda scene, rng: Image.new("L", (400, 400), 255)
+        render, "draw_clean", lambda scene, rng: Image.new("L", REAL_DRAW(scene, rng).size, 255)
     )
     problems = validate.validate(make_task(scene))
     expected = [*scene["fixtures"], *(v["label"] for v in scene["valves"])]
@@ -125,20 +138,6 @@ def test_blank_render_reports_every_label(load_scene, monkeypatch, rejected):
 
 
 @pytest.mark.skipif(not TESSERACT, reason="tesseract binary not installed")
-def test_drawn_labels_pass_legibility(load_scene, monkeypatch):
-    scene = load_scene("scene_basic")
-    font = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), 40)
-
-    def draw_labels(scene, rng):
-        image = Image.new("L", (800, 600), 255)
-        draw = ImageDraw.Draw(image)
-        labels = [*scene["fixtures"], *(v["label"] for v in scene["valves"])]
-        for i, label in enumerate(labels):
-            draw.text((80 + 360 * (i % 2), 60 + 180 * (i // 2)), label, fill=0, font=font)
-        return image
-
-    monkeypatch.setattr(validate, "_illegible_labels", REAL_ILLEGIBLE)
-    monkeypatch.setattr(render, "draw_clean", draw_labels)
-    problems = validate.validate(make_task(scene))
-    image = draw_labels(scene, None)
-    assert problems == [], pytesseract.image_to_string(image, config="--psm 11")
+@pytest.mark.parametrize("name", ["scene_basic", "scene_overpass"])
+def test_drawn_labels_pass_legibility(load_scene, name):
+    assert REAL_ILLEGIBLE(load_scene(name), 7) == []

@@ -1,0 +1,232 @@
+{
+  "checks": {
+    "answer_mismatches": [],
+    "answers_checked": 40,
+    "ok": true,
+    "rebuild_mismatches": [],
+    "rebuilt": 40
+  },
+  "config_sha256": "2b88cadddcc62e9fea8ce72ed307faf8420c2179771912c47b86ba68f5ed6e10",
+  "counts": {
+    "beyond": 6,
+    "easy": 7,
+    "frontier": 7
+  },
+  "files": {
+    "beyond/172e69c476d04f44/image.png": "77fc478040721b666990f5feaf06ee7027060bd5291f5b00d963fc99aa97dd84",
+    "beyond/172e69c476d04f44/task.json": "fba31646221b35cc44c21db434b2f1b6bc7461ea05449087685bf8df6f34ee64",
+    "beyond/4acc1eb91f6f731e/image.png": "535627ecee7baac50d8d3b25606c7fdad05b54f8ba83d8c65e0acc3173ce7871",
+    "beyond/4acc1eb91f6f731e/task.json": "8935837c3a5065c750f14998e65b41329c8bdc452aaec5eb1505472fd6a16da2",
+    "beyond/62b25d09128b2c49/image.png": "1fccb10526b51bc717912e69f592bbb80fee31ebfd7940173e32a6e125fe2701",
+    "beyond/62b25d09128b2c49/task.json": "b7dbae68c53f5d487354a31a35cb912a5632d08e9a3d148229bc1d85444ef171",
+    "beyond/6542f83e79b8438c/image.png": "97cdca97072d5d9a36d016e1af469224fe535b2d554b109f57be66427f08c026",
+    "beyond/6542f83e79b8438c/task.json": "7025525ed6fe47749d9f70a68a4babc13109cdc0adc4a4ee9222de7cade512a6",
+    "beyond/6e4503e6b35c1114/image.png": "69667bd9842313a660c6891edec0f2ed0b638b8502dedf73165e91b97c5f7f1f",
+    "beyond/6e4503e6b35c1114/task.json": "5c4723eb297ffc63ff620f7835bb1ca5d016238639e85db5ca912ad6f477e9ba",
+    "beyond/961358679780f727/image.png": "6b216695ecf26a0ae6010251793d45d3b9bce351e21faaf8f1488125a9457885",
+    "beyond/961358679780f727/task.json": "cac56534a3598a6a9874ec81e9128b4c80230bac870528ed45b6153a25614c5f",
+    "beyond/98cbb3af17775b47/image.png": "82b0206634961c7f3c85c071dc851c40868bfd1368bd0e7cfa93bc18f94ebfd9",
+    "beyond/98cbb3af17775b47/task.json": "6e59f5ca24201d8245a328001ac4850101b4addc4938687c7a082bf2d4a3433b",
+    "beyond/acd547459a6365c4/image.png": "7d589379fb8334e36c7aa036fc583d636be0c16328ebb5c1f7e428cc3c0a66d8",
+    "beyond/acd547459a6365c4/task.json": "b99d2f98ea9c30d8c0d041c8444875f8731caf0afed00250df6336b9b9f1bf42",
+    "beyond/b34e2150d21a1b18/image.png": "55b6bdea9b63cdb3085e17cdd85458cb442d4533bb31c34cbb8991bb75fc7668",
+    "beyond/b34e2150d21a1b18/task.json": "4af466333f36d295dd28efd3adc56d3434f2644b998c534668917bb0c792d9f9",
+    "beyond/bc6191e4b17119a3/image.png": "88d462f4e6f15f9020f32a39085907aaa3f84618e23ee512c84be8ce8a9740a8",
+    "beyond/bc6191e4b17119a3/task.json": "266dc087a8f4e77db9b5044e5a8fea5a7625bc183b45348a34d319551019a7f7",
+    "beyond/cdadccb0615a9080/image.png": "e99943fe4c06574c40c32453637179e5b9d9806ce1a1e712dcf45b9e61a66128",
+    "beyond/cdadccb0615a9080/task.json": "5ca4fcabe28ae208e8faf3d5e2826c56e1f551caa4b45cd2d225474046fac72d",
+    "beyond/f75d3832bcc0a9ce/image.png": "6f72883945cea519ba30374714b999b1f05c9a851def2d2aebd4ae4ea3bf243c",
+    "beyond/f75d3832bcc0a9ce/task.json": "b15b01a102277f52734e7e0db05a841295f8e0a40c13dbcc44882a3bb670313f",
+    "easy/017265d8b1b98fb8/image.png": "a9f0ca4b336071098b38b5e7270daccd5fd7665096e7aa346054ce4af3369fba",
+    "easy/017265d8b1b98fb8/task.json": "bec3b5d8f28483c445db3c0df55cdc70b2d1cb0ab8eb2d4e995a2a31dfeba989",
+    "easy/02cf0216ac4552c4/image.png": "eb31ab73af9d01144cb3eb7ffa604f50cfbca7608ae56006e724645f466aaafa",
+    "easy/02cf0216ac4552c4/task.json": "a392aaab1e203c04d3f47d086ea096899edddedc3c6224affffaa4da47b29695",
+    "easy/0afdfa615c9ae03c/image.png": "4d1668dc16b3872fe7ccd7ebfa01139a7eb89d6c7768e9f40abb9d35a4d10cbc",
+    "easy/0afdfa615c9ae03c/task.json": "e7867220f2eb145ea8beb6bd92b6f10a4082f4e92347280b4a83537a884f1506",
+    "easy/404777f74c7d9858/image.png": "4df1f452dea9e248e8a7db340d22db0b24ebe7639f2f8e7e060874415b0ba9ea",
+    "easy/404777f74c7d9858/task.json": "25619b3f89b36faf61be916cf0f6116c928d8d8217856caa9555d2f690a599a7",
+    "easy/428019961fa81e2f/image.png": "ad8114d6968d90a8b30a9075fb7881a7afe94043c27cb0a40931ec55cb81b8b3",
+    "easy/428019961fa81e2f/task.json": "2379ac57c8387f0723d9b10f9c1d875703c75f46c0920742622b3db8bf5d3d95",
+    "easy/42cbf99128f4d632/image.png": "51d0efd8613d393ecb10c093cde9d08aa9942267d751ce1d8b8ba53007cfde05",
+    "easy/42cbf99128f4d632/task.json": "cbb0dedee5e2fb9593ecf037e876e683006813a4515ef89eba56b9c1f325a1d8",
+    "easy/5d826a97040616c0/image.png": "4923a9c7c92776466d1675b7b785831d39a1eabd9927e5dc5b318ab363186142",
+    "easy/5d826a97040616c0/task.json": "c3cc131f8725444985fd81e36d389e07b6a6d9b8e35ea2f427a4de1f5c69c3cc",
+    "easy/64292f30380a181b/image.png": "f87bd47def75f30715f1a6d6c0aba0239d04bf64ba1a28b369a0f212dbced73d",
+    "easy/64292f30380a181b/task.json": "789df46a79a1de8c6f6476a6008a46a93cfd534f1036cfd8f42bf12c7edc1e48",
+    "easy/68a067dbd0bab946/image.png": "bf66b11cab3b9a026919f6d381770ce63a332b51d9aac7a061f59b6f4b4294da",
+    "easy/68a067dbd0bab946/task.json": "9b21de112af408f56a001e608965a749be7d7f0436431f139f24b6488106df66",
+    "easy/86b0f96fa01719f8/image.png": "2cef09d9a8e417ba80fdaf59bff77e224ceeadd0963dbc9839af8413f2583ed7",
+    "easy/86b0f96fa01719f8/task.json": "846aea8e11fc0c48d129ea5e5f20c45287a76d9f9905b6c191169ac678f311d6",
+    "easy/9f0e60d6d58cc6f8/image.png": "c6dea83404c5882f4dc3931e6924d253e4cc058a98a73a54a61c690e96fc1348",
+    "easy/9f0e60d6d58cc6f8/task.json": "9b179ddb57d01c1678f0dae61128ca6b3189e60d82110cc20f6676f243a51b0b",
+    "easy/a3b6c606cd58469c/image.png": "9708dc8b50df0919ba354077708b8e6ca0080c32a67af79046f404e1e20a8fd9",
+    "easy/a3b6c606cd58469c/task.json": "9f17c72009a28d51766dce04aa608c8320705e3f0775dfcb2819653e312b313e",
+    "easy/c87462c78006a5c5/image.png": "32511e376821d4814c8cd5c696df9541eaf00b2c2f090d3798556a04624f0892",
+    "easy/c87462c78006a5c5/task.json": "4698ed4f4ce353b9fa129de0a13d2e00b5cc55bca055c110e601f53151f62dc1",
+    "easy/fe4da7aa77e7f095/image.png": "e1597e8440f8a0dfe6118faf5edfe14831735c5315e31b13504c11b8ea247721",
+    "easy/fe4da7aa77e7f095/task.json": "60729733ca20f76e3cbf6dd41adb9a02c97f944a606555f256fa72d0d6565f99",
+    "frontier/0156e6afdf2aa37b/image.png": "88f5d7ae5acbb3b9aec6f58a36e67fbf4a5e1bbe0a618b9347e88f79949a553d",
+    "frontier/0156e6afdf2aa37b/task.json": "fc7318bc10957448a1213009729a1bb0782cea89f145705b2759fa80b73d666a",
+    "frontier/03737e9fd4668191/image.png": "db48b8e3aad8698555be046e769f7ccd99528960ddf8bc49e8bd8153c33127e3",
+    "frontier/03737e9fd4668191/task.json": "6d2dd3f45b0db31d845ca81be1da53fa292165268b6cf8a8bf824ae11bab9500",
+    "frontier/056c876f41b06c72/image.png": "3cf4225180aa7eeee4602cc0d6f0f52a18e8384b49c7d56fc6a2c2224a421273",
+    "frontier/056c876f41b06c72/task.json": "ec88ee533d6a93dbde4451e0efd58c575b01bcc6f03014351494332efe7a9521",
+    "frontier/0db09b575577b79a/image.png": "5802838220bd4c82edf61ff4ca3c109dde22d2b0637af6cfd4063a43ee0f7c7b",
+    "frontier/0db09b575577b79a/task.json": "949c255673c5707396ee96a9f16cc49ef020a661a2d84b82617979c776eba91a",
+    "frontier/31b6b918b4cc2259/image.png": "0d62f1f6f5bc21b4ca1e8b49cd971f5ae2bb5fd8924849114385f140ca7f42e0",
+    "frontier/31b6b918b4cc2259/task.json": "b867b2baa3f24f057c8867b32dc732d0b36c20087ad61235122721aed00f277b",
+    "frontier/4a9be785b78f2ec7/image.png": "2a68ddf8bf388c88dfd84cf02fa2ce3549e965a8e225f55b1c1afaa8ef0ef47b",
+    "frontier/4a9be785b78f2ec7/task.json": "2eebe5aef28bb5d692f2bb1abfa76460c21442491c2c4e182234dbda4501c5f7",
+    "frontier/53d0474fe911d12b/image.png": "b976c79a842ef0e58d27dd5479d1d61f82eac8885bf4294882996fa8003430bf",
+    "frontier/53d0474fe911d12b/task.json": "ad0866890d91c2f66fc273c22d85c45f85578f0b26af98268f3d3da53b079397",
+    "frontier/81341d3fbdbf601f/image.png": "efa7962ca68ee4d17ca79a8a1563fa765891528810c5d49cbeb9c13861a90c29",
+    "frontier/81341d3fbdbf601f/task.json": "0fd2ef6ca9df1293750d859dd9709a7c40c3d06d8f6d430a6aa537b9cfde3896",
+    "frontier/8632ecf321078fdf/image.png": "d408c6e4721448349aa0881f76386627c57c780feb890ff09b276907d1afecb0",
+    "frontier/8632ecf321078fdf/task.json": "cd7c0b2bf9440b009b78824c42181561aa2d6581d1e77172ef60b59684d80e56",
+    "frontier/92e1679f88dd48e2/image.png": "dc3b0042d8e36e45ed811dfb19f2be17ae0e18ff3a14afad35f9b5181a83275e",
+    "frontier/92e1679f88dd48e2/task.json": "02ee88733b8c6077d93c7406eb18ec36856c219791308a13efe530756c874741",
+    "frontier/c2b000db5f87ed8c/image.png": "236b1962f5aabf0c60194b2e9e7d1e25497ce633e6d20f6e29575cc22d619921",
+    "frontier/c2b000db5f87ed8c/task.json": "8e443971089fa12bee124c2edc14686d34921efd3e22224182e3b6647e60e7ce",
+    "frontier/c983786da3bb877a/image.png": "0adcd587cca95ce8b5aa88f8b8f2edfe60328e50b9755dbe19432f32561f153b",
+    "frontier/c983786da3bb877a/task.json": "ebd277005898945bb08005d62d745c4009934f9b4e6716294f7aa9dba3320e34",
+    "frontier/cfe2c7f429ae7051/image.png": "9a44e400df86a8fd9d76ef25889176f92a47a593d55be367b8ecc6f574fb728a",
+    "frontier/cfe2c7f429ae7051/task.json": "2d0cc7bbaffb1af52296709b36c51d21b9653ca06df6a619a5674ca340a29ff5",
+    "frontier/e025305149f51d93/image.png": "0712c10f1d837a982eb2e921318623c7f211dab42400532c0e57b3c366227684",
+    "frontier/e025305149f51d93/task.json": "a5ef5790171b88750ba7aed178a2b1bb8893ee2a0a43fb41f4f07c83b721c1df"
+  },
+  "git_commit": "5df170e4f85f150aecad0d259c113f0aea1f3b4f",
+  "global_seed": 20261206,
+  "models": {
+    "haiku": {
+      "coef": [
+        3.3790237292060614,
+        -4.783562112344774,
+        -0.2061281684898366,
+        -0.480701958772012
+      ],
+      "id": "anthropic/claude-haiku-5.5",
+      "pointbreaks": [
+        {
+          "at": {
+            "crossing_rate": 0.3,
+            "degradation": 0.0
+          },
+          "ci95": [
+            0.5695196184425257,
+            0.8455875020649732
+          ],
+          "dial": "n_pipes",
+          "natural": 57.30825374431807,
+          "natural_ci95": [
+            49.00541252786185,
+            68.88230014867807
+          ],
+          "status": "ok",
+          "x_star": 0.6848368575599733
+        },
+        {
+          "at": {
+            "crossing_rate": 0.3,
+            "degradation": 1.0
+          },
+          "ci95": [
+            0.4541351130266913,
+            0.714372888486267
+          ],
+          "dial": "n_pipes",
+          "natural": 50.072946619891574,
+          "natural_ci95": [
+            40.69772813792177,
+            59.43484797101122
+          ],
+          "status": "ok",
+          "x_star": 0.5843464808318274
+        }
+      ]
+    },
+    "luna": {
+      "coef": [
+        3.6492229064974517,
+        -5.530933545866677,
+        -0.7666847628321656,
+        -0.9170937982396387
+      ],
+      "id": "openai/gpt-6-luna",
+      "pointbreaks": [
+        {
+          "at": {
+            "crossing_rate": 0.3,
+            "degradation": 0.0
+          },
+          "ci95": [
+            0.4765747254169273,
+            0.7111044131993163
+          ],
+          "dial": "n_pipes",
+          "natural": 50.51423305954988,
+          "natural_ci95": [
+            42.313380230018765,
+            59.19951775035077
+          ],
+          "status": "ok",
+          "x_star": 0.590475459160415
+        },
+        {
+          "at": {
+            "crossing_rate": 0.3,
+            "degradation": 1.0
+          },
+          "ci95": [
+            0.32068493210977755,
+            0.5438428428550061
+          ],
+          "dial": "n_pipes",
+          "natural": 38.5757866968017,
+          "natural_ci95": [
+            31.089315111903986,
+            47.156684685560435
+          ],
+          "status": "ok",
+          "x_star": 0.4246637041222458
+        }
+      ]
+    }
+  },
+  "packages": {
+    "matplotlib": "3.11.2",
+    "networkx": "3.6.1",
+    "numpy": "2.4.6",
+    "opencv-python-headless": "5.1.0.95",
+    "pandas": "3.1.2",
+    "pillow": "13.0.0",
+    "pyarrow": "26.0.1",
+    "pydantic": "2.14.4",
+    "scipy": "1.17.1",
+    "statsmodels": "0.15.0"
+  },
+  "python": "3.11.18",
+  "question_types": {
+    "leak": {
+      "first_index": 8000,
+      "template": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds {fixture}? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`."
+    },
+    "pressure": {
+      "first_index": 9000,
+      "template": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`."
+    }
+  },
+  "rejected": {
+    "leak": {
+      "N open valves exceeds the brute-force cap N": 1,
+      "no fixture pipe has a unique smallest isolating valve set": 19,
+      "no reachable fixture has a single pipe": 1
+    },
+    "pressure": {
+      "low_pressure": 5,
+      "pressure_tie": 15,
+      "single_wet_fixture": 3
+    }
+  },
+  "tier_basis": "proxy: luna reachability fit",
+  "tier_note": "tiers are the reachability fit's p_hat at the same dial settings, thresholds as in v1; no model was run on leak or pressure questions, so they are not calibrated"
+}

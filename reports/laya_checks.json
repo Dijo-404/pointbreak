@@ -1,0 +1,3994 @@
+{
+  "agreement": {
+    "crossing_as_joint": 0.680327868852459,
+    "label_error": 0.5081967213114754,
+    "valve_ignored": 0.14754098360655737,
+    "valve_misread": 0.5081967213114754
+  },
+  "calibration": {
+    "accuracy": 0.305,
+    "caveat": "Laya's probabilities are not calibrated (model authors). Agreement with the deterministic classes is an auxiliary check, not validation by Laya.",
+    "id": "convaiinnovations/laya",
+    "n": 200,
+    "revision": "ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5"
+  },
+  "checks": [
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.6155,
+      "task_id": "02d1a8b50128392d"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.667,
+      "task_id": "02d1a8b50128392d"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.6521,
+      "task_id": "02d1a8b50128392d"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7041,
+      "task_id": "02d1a8b50128392d"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.6871,
+      "task_id": "0918396e70a9fad2"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.5946,
+      "task_id": "0918396e70a9fad2"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.5319,
+      "task_id": "0918396e70a9fad2"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.6234,
+      "task_id": "0918396e70a9fad2"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.7836,
+      "task_id": "0ce54c745abb9824"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.7221,
+      "task_id": "0ce54c745abb9824"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.7722,
+      "task_id": "0ce54c745abb9824"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.563,
+      "task_id": "0ce54c745abb9824"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.6527000000000001,
+      "task_id": "0de591bf0de9f831"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7982,
+      "task_id": "0de591bf0de9f831"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.513,
+      "task_id": "0de591bf0de9f831"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6553,
+      "task_id": "0de591bf0de9f831"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.767,
+      "task_id": "112848b0ec160270"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.6057,
+      "task_id": "112848b0ec160270"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.546,
+      "task_id": "112848b0ec160270"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6181,
+      "task_id": "112848b0ec160270"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.5127,
+      "task_id": "11801ad76a1e042b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.8361,
+      "task_id": "11801ad76a1e042b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.7458,
+      "task_id": "11801ad76a1e042b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.7618,
+      "task_id": "11801ad76a1e042b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.6365000000000001,
+      "task_id": "11c9154fbf48fbb5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.9419,
+      "task_id": "11c9154fbf48fbb5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.8465,
+      "task_id": "11c9154fbf48fbb5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.7717,
+      "task_id": "11c9154fbf48fbb5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.7479,
+      "task_id": "12af8856ca9367ea"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.803,
+      "task_id": "12af8856ca9367ea"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5903,
+      "task_id": "12af8856ca9367ea"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.5392,
+      "task_id": "12af8856ca9367ea"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8571,
+      "task_id": "1522789446833513"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9432,
+      "task_id": "1522789446833513"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9894,
+      "task_id": "1522789446833513"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9567,
+      "task_id": "1522789446833513"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.7712,
+      "task_id": "1a4b18ccd098de09"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.653,
+      "task_id": "1a4b18ccd098de09"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.6291,
+      "task_id": "1a4b18ccd098de09"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.5548,
+      "task_id": "1a4b18ccd098de09"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.7102999999999999,
+      "task_id": "1e7f9560ce2689b4"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.6351,
+      "task_id": "1e7f9560ce2689b4"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5459,
+      "task_id": "1e7f9560ce2689b4"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6007,
+      "task_id": "1e7f9560ce2689b4"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.9207,
+      "task_id": "1ed6484490f09afb"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.9039,
+      "task_id": "1ed6484490f09afb"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.6244000000000001,
+      "task_id": "1ed6484490f09afb"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.8544,
+      "task_id": "1ed6484490f09afb"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8768,
+      "task_id": "2acac150cf98d7c8"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9716,
+      "task_id": "2acac150cf98d7c8"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.894,
+      "task_id": "2acac150cf98d7c8"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7098,
+      "task_id": "2acac150cf98d7c8"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.5631999999999999,
+      "task_id": "2d295fb1f838a2db"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8663,
+      "task_id": "2d295fb1f838a2db"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5501,
+      "task_id": "2d295fb1f838a2db"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8411,
+      "task_id": "2d295fb1f838a2db"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.5261,
+      "task_id": "2d649b3525f456ba"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7755,
+      "task_id": "2d649b3525f456ba"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5541,
+      "task_id": "2d649b3525f456ba"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.5566,
+      "task_id": "2d649b3525f456ba"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.7029,
+      "task_id": "3081258dbb784ef1"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9719,
+      "task_id": "3081258dbb784ef1"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.8799,
+      "task_id": "3081258dbb784ef1"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8505,
+      "task_id": "3081258dbb784ef1"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.815,
+      "task_id": "31fc169f9cbd5186"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.8762,
+      "task_id": "31fc169f9cbd5186"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.6019,
+      "task_id": "31fc169f9cbd5186"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.6416999999999999,
+      "task_id": "31fc169f9cbd5186"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.6172,
+      "task_id": "325aa11ff258d030"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.5507,
+      "task_id": "325aa11ff258d030"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.6013,
+      "task_id": "325aa11ff258d030"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7644,
+      "task_id": "325aa11ff258d030"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8157,
+      "task_id": "3339eae193ebd287"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7418,
+      "task_id": "3339eae193ebd287"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5293,
+      "task_id": "3339eae193ebd287"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.5768,
+      "task_id": "3339eae193ebd287"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.7475,
+      "task_id": "3d3cd683b74a1421"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.596,
+      "task_id": "3d3cd683b74a1421"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.6891,
+      "task_id": "3d3cd683b74a1421"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.9319,
+      "task_id": "3d3cd683b74a1421"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.7967,
+      "task_id": "3d756bb3a950e1d1"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.8197,
+      "task_id": "3d756bb3a950e1d1"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.7090000000000001,
+      "task_id": "3d756bb3a950e1d1"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.7267,
+      "task_id": "3d756bb3a950e1d1"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.6034,
+      "task_id": "4a0c0d102e6a7cac"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.8220000000000001,
+      "task_id": "4a0c0d102e6a7cac"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.7476,
+      "task_id": "4a0c0d102e6a7cac"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.7884,
+      "task_id": "4a0c0d102e6a7cac"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.5448,
+      "task_id": "53b5c68e64a316a7"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.884,
+      "task_id": "53b5c68e64a316a7"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.6949000000000001,
+      "task_id": "53b5c68e64a316a7"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.7065,
+      "task_id": "53b5c68e64a316a7"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.5878,
+      "task_id": "5687084f6ad490d8"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.9612,
+      "task_id": "5687084f6ad490d8"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.601,
+      "task_id": "5687084f6ad490d8"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.9628,
+      "task_id": "5687084f6ad490d8"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.7355,
+      "task_id": "5796d053080b6fbb"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9595,
+      "task_id": "5796d053080b6fbb"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.9157,
+      "task_id": "5796d053080b6fbb"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.9652,
+      "task_id": "5796d053080b6fbb"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.673,
+      "task_id": "606248d388480a36"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7655,
+      "task_id": "606248d388480a36"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.8221,
+      "task_id": "606248d388480a36"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6749,
+      "task_id": "606248d388480a36"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.7866,
+      "task_id": "637927c2a3fe30b0"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9159,
+      "task_id": "637927c2a3fe30b0"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.6051,
+      "task_id": "637927c2a3fe30b0"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.7147,
+      "task_id": "637927c2a3fe30b0"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8898,
+      "task_id": "63c3a728af8d2a96"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9472,
+      "task_id": "63c3a728af8d2a96"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9416,
+      "task_id": "63c3a728af8d2a96"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8599,
+      "task_id": "63c3a728af8d2a96"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.5431,
+      "task_id": "6501ff6e0150f3c5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.5283,
+      "task_id": "6501ff6e0150f3c5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.599,
+      "task_id": "6501ff6e0150f3c5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.5973999999999999,
+      "task_id": "6501ff6e0150f3c5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.5025,
+      "task_id": "6abc949ed0f34c94"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9117,
+      "task_id": "6abc949ed0f34c94"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.8517,
+      "task_id": "6abc949ed0f34c94"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.631,
+      "task_id": "6abc949ed0f34c94"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.8362,
+      "task_id": "6d0246760a52b729"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.8783,
+      "task_id": "6d0246760a52b729"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.7001,
+      "task_id": "6d0246760a52b729"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.9573,
+      "task_id": "6d0246760a52b729"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8498,
+      "task_id": "6f2282fcf7be28e4"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9377,
+      "task_id": "6f2282fcf7be28e4"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9529,
+      "task_id": "6f2282fcf7be28e4"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9545,
+      "task_id": "6f2282fcf7be28e4"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.83,
+      "task_id": "6fb687aee3e593c6"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.8779,
+      "task_id": "6fb687aee3e593c6"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.7267,
+      "task_id": "6fb687aee3e593c6"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.6729,
+      "task_id": "6fb687aee3e593c6"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.6191,
+      "task_id": "7b419970c1208511"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.861,
+      "task_id": "7b419970c1208511"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5492,
+      "task_id": "7b419970c1208511"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.712,
+      "task_id": "7b419970c1208511"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.8763,
+      "task_id": "8d1ffe4f48810890"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.7303,
+      "task_id": "8d1ffe4f48810890"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.6191,
+      "task_id": "8d1ffe4f48810890"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.6698,
+      "task_id": "8d1ffe4f48810890"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.746,
+      "task_id": "8daffc0c111073cc"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.84,
+      "task_id": "8daffc0c111073cc"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7207,
+      "task_id": "8daffc0c111073cc"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8851,
+      "task_id": "8daffc0c111073cc"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9306,
+      "task_id": "967ddd3d2b144956"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.986,
+      "task_id": "967ddd3d2b144956"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.5565,
+      "task_id": "967ddd3d2b144956"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.9587,
+      "task_id": "967ddd3d2b144956"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9204,
+      "task_id": "9f8d47daa5e18737"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8765,
+      "task_id": "9f8d47daa5e18737"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.629,
+      "task_id": "9f8d47daa5e18737"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8176,
+      "task_id": "9f8d47daa5e18737"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.8532,
+      "task_id": "a1aefd86d26ce3fd"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.8833,
+      "task_id": "a1aefd86d26ce3fd"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.5811,
+      "task_id": "a1aefd86d26ce3fd"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.5832999999999999,
+      "task_id": "a1aefd86d26ce3fd"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.6861999999999999,
+      "task_id": "a9639b5981a41164"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.8032,
+      "task_id": "a9639b5981a41164"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.5333,
+      "task_id": "a9639b5981a41164"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.6888000000000001,
+      "task_id": "a9639b5981a41164"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.7428,
+      "task_id": "aa7df7f1f8be177a"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8535,
+      "task_id": "aa7df7f1f8be177a"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7918000000000001,
+      "task_id": "aa7df7f1f8be177a"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8016,
+      "task_id": "aa7df7f1f8be177a"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.5035,
+      "task_id": "b156f17193f86288"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.8122,
+      "task_id": "b156f17193f86288"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.8158,
+      "task_id": "b156f17193f86288"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.6058,
+      "task_id": "b156f17193f86288"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.5791999999999999,
+      "task_id": "b330afd0881473d3"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8219,
+      "task_id": "b330afd0881473d3"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7759,
+      "task_id": "b330afd0881473d3"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8557,
+      "task_id": "b330afd0881473d3"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.7453000000000001,
+      "task_id": "b5e8798eeb91ed4f"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.6007,
+      "task_id": "b5e8798eeb91ed4f"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.5777,
+      "task_id": "b5e8798eeb91ed4f"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.6822,
+      "task_id": "b5e8798eeb91ed4f"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.587,
+      "task_id": "b659aedaa14a1148"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.764,
+      "task_id": "b659aedaa14a1148"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7481,
+      "task_id": "b659aedaa14a1148"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7456,
+      "task_id": "b659aedaa14a1148"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9678,
+      "task_id": "b94eccd22e0c4e3b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9746,
+      "task_id": "b94eccd22e0c4e3b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "b94eccd22e0c4e3b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9724,
+      "task_id": "b94eccd22e0c4e3b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.9152,
+      "task_id": "bf9e084a347ed16a"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.7433,
+      "task_id": "bf9e084a347ed16a"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.7992,
+      "task_id": "bf9e084a347ed16a"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.8216,
+      "task_id": "bf9e084a347ed16a"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.74,
+      "task_id": "c85022b9b5a2cede"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7475,
+      "task_id": "c85022b9b5a2cede"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7888,
+      "task_id": "c85022b9b5a2cede"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8638,
+      "task_id": "c85022b9b5a2cede"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.6959,
+      "task_id": "c8765d2829b9ec45"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.8604,
+      "task_id": "c8765d2829b9ec45"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.5096,
+      "task_id": "c8765d2829b9ec45"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.6814,
+      "task_id": "c8765d2829b9ec45"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.7799,
+      "task_id": "cdfabcf262286be5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.7802,
+      "task_id": "cdfabcf262286be5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.5933999999999999,
+      "task_id": "cdfabcf262286be5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.6728000000000001,
+      "task_id": "cdfabcf262286be5"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.7025,
+      "task_id": "d1c64b4a664ae5e6"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7056,
+      "task_id": "d1c64b4a664ae5e6"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.65,
+      "task_id": "d1c64b4a664ae5e6"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7009000000000001,
+      "task_id": "d1c64b4a664ae5e6"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.6639999999999999,
+      "task_id": "d4865f62f5827e05"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7588,
+      "task_id": "d4865f62f5827e05"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5303,
+      "task_id": "d4865f62f5827e05"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7138,
+      "task_id": "d4865f62f5827e05"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.871,
+      "task_id": "d7a014fa1ac6085b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8556,
+      "task_id": "d7a014fa1ac6085b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5485,
+      "task_id": "d7a014fa1ac6085b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7682,
+      "task_id": "d7a014fa1ac6085b"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8629,
+      "task_id": "d7b595bc88be71da"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8647,
+      "task_id": "d7b595bc88be71da"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7262,
+      "task_id": "d7b595bc88be71da"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7855,
+      "task_id": "d7b595bc88be71da"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.902,
+      "task_id": "ddccf0475263f014"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8683,
+      "task_id": "ddccf0475263f014"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7739,
+      "task_id": "ddccf0475263f014"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6596,
+      "task_id": "ddccf0475263f014"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8190999999999999,
+      "task_id": "decc3bf0fa9e8706"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.5118,
+      "task_id": "decc3bf0fa9e8706"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.6796,
+      "task_id": "decc3bf0fa9e8706"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7108,
+      "task_id": "decc3bf0fa9e8706"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9273,
+      "task_id": "e1bc971bf47a5209"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.817,
+      "task_id": "e1bc971bf47a5209"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5521,
+      "task_id": "e1bc971bf47a5209"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6512,
+      "task_id": "e1bc971bf47a5209"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.6996,
+      "task_id": "e3f524f76921b250"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7339,
+      "task_id": "e3f524f76921b250"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.6877,
+      "task_id": "e3f524f76921b250"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6417999999999999,
+      "task_id": "e3f524f76921b250"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.7075,
+      "task_id": "e6631a5beb21c576"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.84,
+      "task_id": "e6631a5beb21c576"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.5902000000000001,
+      "task_id": "e6631a5beb21c576"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.6182000000000001,
+      "task_id": "e6631a5beb21c576"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9485,
+      "task_id": "ec910435c1eb305c"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.7772,
+      "task_id": "ec910435c1eb305c"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9231,
+      "task_id": "ec910435c1eb305c"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8041,
+      "task_id": "ec910435c1eb305c"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9307,
+      "task_id": "ed28ae6a8fe3e562"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.6383,
+      "task_id": "ed28ae6a8fe3e562"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.781,
+      "task_id": "ed28ae6a8fe3e562"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.7136,
+      "task_id": "ed28ae6a8fe3e562"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8636,
+      "task_id": "f90ff7aea096e971"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8018,
+      "task_id": "f90ff7aea096e971"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7498,
+      "task_id": "f90ff7aea096e971"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7234,
+      "task_id": "f90ff7aea096e971"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.7993,
+      "task_id": "febc0b00184dbacd"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9447,
+      "task_id": "febc0b00184dbacd"
+    },
+    {
+      "alias": "haiku",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.5412,
+      "task_id": "febc0b00184dbacd"
+    },
+    {
+      "alias": "haiku",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.8284,
+      "task_id": "febc0b00184dbacd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.7753,
+      "task_id": "031aa9313356a9f5"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "031aa9313356a9f5"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9995,
+      "task_id": "031aa9313356a9f5"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9661,
+      "task_id": "031aa9313356a9f5"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "053e57cfe7af2f4e"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "053e57cfe7af2f4e"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9904,
+      "task_id": "053e57cfe7af2f4e"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9868,
+      "task_id": "053e57cfe7af2f4e"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9543,
+      "task_id": "07ed3578d9f1b427"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "07ed3578d9f1b427"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9993,
+      "task_id": "07ed3578d9f1b427"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "07ed3578d9f1b427"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.5920000000000001,
+      "task_id": "0918396e70a9fad2"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9612,
+      "task_id": "0918396e70a9fad2"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.9436,
+      "task_id": "0918396e70a9fad2"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.5589999999999999,
+      "task_id": "0918396e70a9fad2"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8238,
+      "task_id": "0ccadbb204bc5665"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9917,
+      "task_id": "0ccadbb204bc5665"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9847,
+      "task_id": "0ccadbb204bc5665"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "0ccadbb204bc5665"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.9996,
+      "task_id": "11c21f00514dcd71"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 1.0,
+      "task_id": "11c21f00514dcd71"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 1.0,
+      "task_id": "11c21f00514dcd71"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.9995,
+      "task_id": "11c21f00514dcd71"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9197,
+      "task_id": "143e11db314c972a"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 1.0,
+      "task_id": "143e11db314c972a"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.9999,
+      "task_id": "143e11db314c972a"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.9983,
+      "task_id": "143e11db314c972a"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8392999999999999,
+      "task_id": "1522789446833513"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "1522789446833513"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "1522789446833513"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9997,
+      "task_id": "1522789446833513"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9994,
+      "task_id": "25549dd8529e15f9"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "25549dd8529e15f9"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9551,
+      "task_id": "25549dd8529e15f9"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9997,
+      "task_id": "25549dd8529e15f9"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9967,
+      "task_id": "26846d07522b22ef"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "26846d07522b22ef"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "26846d07522b22ef"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9918,
+      "task_id": "26846d07522b22ef"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9882,
+      "task_id": "290dc0a60acbbb65"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9778,
+      "task_id": "290dc0a60acbbb65"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9895,
+      "task_id": "290dc0a60acbbb65"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9598,
+      "task_id": "290dc0a60acbbb65"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9458,
+      "task_id": "2d012aa50fc97463"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.974,
+      "task_id": "2d012aa50fc97463"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.792,
+      "task_id": "2d012aa50fc97463"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.8034,
+      "task_id": "2d012aa50fc97463"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "2dec7ebd2140b0c2"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "2dec7ebd2140b0c2"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "2dec7ebd2140b0c2"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9993,
+      "task_id": "2dec7ebd2140b0c2"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "340c3de188b816fb"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "340c3de188b816fb"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9946,
+      "task_id": "340c3de188b816fb"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "340c3de188b816fb"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9995,
+      "task_id": "3b486e82c48a7a19"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "3b486e82c48a7a19"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.973,
+      "task_id": "3b486e82c48a7a19"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9832,
+      "task_id": "3b486e82c48a7a19"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.6139,
+      "task_id": "3d1cf99e0c8bcd97"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "3d1cf99e0c8bcd97"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9997,
+      "task_id": "3d1cf99e0c8bcd97"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9992,
+      "task_id": "3d1cf99e0c8bcd97"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9508,
+      "task_id": "4164d1bb06433d97"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "4164d1bb06433d97"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9974,
+      "task_id": "4164d1bb06433d97"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9716,
+      "task_id": "4164d1bb06433d97"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9533,
+      "task_id": "4c2436e6b610fbc7"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9642,
+      "task_id": "4c2436e6b610fbc7"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.8009999999999999,
+      "task_id": "4c2436e6b610fbc7"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "4c2436e6b610fbc7"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9344,
+      "task_id": "4c5b332745612ee6"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.806,
+      "task_id": "4c5b332745612ee6"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.8921,
+      "task_id": "4c5b332745612ee6"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9681,
+      "task_id": "4c5b332745612ee6"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9265,
+      "task_id": "55e0c8f51947cd19"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 1.0,
+      "task_id": "55e0c8f51947cd19"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.7468,
+      "task_id": "55e0c8f51947cd19"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.7039,
+      "task_id": "55e0c8f51947cd19"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9263,
+      "task_id": "55e63f1c8e64249b"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9463,
+      "task_id": "55e63f1c8e64249b"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.6827,
+      "task_id": "55e63f1c8e64249b"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8347,
+      "task_id": "55e63f1c8e64249b"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9483,
+      "task_id": "5d4ce7b959dee8e3"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9605,
+      "task_id": "5d4ce7b959dee8e3"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.762,
+      "task_id": "5d4ce7b959dee8e3"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7033,
+      "task_id": "5d4ce7b959dee8e3"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "6130983693b72c73"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9359,
+      "task_id": "6130983693b72c73"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9112,
+      "task_id": "6130983693b72c73"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9993,
+      "task_id": "6130983693b72c73"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9716,
+      "task_id": "62d7ff1f5aef7772"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9997,
+      "task_id": "62d7ff1f5aef7772"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "62d7ff1f5aef7772"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9998,
+      "task_id": "62d7ff1f5aef7772"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.7242999999999999,
+      "task_id": "648fa1ceb46319af"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9432,
+      "task_id": "648fa1ceb46319af"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.8775,
+      "task_id": "648fa1ceb46319af"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.9685,
+      "task_id": "648fa1ceb46319af"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9422,
+      "task_id": "6a5f65942b88bfbd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9993,
+      "task_id": "6a5f65942b88bfbd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7359,
+      "task_id": "6a5f65942b88bfbd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6998,
+      "task_id": "6a5f65942b88bfbd"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9978,
+      "task_id": "782343ca16f0cdf0"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9773,
+      "task_id": "782343ca16f0cdf0"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9623,
+      "task_id": "782343ca16f0cdf0"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9175,
+      "task_id": "782343ca16f0cdf0"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.938,
+      "task_id": "796cedb333371b66"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.6214,
+      "task_id": "796cedb333371b66"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.8822,
+      "task_id": "796cedb333371b66"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.5570999999999999,
+      "task_id": "796cedb333371b66"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "7b8868fc5dc637e1"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9813,
+      "task_id": "7b8868fc5dc637e1"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.8101,
+      "task_id": "7b8868fc5dc637e1"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9416,
+      "task_id": "7b8868fc5dc637e1"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.7772,
+      "task_id": "853524c4587bc3b6"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "853524c4587bc3b6"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7417,
+      "task_id": "853524c4587bc3b6"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9998,
+      "task_id": "853524c4587bc3b6"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.5246,
+      "task_id": "8b5fa19f988aa684"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9677,
+      "task_id": "8b5fa19f988aa684"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9199,
+      "task_id": "8b5fa19f988aa684"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9641,
+      "task_id": "8b5fa19f988aa684"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.959,
+      "task_id": "8daffc0c111073cc"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.6162,
+      "task_id": "8daffc0c111073cc"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.924,
+      "task_id": "8daffc0c111073cc"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.9985,
+      "task_id": "8daffc0c111073cc"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9209,
+      "task_id": "9be40525b8d10c4f"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9534,
+      "task_id": "9be40525b8d10c4f"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.6737,
+      "task_id": "9be40525b8d10c4f"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "9be40525b8d10c4f"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.9571,
+      "task_id": "9f2934e8f8ad9021"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 1.0,
+      "task_id": "9f2934e8f8ad9021"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.9633,
+      "task_id": "9f2934e8f8ad9021"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.8471,
+      "task_id": "9f2934e8f8ad9021"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.9467,
+      "task_id": "9f47fca3db292b54"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.5344,
+      "task_id": "9f47fca3db292b54"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.9313,
+      "task_id": "9f47fca3db292b54"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.9949,
+      "task_id": "9f47fca3db292b54"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9595,
+      "task_id": "9f623bc75a4880c3"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9347,
+      "task_id": "9f623bc75a4880c3"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.9083,
+      "task_id": "9f623bc75a4880c3"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.938,
+      "task_id": "9f623bc75a4880c3"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8328,
+      "task_id": "9f8d47daa5e18737"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.8807,
+      "task_id": "9f8d47daa5e18737"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7772,
+      "task_id": "9f8d47daa5e18737"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7048,
+      "task_id": "9f8d47daa5e18737"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9993,
+      "task_id": "a102996727d1b2c4"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "a102996727d1b2c4"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "a102996727d1b2c4"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9738,
+      "task_id": "a102996727d1b2c4"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "valve_misread",
+      "probability": 0.8255,
+      "task_id": "a9639b5981a41164"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "valve_misread",
+      "probability": 0.9414,
+      "task_id": "a9639b5981a41164"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "valve_misread",
+      "probability": 0.9394,
+      "task_id": "a9639b5981a41164"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "valve_misread",
+      "probability": 0.994,
+      "task_id": "a9639b5981a41164"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9035,
+      "task_id": "aa7df7f1f8be177a"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9232,
+      "task_id": "aa7df7f1f8be177a"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.6381,
+      "task_id": "aa7df7f1f8be177a"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.7817000000000001,
+      "task_id": "aa7df7f1f8be177a"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9101,
+      "task_id": "b156f17193f86288"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "b156f17193f86288"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7333000000000001,
+      "task_id": "b156f17193f86288"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8191,
+      "task_id": "b156f17193f86288"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 1.0,
+      "task_id": "bdbca77ab7c57fbd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 1.0,
+      "task_id": "bdbca77ab7c57fbd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.8988,
+      "task_id": "bdbca77ab7c57fbd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.9998,
+      "task_id": "bdbca77ab7c57fbd"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9995,
+      "task_id": "bf9e084a347ed16a"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9601,
+      "task_id": "bf9e084a347ed16a"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.8944,
+      "task_id": "bf9e084a347ed16a"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.8274,
+      "task_id": "bf9e084a347ed16a"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8714999999999999,
+      "task_id": "c8765d2829b9ec45"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.785,
+      "task_id": "c8765d2829b9ec45"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.6537999999999999,
+      "task_id": "c8765d2829b9ec45"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.5959,
+      "task_id": "c8765d2829b9ec45"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9739,
+      "task_id": "cce573ff8be90e81"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9856,
+      "task_id": "cce573ff8be90e81"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7186,
+      "task_id": "cce573ff8be90e81"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8714,
+      "task_id": "cce573ff8be90e81"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9016,
+      "task_id": "cdfabcf262286be5"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.5394,
+      "task_id": "cdfabcf262286be5"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.7841,
+      "task_id": "cdfabcf262286be5"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.898,
+      "task_id": "cdfabcf262286be5"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9538,
+      "task_id": "cf6a8b0cbd571b04"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9867,
+      "task_id": "cf6a8b0cbd571b04"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.9573,
+      "task_id": "cf6a8b0cbd571b04"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.9995,
+      "task_id": "cf6a8b0cbd571b04"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9023,
+      "task_id": "d32e830a3e596f29"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "d32e830a3e596f29"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "d32e830a3e596f29"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9149,
+      "task_id": "d32e830a3e596f29"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.7321,
+      "task_id": "d7b595bc88be71da"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.5559,
+      "task_id": "d7b595bc88be71da"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5455,
+      "task_id": "d7b595bc88be71da"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.6969000000000001,
+      "task_id": "d7b595bc88be71da"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9134,
+      "task_id": "e05bf98e00c3016f"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.9999,
+      "task_id": "e05bf98e00c3016f"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9945,
+      "task_id": "e05bf98e00c3016f"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9991,
+      "task_id": "e05bf98e00c3016f"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.8138,
+      "task_id": "e4032924672244c2"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9594,
+      "task_id": "e4032924672244c2"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.8835,
+      "task_id": "e4032924672244c2"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.9999,
+      "task_id": "e4032924672244c2"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8220000000000001,
+      "task_id": "e5de7b43ee60672c"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "e5de7b43ee60672c"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.5427,
+      "task_id": "e5de7b43ee60672c"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.573,
+      "task_id": "e5de7b43ee60672c"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9999,
+      "task_id": "e6631a5beb21c576"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.8973,
+      "task_id": "e6631a5beb21c576"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.7937,
+      "task_id": "e6631a5beb21c576"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.5392,
+      "task_id": "e6631a5beb21c576"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9621,
+      "task_id": "e66df04c4eaa9132"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 1.0,
+      "task_id": "e66df04c4eaa9132"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9656,
+      "task_id": "e66df04c4eaa9132"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.9713,
+      "task_id": "e66df04c4eaa9132"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9999,
+      "task_id": "ed28ae6a8fe3e562"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9679,
+      "task_id": "ed28ae6a8fe3e562"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.8378,
+      "task_id": "ed28ae6a8fe3e562"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.9403,
+      "task_id": "ed28ae6a8fe3e562"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.9732,
+      "task_id": "f26e7175572855d7"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.977,
+      "task_id": "f26e7175572855d7"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.9341,
+      "task_id": "f26e7175572855d7"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8133,
+      "task_id": "f26e7175572855d7"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "other",
+      "probability": 0.8547,
+      "task_id": "f2f6091094e49290"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "other",
+      "probability": 0.925,
+      "task_id": "f2f6091094e49290"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "other",
+      "probability": 0.8501,
+      "task_id": "f2f6091094e49290"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "other",
+      "probability": 0.8999,
+      "task_id": "f2f6091094e49290"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.8271,
+      "task_id": "febc0b00184dbacd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 0.9162,
+      "task_id": "febc0b00184dbacd"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.7082999999999999,
+      "task_id": "febc0b00184dbacd"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 0.8838,
+      "task_id": "febc0b00184dbacd"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "crossing_as_joint",
+      "label": "label_error",
+      "probability": 0.9474,
+      "task_id": "fee43a216230ff2a"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "valve_ignored",
+      "label": "label_error",
+      "probability": 1.0,
+      "task_id": "fee43a216230ff2a"
+    },
+    {
+      "alias": "luna",
+      "answer": "no",
+      "kind": "valve_misread",
+      "label": "label_error",
+      "probability": 0.9984,
+      "task_id": "fee43a216230ff2a"
+    },
+    {
+      "alias": "luna",
+      "answer": "yes",
+      "kind": "label_error",
+      "label": "label_error",
+      "probability": 1.0,
+      "task_id": "fee43a216230ff2a"
+    },
+    {
+      "alias": null,
+      "answer": "yes",
+      "kind": "phrasing:casual-check",
+      "label": null,
+      "probability": 0.5523,
+      "task_id": null
+    },
+    {
+      "alias": null,
+      "answer": "yes",
+      "kind": "phrasing:no-context",
+      "label": null,
+      "probability": 0.7165,
+      "task_id": null
+    },
+    {
+      "alias": null,
+      "answer": "no",
+      "kind": "phrasing:pronoun",
+      "label": null,
+      "probability": 0.8673,
+      "task_id": null
+    },
+    {
+      "alias": null,
+      "answer": "yes",
+      "kind": "phrasing:two-part",
+      "label": null,
+      "probability": 0.7556,
+      "task_id": null
+    },
+    {
+      "alias": null,
+      "answer": "no",
+      "kind": "phrasing:worried",
+      "label": null,
+      "probability": 0.6808000000000001,
+      "task_id": null
+    },
+    {
+      "alias": null,
+      "answer": "no",
+      "kind": "phrasing:helper",
+      "label": null,
+      "probability": 0.6836,
+      "task_id": null
+    },
+    {
+      "alias": null,
+      "answer": "yes",
+      "kind": "phrasing:terse",
+      "label": null,
+      "probability": 0.8634,
+      "task_id": null
+    },
+    {
+      "alias": null,
+      "answer": "yes",
+      "kind": "phrasing:rambling",
+      "label": null,
+      "probability": 0.7208,
+      "task_id": null
+    }
+  ],
+  "flagged": [
+    "phrasing:pronoun",
+    "phrasing:worried",
+    "phrasing:helper"
+  ],
+  "model": {
+    "id": "convaiinnovations/laya",
+    "revision": "ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5"
+  }
+}

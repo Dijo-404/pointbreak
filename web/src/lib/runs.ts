@@ -1,11 +1,12 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getTask } from "@/lib/bench";
 import { createClient } from "@/lib/supabase/server";
 import type { ApiKeyRow, ReviewRow, Run, RunResult } from "@/lib/types";
 
 export const RUN_SETTINGS = { temperature: 0, max_tokens: 6000, image_long_side: 1024, prompt_version: "v1" } as const;
 
-export async function getRun(id: string): Promise<Run | null> {
-  const supabase = await createClient();
+export async function getRun(id: string, client?: SupabaseClient): Promise<Run | null> {
+  const supabase = client ?? (await createClient());
   const { data, error } = await supabase.from("runs").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(`Could not load run: ${error.message}`);
   return (data as Run | null) ?? null;
@@ -28,14 +29,18 @@ export async function listKeys(): Promise<ApiKeyRow[]> {
   return (data ?? []) as ApiKeyRow[];
 }
 
-export async function tally(runId: string): Promise<{ ids: Set<string>; spent: number }> {
-  const supabase = await createClient();
+export async function tally(
+  runId: string,
+  client?: SupabaseClient,
+): Promise<{ ids: Set<string>; spent: number; maxCost: number }> {
+  const supabase = client ?? (await createClient());
   const { data, error } = await supabase.from("run_results").select("task_id, cost_usd").eq("run_id", runId);
   if (error) throw new Error(`Could not load results: ${error.message}`);
   const rows = data ?? [];
   return {
     ids: new Set(rows.map((r) => r.task_id as string)),
     spent: rows.reduce((sum, r) => sum + Number(r.cost_usd ?? 0), 0),
+    maxCost: rows.reduce((max, r) => Math.max(max, Number(r.cost_usd ?? 0)), 0),
   };
 }
 

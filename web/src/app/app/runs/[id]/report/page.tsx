@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ButtonLink, Notice, PageHeader } from "@/components/ui";
 import { ReportView } from "@/components/app/ReportView";
 import { getReviewRows, getRun } from "@/lib/runs";
+import { createClient } from "@/lib/supabase/server";
 import { buildReport } from "@/lib/report";
 import { summarizeRun } from "@/lib/summary";
 
@@ -16,6 +17,12 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const rows = await getReviewRows(id);
   const summary = summarizeRun(run, rows);
   const report = buildReport(run, rows, summary);
+  const { data: saved } = await (await createClient())
+    .from("reports")
+    .select("id, share_token")
+    .eq("run_id", id)
+    .limit(1)
+    .maybeSingle();
 
   return (
     <>
@@ -30,7 +37,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       />
       <div className="space-y-6">
         {rows.length === 0 ? <Notice>No tasks have finished yet, so the report has no results.</Notice> : null}
-        <ReportView runId={id} html={report.html} />
+        <ReportView runId={id} html={report.html} report={saved} />
       </div>
     </>
   );

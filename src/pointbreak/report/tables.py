@@ -66,6 +66,24 @@ def _pointbreaks(cfg: Config, run_dir: Path) -> str:
     return _table(["Model", "Dial", "Degradation", "Pointbreak", "95% CI", "Status"], rows)
 
 
+def _point(entry: dict) -> str:
+    if entry["natural"] is None:
+        return "n/a"
+    return f"{_cell(entry['natural'])} {_cell(entry['natural_ci95'])}"
+
+
+def _envelope(cfg: Config, run_dir: Path) -> str:
+    models = _json(REPORTS / "reliability_envelope.json")["runs"].get(run_dir.name)
+    if models is None:
+        raise FileNotFoundError(run_dir)
+    rows = []
+    for alias, entry in sorted(models.items()):
+        for setting in entry["settings"]:
+            cells = [_point(setting["targets"][t]) for t in ("0.9", "0.75", "0.5")]
+            rows.append([alias, setting["at"]["degradation"], *cells])
+    return _table(["Model", "Degradation", "p = 0.9", "p = 0.75", "p = 0.5"], rows)
+
+
 def _pilot(cfg: Config, run_dir: Path) -> str:
     rows = []
     for alias, tiers in sorted(_json(REPORTS / "pilot.json").items()):
@@ -166,6 +184,7 @@ def _tasks(cfg: Config, run_dir: Path) -> str:
 
 BLOCKS = {
     "pointbreaks": _pointbreaks,
+    "envelope": _envelope,
     "pilot": _pilot,
     "ablation": _ablation,
     "attribution": _attribution,

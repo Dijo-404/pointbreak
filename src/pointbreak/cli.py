@@ -53,12 +53,15 @@ def pilot(
     model: str,
     mode: ModeOpt = Mode.replay,
     config: ConfigOpt = Path("config.yaml"),
+    out: Annotated[Path, typer.Option("--out", help="Pilot report to update.")] = Path(
+        "reports/pilot.json"
+    ),
 ) -> None:
     from .harness.evaluate import make_evaluator
     from .search.pilot import run_pilot
 
     cfg = _cfg(config)
-    typer.echo(run_pilot(cfg, model, make_evaluator(cfg, model, mode)))
+    typer.echo(run_pilot(cfg, model, make_evaluator(cfg, model, mode), out))
 
 
 @app.command()

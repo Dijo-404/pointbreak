@@ -3,7 +3,7 @@ MODELS ?= haiku luna
 REFERENCE ?= luna
 PB = uv run pointbreak
 
-.PHONY: sandbox all generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report test lint
+.PHONY: sandbox all emit-extra envelope emit-v11 generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report test lint
 
 all: generate pilot evaluate fit emit validate mutation attribute summarize ablation phrasing metrics evidence report
 
@@ -57,3 +57,12 @@ test:
 
 lint:
 	uv run ruff check .
+
+emit-extra:
+	uv run --extra hydraulics python -m pointbreak.emit.extra --run $(RUN) --reference $(REFERENCE)
+
+envelope:
+	uv run python -m pointbreak.report.envelope --run $(RUN)
+
+emit-v11:
+	uv run python -m pointbreak.emit.v11 --run $(RUN) --reference $(REFERENCE)

@@ -1,10 +1,19 @@
 import json
 import shutil
+import sqlite3
 import subprocess
 from collections import Counter
+from contextlib import closing
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
+import yaml
+
+from pointbreak import stats
 from pointbreak.harness.parse import parse
+from pointbreak.search import X_COLS
+from pointbreak.search.fit import predict
 
 ROOT = Path(__file__).resolve().parent.parent
 BENCH = ROOT / "benchmark" / "v1"
@@ -55,6 +64,48 @@ def evidence_date() -> dict:
     return {"date": out[0], "commit": out[1]}
 
 
+def extra() -> dict:
+    ids = {
+        a: m["id"]
+        for a, m in yaml.safe_load((ROOT / "config.extra.yaml").read_text())["models"].items()
+    }
+    cache = sqlite3.connect(f"file:{ROOT / 'cache' / 'responses.db'}?mode=ro", uri=True)
+    pilot = _read(ROOT / "runs" / "extra" / "pilot.json")
+    out = {"models": {}, "fits": {}, "pilot": {}, "calibration": {}, "metrics": {}}
+    with closing(cache):
+        for folder in sorted((ROOT / "runs" / "extra").glob("*/fits.json")):
+            a = folder.parent.name
+            f, calls = _read(folder), pd.read_parquet(folder.parent / "calls.parquet")
+            holdout = calls[calls["phase"] == "holdout"]
+            p = predict(np.array(f["coef"]), holdout[X_COLS].to_numpy(dtype=float)).tolist()
+            y = holdout["correct"].astype(int).tolist()
+            usage = [
+                json.loads(raw or "{}")
+                for (raw,) in cache.execute(
+                    "SELECT usage_json FROM responses WHERE model = ?", (ids[a],)
+                )
+            ]
+            out["models"][a] = {"id": ids[a]}
+            out["fits"][a] = {k: f[k] for k in ("n", "coef", "se", "ci95", "pointbreaks")}
+            out["fits"][a]["partial"] = f.get("partial", False)
+            out["pilot"][a] = pilot[a]
+            if y:
+                out["calibration"][a] = {
+                    "n": len(y),
+                    "brier": stats.brier(p, y),
+                    "bins": stats.reliability_bins(p, y, bins=4),
+                }
+            out["metrics"][a] = {
+                "calls": len(usage),
+                "prompt_tokens": sum(u.get("prompt_tokens", 0) for u in usage),
+                "completion_tokens": sum(u.get("completion_tokens", 0) for u in usage),
+                "usd": sum(u.get("cost", 0.0) for u in usage),
+                "parse_fail": int(calls["parse_fail"].sum()),
+                "truncated": sum(u.get("finish_reason") == "length" for u in usage),
+            }
+    return out
+
+
 def results() -> dict:
     fits = {a: _read(ROOT / "runs" / "main" / a / "fits.json") for a in ("haiku", "luna")}
     manifest = _read(BENCH / "manifest.json")
@@ -102,6 +153,7 @@ def results() -> dict:
             "rejections": dict(rej),
         },
         "metrics": _read(ROOT / "reports" / "metrics.json"),
+        "extra": extra(),
         "tiers": {"easyMin": 0.8, "frontierLow": 0.35, "frontierHigh": 0.65, "beyondMax": 0.2},
         "range": {"nPipes": [8, 80], "crossingRate": [0, 0.6], "degradation": [0, 1]},
     }

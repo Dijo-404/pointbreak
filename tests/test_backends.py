@@ -130,6 +130,21 @@ def test_openai_parses_text_and_usage():
     )
 
 
+def test_finish_reason_recorded_in_usage():
+    openai_style = {
+        "choices": [{"message": {"content": "x"}, "finish_reason": "length"}],
+        "usage": {"prompt_tokens": 3, "completion_tokens": 6000},
+    }
+    anthropic_style = {
+        "content": [{"type": "text", "text": "x"}],
+        "usage": {"input_tokens": 3, "output_tokens": 6000},
+        "stop_reason": "max_tokens",
+    }
+    for backend in (OpenRouter, OpenAI):
+        assert call(backend(mock_client(openai_style))).usage["finish_reason"] == "length"
+    assert call(Anthropic(mock_client(anthropic_style))).usage["finish_reason"] == "max_tokens"
+
+
 def test_usage_key_omitted_when_provider_does_not_report_it():
     payload = {"choices": [{"message": {"content": "x"}}], "usage": {"prompt_tokens": 3}}
     assert call(OpenRouter(mock_client(payload))).usage == {"prompt_tokens": 3}

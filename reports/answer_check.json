@@ -1,5 +1,10 @@
 {
   "checked": 80,
+  "independent": {
+    "checked": 80,
+    "mismatches": [],
+    "ok": true
+  },
   "mismatches": [],
   "ok": true
 }

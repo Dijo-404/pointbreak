@@ -1,5 +1,6 @@
 import copy
 import json
+import math
 from collections.abc import Callable
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from ..config import Config
 from ..families.pipenet import answer, scene
 from ..families.pipenet.prompt import FORMAL_QUESTION
 from ..families.pipenet.schema import Scene
+from .solver import reference
 
 FIXTURES = Path(__file__).resolve().parents[3] / "tests" / "fixtures"
 REPORT = Path("reports/mutation.json")
@@ -47,24 +49,6 @@ HAND_BUILT = (
         [["n0", "n1"]],
     ),
 )
-
-
-def reference(item: dict) -> list[str]:
-    closed = {frozenset(v["edge"]) for v in item["valves"] if v["closed"]}
-    pipes = [*item["edges"], *((o["from"], o["to"]) for o in item.get("overpasses", []))]
-    neighbours: dict[str, list[str]] = {node: [] for node in item["nodes"]}
-    for a, b in pipes:
-        if frozenset((a, b)) not in closed:
-            neighbours[a].append(b)
-            neighbours[b].append(a)
-    reached = {item["source"]}
-    queue = [item["source"]]
-    for node in queue:
-        for other in neighbours[node]:
-            if other not in reached:
-                reached.add(other)
-                queue.append(other)
-    return sorted(label for label, node in item["fixtures"].items() if node in reached)
 
 
 def _mutant(change: Callable[[dict], None]) -> Engine:
@@ -108,6 +92,32 @@ def _swap_fixtures(item: dict) -> None:
         fixtures[a], fixtures[b] = fixtures[b], fixtures[a]
 
 
+def _near_ends_joined(item: dict) -> None:
+    piped = {frozenset(pipe) for pipe in item["edges"]}
+    nodes = item["nodes"]
+    for a in sorted(nodes):
+        for b in sorted(nodes):
+            near = abs(nodes[a][0] - nodes[b][0]) + abs(nodes[a][1] - nodes[b][1]) == 1
+            if a < b and near and frozenset((a, b)) not in piped:
+                item["edges"].append([a, b])
+
+
+def _first_valve_inverted(item: dict) -> None:
+    for valve in item["valves"]:
+        if valve["label"] == "V1":
+            valve["closed"] = not valve["closed"]
+
+
+def _label_to_nearest_wrong(item: dict) -> None:
+    fixtures, nodes = item["fixtures"], item["nodes"]
+    label = min(fixtures, default=None)
+    others = {f: n for f, n in fixtures.items() if n != fixtures.get(label)}
+    if others:
+        x, y = nodes[fixtures[label]]
+        near = min(others, key=lambda f: (math.dist((x, y), nodes[others[f]]), f))
+        fixtures[label] = others[near]
+
+
 MUTANTS: dict[str, Engine] = {
     "ignore_closed_valves": _mutant(_ignore_valves),
     "first_closed_valve_only": _mutant(_first_closed_only),
@@ -115,6 +125,9 @@ MUTANTS: dict[str, Engine] = {
     "crossings_as_joints": _mutant(_crossings_as_joints),
     "search_from_neighbour": _mutant(_from_neighbour),
     "swap_two_fixtures": _mutant(_swap_fixtures),
+    "near_pipe_ends_joined": _mutant(_near_ends_joined),
+    "first_valve_inverted": _mutant(_first_valve_inverted),
+    "label_to_nearest_wrong_fixture": _mutant(_label_to_nearest_wrong),
     "always_all_fixtures": lambda item, question: sorted(item["fixtures"]),
     "always_none": lambda item, question: [],
 }

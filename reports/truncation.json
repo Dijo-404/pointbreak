@@ -1,0 +1,22 @@
+{
+  "haiku": {
+    "calls": 168,
+    "empty_responses": 6,
+    "matched": 168,
+    "max_tokens": 6000,
+    "median_tokens_fail": 6000.0,
+    "median_tokens_pass": 2789.0,
+    "parse_fail": 11,
+    "parse_fail_at_cap": 11
+  },
+  "luna": {
+    "calls": 168,
+    "empty_responses": 27,
+    "matched": 168,
+    "max_tokens": 6000,
+    "median_tokens_fail": 6000.0,
+    "median_tokens_pass": 3230.5,
+    "parse_fail": 28,
+    "parse_fail_at_cap": 28
+  }
+}

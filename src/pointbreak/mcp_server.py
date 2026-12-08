@@ -19,6 +19,7 @@ from .harness.parse import score as grade
 from .rejections import muted
 
 BENCH = Path("benchmark") / "v1"
+EXTRA = Path("benchmark") / "v1-extra"
 RUNS = Path("runs") / "main"
 REPORTS = Path("reports")
 CAP = 256
@@ -44,14 +45,21 @@ def family():
     return load_family(cfg())
 
 
+def bench(benchmark: str) -> Path:
+    if benchmark not in ("v1", "v1-extra"):
+        raise ValueError("benchmark must be 'v1' or 'v1-extra'")
+    return BENCH if benchmark == "v1" else EXTRA
+
+
 @functools.cache
-def catalog() -> dict[str, tuple[str, Path]]:
+def catalog(benchmark: str = "v1") -> dict[str, tuple[str, Path]]:
+    root = bench(benchmark)
     found = {}
-    for rel in json.loads((BENCH / MANIFEST).read_text())["files"]:
+    for rel in json.loads((root / MANIFEST).read_text())["files"]:
         if rel.endswith("/task.json"):
             parts = rel.split("/")
             tier = "twin" if parts[-2] == "twin" else parts[0]
-            found[json.loads((BENCH / rel).read_text())["task_id"]] = (tier, (BENCH / rel).parent)
+            found[json.loads((root / rel).read_text())["task_id"]] = (tier, (root / rel).parent)
     return found
 
 
@@ -70,25 +78,25 @@ def info() -> dict:
     }
 
 
-def list_tasks(tier: str | None = None) -> list[dict]:
+def list_tasks(tier: str | None = None, benchmark: str = "v1") -> list[dict]:
     if tier is not None and tier not in [*TIERS, "twin"]:
         raise ValueError(f"tier must be one of {[*TIERS, 'twin']}")
     rows = []
-    for task_id, (t, folder) in sorted(catalog().items()):
+    for task_id, (t, folder) in sorted(catalog(benchmark).items()):
         if tier in (None, t):
             params = json.loads((folder / "task.json").read_text())["params"]
             rows.append({"task_id": task_id, "tier": t, "params": params})
     return rows
 
 
-def lookup(task_id: str) -> tuple[str, Path]:
-    if task_id not in catalog():
+def lookup(task_id: str, benchmark: str = "v1") -> tuple[str, Path]:
+    if task_id not in catalog(benchmark):
         raise ValueError(f"unknown task_id: {task_id!r}")
-    return catalog()[task_id]
+    return catalog(benchmark)[task_id]
 
 
-def get_task(task_id: str) -> tuple[bytes, dict]:
-    tier, folder = lookup(task_id)
+def get_task(task_id: str, benchmark: str = "v1") -> tuple[bytes, dict]:
+    tier, folder = lookup(task_id, benchmark)
     record = json.loads((folder / "task.json").read_text())
     with Image.open(folder / "image.png") as image:
         png = prepare(image, cfg().settings.image_long_side)
@@ -178,8 +186,8 @@ def server():
     def show(png: bytes, meta: dict) -> list:
         return [Picture(data=png, format="png"), json.dumps(meta)]
 
-    def get_tool(task_id: str):
-        return show(*get_task(task_id))
+    def get_tool(task_id: str, benchmark: str = "v1"):
+        return show(*get_task(task_id, benchmark))
 
     def make_tool(x: list[float], index: int = 0, seed: int | None = None):
         return show(*make_task(x, index, seed))

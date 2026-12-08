@@ -3,6 +3,7 @@ export type NavItem = { href: string; label: string };
 const pub: NavItem[] = [
   { href: "/results", label: "Results" },
   { href: "/benchmark", label: "Benchmark" },
+  { href: "/leaderboard", label: "Leaderboard" },
   { href: "/docs", label: "Docs" },
 ];
 

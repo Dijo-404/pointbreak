@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button, Field, Input, Notice, Select, cx } from "@/components/ui";
 import { api, errorMessage } from "@/components/app/api";
+import type { VisionModel } from "@/lib/eval/models";
 import type { ApiKeyRow, RunScope } from "@/lib/types";
 
 const scopes: Array<{ value: RunScope; title: string; detail: string }> = [
@@ -21,7 +22,7 @@ const scopes: Array<{ value: RunScope; title: string; detail: string }> = [
   },
 ];
 
-export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
+export function NewRunForm({ keys, models }: { keys: ApiKeyRow[]; models: VisionModel[] }) {
   const router = useRouter();
   const [scope, setScope] = useState<RunScope>("quick");
   const [busy, setBusy] = useState(false);
@@ -93,10 +94,11 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
 
       <Field
         label="OpenRouter model id"
-        hint="The id from OpenRouter, for example openai/gpt-4o-mini or anthropic/claude-3.5-haiku."
+        hint="Pick a model that accepts images, or type the id from OpenRouter. Prices are USD per 1M input tokens."
       >
         <Input
           name="modelId"
+          list="vision-models"
           required
           autoComplete="off"
           spellCheck={false}
@@ -104,6 +106,13 @@ export function NewRunForm({ keys }: { keys: ApiKeyRow[] }) {
           className="font-mono"
           {...invalidProps(invalid === "modelId")}
         />
+        <datalist id="vision-models">
+          {models.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.pricing === null ? m.name : `${m.name} ($${+m.pricing.toPrecision(3)}/1M)`}
+            </option>
+          ))}
+        </datalist>
       </Field>
 
       <fieldset className="space-y-3">

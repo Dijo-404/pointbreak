@@ -14,6 +14,7 @@ export interface ModelReply {
   promptTokens: number | null;
   completionTokens: number | null;
   latencyMs: number;
+  finishReason: string | null;
 }
 
 export async function askModel(opts: {
@@ -62,5 +63,6 @@ export async function askModel(opts: {
     promptTokens: typeof usage.prompt_tokens === "number" ? usage.prompt_tokens : null,
     completionTokens: typeof usage.completion_tokens === "number" ? usage.completion_tokens : null,
     latencyMs,
+    finishReason: typeof data?.choices?.[0]?.finish_reason === "string" ? data.choices[0].finish_reason : null,
   };
 }

@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-hydraulics = ["wntr"]
+hydraulics = ["wntr", "six"]
 laya = ["laya"]
 mcp = ["mcp>=2,<3"]
 

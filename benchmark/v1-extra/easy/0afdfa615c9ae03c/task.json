@@ -1,0 +1,343 @@
+{
+  "answer": [
+    "F3"
+  ],
+  "family": "pipenet",
+  "image_sha256": "4d1668dc16b3872fe7ccd7ebfa01139a7eb89d6c7768e9f40abb9d35a4d10cbc",
+  "index": 9055,
+  "p_hat": {
+    "haiku": 0.9017627656908213,
+    "luna": 0.8953379206035534
+  },
+  "params": {
+    "crossing_rate": 0.12366733308881521,
+    "degradation": 0.1390700852498412,
+    "n_pipes": 24
+  },
+  "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+  "question_type": "pressure",
+  "scene": {
+    "edges": [
+      [
+        "n0",
+        "n1"
+      ],
+      [
+        "n1",
+        "n2"
+      ],
+      [
+        "n10",
+        "n15"
+      ],
+      [
+        "n10",
+        "n4"
+      ],
+      [
+        "n11",
+        "n16"
+      ],
+      [
+        "n11",
+        "n5"
+      ],
+      [
+        "n12",
+        "n6"
+      ],
+      [
+        "n13",
+        "n14"
+      ],
+      [
+        "n13",
+        "n7"
+      ],
+      [
+        "n14",
+        "n8"
+      ],
+      [
+        "n15",
+        "n16"
+      ],
+      [
+        "n15",
+        "n20"
+      ],
+      [
+        "n17",
+        "n18"
+      ],
+      [
+        "n17",
+        "n22"
+      ],
+      [
+        "n18",
+        "n19"
+      ],
+      [
+        "n19",
+        "n20"
+      ],
+      [
+        "n2",
+        "n3"
+      ],
+      [
+        "n2",
+        "n8"
+      ],
+      [
+        "n20",
+        "n24"
+      ],
+      [
+        "n21",
+        "n22"
+      ],
+      [
+        "n23",
+        "n24"
+      ],
+      [
+        "n3",
+        "n4"
+      ],
+      [
+        "n3",
+        "n9"
+      ],
+      [
+        "n6",
+        "n7"
+      ]
+    ],
+    "fixtures": {
+      "F1": "n23",
+      "F2": "n5",
+      "F3": "n12",
+      "F4": "n21",
+      "F5": "n9"
+    },
+    "grid": [
+      6,
+      5
+    ],
+    "names": {},
+    "nodes": {
+      "n0": [
+        0,
+        0
+      ],
+      "n1": [
+        1,
+        0
+      ],
+      "n10": [
+        4,
+        1
+      ],
+      "n11": [
+        5,
+        1
+      ],
+      "n12": [
+        0,
+        2
+      ],
+      "n13": [
+        1,
+        2
+      ],
+      "n14": [
+        2,
+        2
+      ],
+      "n15": [
+        4,
+        2
+      ],
+      "n16": [
+        5,
+        2
+      ],
+      "n17": [
+        1,
+        3
+      ],
+      "n18": [
+        2,
+        3
+      ],
+      "n19": [
+        3,
+        3
+      ],
+      "n2": [
+        2,
+        0
+      ],
+      "n20": [
+        4,
+        3
+      ],
+      "n21": [
+        0,
+        4
+      ],
+      "n22": [
+        1,
+        4
+      ],
+      "n23": [
+        3,
+        4
+      ],
+      "n24": [
+        4,
+        4
+      ],
+      "n3": [
+        3,
+        0
+      ],
+      "n4": [
+        4,
+        0
+      ],
+      "n5": [
+        5,
+        0
+      ],
+      "n6": [
+        0,
+        1
+      ],
+      "n7": [
+        1,
+        1
+      ],
+      "n8": [
+        2,
+        1
+      ],
+      "n9": [
+        3,
+        1
+      ]
+    },
+    "overpasses": [
+      {
+        "crosses": [
+          [
+            "n10",
+            "n15"
+          ]
+        ],
+        "from": "n19",
+        "to": "n5"
+      },
+      {
+        "crosses": [
+          [
+            "n13",
+            "n14"
+          ],
+          [
+            "n13",
+            "n7"
+          ],
+          [
+            "n6",
+            "n7"
+          ]
+        ],
+        "from": "n0",
+        "to": "n18"
+      },
+      {
+        "crosses": [
+          [
+            "n2",
+            "n8"
+          ]
+        ],
+        "from": "n1",
+        "to": "n9"
+      }
+    ],
+    "source": "n0",
+    "style": {
+      "closed_share": 0.2693595402959758,
+      "font": 1,
+      "line_width": 3,
+      "tint": [
+        243,
+        238,
+        240
+      ]
+    },
+    "valves": [
+      {
+        "closed": false,
+        "edge": [
+          "n15",
+          "n20"
+        ],
+        "label": "V1"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n3",
+          "n9"
+        ],
+        "label": "V2"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n21",
+          "n22"
+        ],
+        "label": "V3"
+      },
+      {
+        "closed": false,
+        "edge": [
+          "n12",
+          "n6"
+        ],
+        "label": "V4"
+      },
+      {
+        "closed": true,
+        "edge": [
+          "n17",
+          "n18"
+        ],
+        "label": "V5"
+      },
+      {
+        "closed": true,
+        "edge": [
+          "n2",
+          "n3"
+        ],
+        "label": "V6"
+      }
+    ]
+  },
+  "seed": 8612520536586151606,
+  "task_id": "0afdfa615c9ae03c",
+  "tier": "easy",
+  "tier_basis": "proxy: luna reachability fit",
+  "x": [
+    0.22007047105580568,
+    0.20611222181469202,
+    0.1390700852498412
+  ]
+}

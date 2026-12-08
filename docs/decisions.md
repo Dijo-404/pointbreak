@@ -94,11 +94,12 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)
 
-## OCR legibility check is not used
+## OCR legibility check is not used (superseded 2026-12-08)
 
 - **Answer:** the Docker image no longer installs `tesseract-ocr`, so the legibility check is skipped there and on the development machine, as it was when the benchmark was emitted.
 - **Why:** with `tesseract` installed, `make all` in Docker rejected almost every candidate in `emit` and then crashed on an unbuildable scene. An audit of the finished benchmark in a container with `tesseract` flagged 77 of 80 tasks as having an unreadable label, including easy task `11f122db4d2dd370`, whose labels are plainly readable. The check gives false alarms.
 - **Effect:** replay in Docker rebuilds the same benchmark as the host. Legibility is covered by the geometric label-placement check and by the hand check.
+- **Update 2026-12-08:** the check now OCRs each label crop (upscaled 3x, binarised, `--psm 7`, whitelist `FV0-9`, similarity at least 0.5) and flags 0 of 80 tasks with `tesseract` 5.5.0. Docker still leaves `tesseract` out, so replay is unchanged.
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)
 
@@ -113,15 +114,16 @@ The facts under "Other facts that change the plan" were read from the Hack2skill
 ## Stretch modules: IRT without py-irt, pressure needs six
 
 - **IRT:** `search/irt.py` is a small numpy and scipy fit of a two-parameter model. It does not use `py-irt`, which pulls in torch and would bloat the Docker image, so the `irt` extra from issue 41 was not added. It was not run on real data. Benchmark task ids do not appear in `runs/main/*/calls.parquet`, so no item has a response from both models, and `run` raises instead of writing an empty report. With two models the item parameters would be set mostly by the priors anyway.
-- **Pressure:** `wntr` 1.5.0 imports `six`, which `uv.lock` does not list. The tests skip without the `hydraulics` extra and pass with it plus `six`. The lock needs an upstream fix.
+- **Pressure:** `wntr` 1.5.0 imports `six`, which `uv.lock` does not list. The tests skip without the `hydraulics` extra and pass with it plus `six`. Fixed 2026-12-08: `six` is now in the `hydraulics` extra and `uv.lock`.
 - **PipeNet:** `answer` now raises `ValueError` for a question that is not the formal one or a stretch question, instead of ignoring the text. Every caller in the repository passes a stored task question. The default `question_types=("reach",)` is byte-identical to before (tested).
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)
 
-## Laya cross-check: code only
+## Laya cross-check: code only (superseded 2026-12-08)
 
 - **Answer:** `attribution/laya.py` is implemented and tested with a fake predictor. It was not run on the real model, so there is no `reports/laya_checks.json` and no Laya result is used in the README, the deck or the explanation.
 - **Why:** running it needs the `laya` package and a checkpoint download of the 421M-parameter model, which was not approved for this run. The model card gives repo `convaiinnovations/laya`, revision `ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5`, licence Apache 2.0. The card's `Router()` takes no revision argument, so the revision is recorded in the report but not enforced at load time.
+- **Update 2026-12-08:** run on the real model at the pinned revision on CPU (`laya.Agent`, which enforces the revision). Agreement with the deterministic classes is 0.15 to 0.68 and calibration accuracy at probability 0.9 or higher is 0.305 (n=200), so it stays an auxiliary signal ([reports/laya_checks.json](../reports/laya_checks.json)).
 - **Lock:** the `laya` extra adds 46 packages (the torch stack) to `uv.lock`. The pins of every package in the default install are unchanged, and `uv lock --check` passes.
 - **Date:** 2026-12-05
 - **Checked by:** Dijo-404 (via Claude Code)

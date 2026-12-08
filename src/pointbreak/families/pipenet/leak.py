@@ -10,8 +10,19 @@ from .prompt import ANSWER_FORMAT_LINE
 QUESTION = (
     "Which smallest set of valves isolates a leak on pipe P ({u} to {v})? " + ANSWER_FORMAT_LINE
 )
+FEED_FORMAT_LINE = (
+    "Reply with your reasoning, then a final line in the form "
+    "`ANSWER: V2, V5` or `ANSWER: NONE`."
+)
+FEED_QUESTION = (
+    "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves "
+    "until no water can reach either end of it. "
+    "Which smallest set of valves isolates a leak on the pipe that feeds {fixture}? "
+    + FEED_FORMAT_LINE
+)
 MAX_VALVES = 16
 _PIPE = re.compile(r"pipe P \((\S+) to (\S+)\)\?")
+_FEED = re.compile(r"the pipe that feeds (\S+)\?")
 
 
 def _source_side(graph: nx.Graph, source: str) -> set[str]:
@@ -24,6 +35,10 @@ def _isolating(scene: dict, u: str, v: str) -> list[tuple[str, ...]]:
         raise ValueError(f"{len(open_valves)} open valves exceeds the brute-force cap {MAX_VALVES}")
     base = graph_from_scene(scene)
     base.remove_edges_from(tuple(x["edge"]) for x in scene["valves"] if x["closed"])
+    every = base.copy()
+    every.remove_edges_from(edge for _, edge in open_valves)
+    if {u, v} & _source_side(every, scene["source"]):
+        return []
     labels = [label for label, _ in open_valves]
     edge_of = dict(open_valves)
     for size in range(len(labels) + 1):
@@ -52,7 +67,32 @@ def make_question(scene: dict, rng: np.random.Generator) -> str:
     raise ValueError("no pipe has a unique smallest isolating valve set")
 
 
+def _feed_pipe(scene: dict, fixture: str) -> tuple[str, str] | None:
+    node = scene["fixtures"][fixture]
+    pipes = [tuple(e) for e in scene["edges"] if node in e]
+    overpasses = scene.get("overpasses", [])
+    pipes += [(o["from"], o["to"]) for o in overpasses if node in (o["from"], o["to"])]
+    return pipes[0] if len(pipes) == 1 else None
+
+
+def make_feed_question(scene: dict, rng: np.random.Generator) -> str:
+    graph = graph_from_scene(scene)
+    graph.remove_edges_from(tuple(x["edge"]) for x in scene["valves"] if x["closed"])
+    reach = _source_side(graph, scene["source"])
+    fixtures = scene["fixtures"].items()
+    labels = sorted(f for f, node in fixtures if node in reach and _feed_pipe(scene, f))
+    if not labels:
+        raise ValueError("no reachable fixture has a single pipe")
+    start = int(rng.integers(len(labels)))
+    for offset in range(len(labels)):
+        label = labels[(start + offset) % len(labels)]
+        if len(_isolating(scene, *_feed_pipe(scene, label))) == 1:
+            return FEED_QUESTION.format(fixture=label)
+    raise ValueError("no fixture pipe has a unique smallest isolating valve set")
+
+
 def answer(scene: dict, question: str) -> list[str]:
-    u, v = _PIPE.search(question).groups()
+    fed = _FEED.search(question)
+    u, v = _feed_pipe(scene, fed.group(1)) if fed else _PIPE.search(question).groups()
     found = _isolating(scene, u, v)
     return list(min(found)) if found else []

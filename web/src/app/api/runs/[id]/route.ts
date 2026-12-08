@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { fail, UUID_RE } from "@/lib/http";
 import { getRun, tally } from "@/lib/runs";
-import { createClient, getUser } from "@/lib/supabase/server";
+import { adminClient } from "@/lib/supabase/admin";
+import { getUser } from "@/lib/supabase/server";
 import type { Run } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -21,11 +22,11 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const t = await tally(id);
   const remaining = run.task_ids.filter((task) => !t.ids.has(task));
   if (remaining.length === 0 && OPEN.includes(run.status)) {
-    const supabase = await createClient();
-    const { data } = await supabase
+    const { data } = await adminClient()
       .from("runs")
-      .update({ status: "done", n_done: t.ids.size, spent_usd: t.spent, error: null, finished_at: new Date().toISOString() })
+      .update({ status: "done", n_done: t.ids.size, error: null, finished_at: new Date().toISOString() })
       .eq("id", id)
+      .eq("user_id", user.id)
       .in("status", OPEN)
       .select("*")
       .maybeSingle();
