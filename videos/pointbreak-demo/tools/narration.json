@@ -1,0 +1,13 @@
+[
+ {"id":"open","lines":["Every vision model has a breaking point."]},
+ {"id":"problem","lines":["Most visual benchmarks set difficulty by hand, then report a single accuracy number.","That number depends on dials someone picked.","It never tells you where a model actually stops working."]},
+ {"id":"solution","lines":["Pointbreak searches for that point instead.","It draws pipe networks, asks vision models which fixtures receive water,","and raises the difficulty until accuracy falls to fifty percent."]},
+ {"id":"task","lines":["Here is one task. Water enters at the source.","Filled valves are closed, and they block it.","The correct answer is computed from the graph, in code.","No model ever writes the answer key."]},
+ {"id":"search","lines":["Three dials set the difficulty: pipe count, crossings, and image damage.","A logistic fit chooses where to sample next.","With full image damage, Claude Haiku's fitted pointbreak is about fifty pipes. GPT Luna's is about thirty nine.","The intervals overlap, so we claim no ranking. Pipe count is the dial with a clear effect."]},
+ {"id":"bench","lines":["The search produces a benchmark of sixty tasks, from Easy, through Frontier, to Beyond.","Filter them, open any one, and see its image, its dials, and its predicted accuracy."]},
+ {"id":"twin","lines":["Frontier tasks get a counterfactual twin.","Open a single valve, V one, and the true answer changes.","On this pair, Luna's recorded reply named just one fixture on the original,","then got the twin exactly right."]},
+ {"id":"run","lines":["In the web app, you can run your own model, with your own OpenRouter key, under a spend cap.","What you see here is a local replay of recorded Luna answers.","Accuracy with its interval, and consistency across twins.","Every reply is open to review, and the report exports as Markdown or HTML."]},
+ {"id":"proof","lines":["The evidence is checkable. An independent solver agrees on all eighty answers.","Twenty scenes rebuild byte for byte. Eight deliberately broken solvers are all caught.","A blank image scores zero.","And Codex, writing code over the scene as text, solves all thirty ablation tasks."]},
+ {"id":"tech","lines":["Under the hood, a Python pipeline: generator, harness, frontier search, benchmark, and validators.","A response cache replays every model call in Docker, with no API key.","The web app runs on Next.js, Supabase, and Vercel."]},
+ {"id":"close","lines":["Pointbreak.","Find where the model breaks, then check the proof."]}
+]

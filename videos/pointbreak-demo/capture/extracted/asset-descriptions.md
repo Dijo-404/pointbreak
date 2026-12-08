@@ -1,0 +1,93 @@
+# Asset Descriptions
+
+⚠️  No vision credentials — descriptions below are catalog-derived (alt text, headings, section context, filename) instead of Vision-generated. To get richer Vision descriptions on the next capture, set GEMINI_API_KEY (or GOOGLE_API_KEY), or HYPERFRAMES_VERTEX_PROJECT_ID plus HYPERFRAMES_VERTEX_SERVICE_ACCOUNT (or a short-lived HYPERFRAMES_VERTEX_ACCESS_TOKEN) for Vertex auth, and re-run.
+
+The `logo-<hash>.svg` filename prefix is a structural hint (DOM said this SVG was inside a `<header>`, home-link `<a>`, or had an aria-label matching the page brand). To pick the actual brand logo without Vision, open the `logo-*` candidates in a previewer or rasterize them with `sharp` before referencing — composing a fake logo ships off-brand in the final video.
+
+- every-main-task-easy-to-beyond.png — 46KB, every main task easy to beyond
+- favicon.svg — 0KB, favicon
+- frontier-task-task-97b717dcdf007f0a.png — 116KB, frontier task task 97b717dcdf007f0a
+- generated-pipe-network-with-45-pipes-at-.png — 102KB, generated pipe network with 45 pipes at 
+- generated-pipe-network-with-79-pipes-at-.png — 148KB, generated pipe network with 79 pipes at 
+- generated-pipe-network-with-9-pipes-at-d.png — 36KB, generated pipe network with 9 pipes at d
+- icon-apple-touch-icon-180x180.png — 1KB, icon apple touch icon 180x180
+- icon-icon-48x48.ico — 15KB, icon icon 48x48
+- icon-icon-any.svg — 0KB, icon icon any
+- image-26.png — 111KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- image-32.png — 110KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- image-40.png — 178KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- image-41.png — 124KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- image-49.png — 123KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- image-52.png — 197KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- image-55.png — 169KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- image-58.png — 130KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- image.png — 43KB, "Generated pipe network with 9 pipes at degradation 0.30", section: "Generate, search, score."
+- pipe-network-task-beyond-tier-62-pipes.png — 179KB, pipe network task beyond tier 62 pipes
+- pipe-network-task-beyond-tier-64-pipes.png — 142KB, pipe network task beyond tier 64 pipes
+- pipe-network-task-beyond-tier-66-pipes.png — 135KB, pipe network task beyond tier 66 pipes
+- pipe-network-task-beyond-tier-67-pipes.png — 123KB, pipe network task beyond tier 67 pipes
+- pipe-network-task-beyond-tier-68-pipes.png — 146KB, pipe network task beyond tier 68 pipes
+- pipe-network-task-beyond-tier-70-pipes.png — 143KB, pipe network task beyond tier 70 pipes
+- pipe-network-task-beyond-tier-71-pipes.png — 132KB, pipe network task beyond tier 71 pipes
+- pipe-network-task-beyond-tier-72-pipes.png — 177KB, pipe network task beyond tier 72 pipes
+- pipe-network-task-beyond-tier-73-pipes.png — 142KB, pipe network task beyond tier 73 pipes
+- pipe-network-task-beyond-tier-74-pipes.png — 194KB, pipe network task beyond tier 74 pipes
+- pipe-network-task-beyond-tier-75-pipes.png — 140KB, pipe network task beyond tier 75 pipes
+- pipe-network-task-beyond-tier-76-pipes.png — 79KB, pipe network task beyond tier 76 pipes
+- pipe-network-task-beyond-tier-77-pipes.png — 242KB, pipe network task beyond tier 77 pipes
+- pipe-network-task-beyond-tier-78-pipes.png — 173KB, pipe network task beyond tier 78 pipes
+- pipe-network-task-beyond-tier-79-pipes.png — 168KB, pipe network task beyond tier 79 pipes
+- pipe-network-task-easy-tier-10-pipes.png — 37KB, pipe network task easy tier 10 pipes
+- pipe-network-task-easy-tier-11-pipes.png — 30KB, pipe network task easy tier 11 pipes
+- pipe-network-task-easy-tier-12-pipes.png — 60KB, pipe network task easy tier 12 pipes
+- pipe-network-task-easy-tier-13-pipes.png — 59KB, pipe network task easy tier 13 pipes
+- pipe-network-task-easy-tier-14-pipes.png — 32KB, pipe network task easy tier 14 pipes
+- pipe-network-task-easy-tier-16-pipes.png — 79KB, pipe network task easy tier 16 pipes
+- pipe-network-task-easy-tier-17-pipes.png — 33KB, pipe network task easy tier 17 pipes
+- pipe-network-task-easy-tier-18-pipes.png — 76KB, pipe network task easy tier 18 pipes
+- pipe-network-task-easy-tier-19-pipes.png — 75KB, pipe network task easy tier 19 pipes
+- pipe-network-task-easy-tier-20-pipes.png — 73KB, pipe network task easy tier 20 pipes
+- pipe-network-task-easy-tier-21-pipes.png — 64KB, pipe network task easy tier 21 pipes
+- pipe-network-task-easy-tier-22-pipes.png — 66KB, pipe network task easy tier 22 pipes
+- pipe-network-task-easy-tier-23-pipes.png — 91KB, pipe network task easy tier 23 pipes
+- pipe-network-task-easy-tier-25-pipes.png — 47KB, pipe network task easy tier 25 pipes
+- pipe-network-task-easy-tier-28-pipes.png — 93KB, pipe network task easy tier 28 pipes
+- pipe-network-task-easy-tier-30-pipes.png — 128KB, pipe network task easy tier 30 pipes
+- pipe-network-task-frontier-tier-34-pipes.png — 95KB, pipe network task frontier tier 34 pipes
+- pipe-network-task-frontier-tier-38-pipes.png — 69KB, pipe network task frontier tier 38 pipes
+- pipe-network-task-frontier-tier-40-pipes.png — 103KB, pipe network task frontier tier 40 pipes
+- pipe-network-task-frontier-tier-41-pipes.png — 97KB, pipe network task frontier tier 41 pipes
+- pipe-network-task-frontier-tier-42-pipes.png — 57KB, pipe network task frontier tier 42 pipes
+- pipe-network-task-frontier-tier-43-pipes.png — 76KB, pipe network task frontier tier 43 pipes
+- pipe-network-task-frontier-tier-44-pipes.png — 127KB, pipe network task frontier tier 44 pipes
+- pipe-network-task-frontier-tier-45-pipes.png — 126KB, pipe network task frontier tier 45 pipes
+- pipe-network-task-frontier-tier-46-pipes.png — 183KB, pipe network task frontier tier 46 pipes
+- pipe-network-task-frontier-tier-48-pipes.png — 101KB, pipe network task frontier tier 48 pipes
+- pipe-network-task-frontier-tier-49-pipes.png — 168KB, pipe network task frontier tier 49 pipes
+- pipe-network-task-frontier-tier-52-pipes.png — 91KB, pipe network task frontier tier 52 pipes
+- pipe-network-task-frontier-tier-53-pipes.png — 168KB, pipe network task frontier tier 53 pipes
+- pipe-network-task-frontier-tier-54-pipes.png — 101KB, pipe network task frontier tier 54 pipes
+- space-y-8.png — 71KB, space y 8
+- twin-v1-flipped-task-ccea84a3ac4c01d7.png — 108KB, twin v1 flipped task ccea84a3ac4c01d7
+- svgs/logo-933b3a1f.svg — logo 933b3a1f
+- svgs/svg-1281dcc7.svg — svg 1281dcc7
+- svgs/svg-3047fae3.svg — svg 3047fae3
+- svgs/svg-50a0c85a.svg — svg 50a0c85a
+- svgs/svg-933b3a1f.svg — svg 933b3a1f
+- svgs/svg-9b4c0ae6.svg — svg 9b4c0ae6
+- svgs/svg-9c427423.svg — svg 9c427423
+- svgs/svg-a4150ede.svg — svg a4150ede
+- svgs/svg-dd0c5f9a.svg — svg dd0c5f9a
+- svgs/svg-f72aa293.svg — svg f72aa293
+- fonts/07935285219a259d-s.3j-a226dh71aj.woff2 — font file
+- fonts/07a39a8a4660cc7c-s.p.1v5bejj26fx9h.woff2 — font file
+- fonts/2a04751c893bf294-s.30bdpjkrtcces.woff2 — font file
+- fonts/2bb852295097cd96-s.34r5yzckw0h2s.woff2 — font file
+- fonts/4f6667dd39116621-s.00az9qtie3ho1.woff2 — font file
+- fonts/605ce01b664af129-s.p.0zr6hhvz-h9nw.woff2 — font file
+- fonts/6e342921ee4dcd9d-s.3f4zuumv8svu0.woff2 — font file
+- fonts/77814b00d5ca94a4-s.0i3h3th1vs4m7.woff2 — font file
+- fonts/9eb5a876700c0028-s.2jyz_zw3a8jit.woff2 — font file
+- fonts/GeistPixel_Square-s.p.3i-voztpvqxl2.woff2 — font file
+- fonts/b0c6b664fd57c2c6-s.27spqqad3wyeo.woff2 — font file
+- fonts/f58031ded4338640-s.2gwoz23eiro2t.woff2 — font file

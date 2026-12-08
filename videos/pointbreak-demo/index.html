@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:Geist;src:url('assets/fonts/geist.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:GeistMono;src:url('assets/fonts/geist-mono.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:GeistPixel;src:url('assets/fonts/geist-pixel.woff2') format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#08090a}
+#root{width:100%;height:100%;position:relative;overflow:hidden;font-family:Geist;color:#f2f3f5}
+.bg{position:absolute;inset:0;background:#08090a}
+.scene{position:absolute;inset:0;overflow:hidden;opacity:0;perspective:1800px}
+.mono{font-family:GeistMono;font-variant-numeric:tabular-nums}
+.pixel{font-family:GeistPixel;font-weight:400}
+.dim{color:#7b818b}
+.grad{background:linear-gradient(95deg,#4cc2d6,#a99cf2 55%,#e8a84e);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:64px;line-height:1.08;font-weight:600;letter-spacing:-0.03em}
+h2.huge{font-size:132px}
+h2.top{position:absolute;left:60px;top:62px;font-size:58px}
+.kicker{font-family:GeistMono;font-size:22px;letter-spacing:.22em;color:#9da2ab}
+.note{font-size:24px;color:#9da2ab}.reply .note{font-size:20px}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:30px}
+.glow{position:absolute;width:1300px;height:900px;border-radius:50%;pointer-events:none}
+.g1{left:-380px;top:-420px;background:radial-gradient(closest-side,rgba(76,194,214,.17),rgba(76,194,214,0))}
+.g2{right:-420px;bottom:-430px;background:radial-gradient(closest-side,rgba(232,168,78,.14),rgba(232,168,78,0))}
+.mosaic{position:absolute;left:-320px;top:-228px;width:2560px;height:1536px;background:url('assets/img/mosaic.png') center/cover;opacity:.62}
+.veil{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(8,9,10,.96) 30%,rgba(8,9,10,.68) 62%,rgba(8,9,10,.25))}
+h1.pixel{font-size:230px;line-height:1;letter-spacing:-0.01em}
+h1 span{display:inline-block}
+.rule{width:760px;height:3px;background:linear-gradient(90deg,#4cc2d6,#a99cf2,#e8a84e)}
+.lead{font-size:46px;color:#d5d8de;line-height:1.3}
+.lead.big{font-size:60px;font-weight:600;color:#f2f3f5}
+.url{font-size:38px;border:1px solid rgba(242,243,245,.28);background:#111215;border-radius:999px;padding:20px 46px}
+.col{position:absolute;top:170px;width:700px;display:flex;flex-direction:column;gap:46px}
+.col.left{left:150px}.col.right{left:1070px}
+.card{background:linear-gradient(180deg,#141518,#0e0f11);border:1px solid rgba(242,243,245,.1);border-radius:22px;padding:40px;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.dial{margin-bottom:34px}.dial label{display:block;font-size:26px;margin-bottom:14px}
+.track{height:8px;background:#26282d;border-radius:8px;position:relative;width:560px}
+.knob{position:absolute;left:0;top:-13px;width:34px;height:34px;border-radius:50%;background:#f2f3f5}
+.card.big{height:408px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.card.big .mono{font-size:200px;font-weight:500;letter-spacing:-.05em}
+.ask{background:radial-gradient(ellipse at center,rgba(8,9,10,.94) 35%,rgba(8,9,10,0) 75%);padding-bottom:60px}
+.win{position:absolute;border-radius:16px;overflow:hidden;border:1px solid rgba(242,243,245,.17);background:#0e0f11;box-shadow:0 50px 120px rgba(0,0,0,.7),0 0 90px rgba(76,194,214,.07)}
+.bar{height:42px;display:flex;align-items:center;gap:9px;padding:0 18px;background:#141518;border-bottom:1px solid rgba(242,243,245,.08)}
+.bar i{width:12px;height:12px;border-radius:50%;background:#33363d}
+.bar span{margin:0 auto;font-family:GeistMono;font-size:17px;color:#9da2ab;padding-right:60px}
+.screen{position:relative;overflow:hidden;background:#08090a}
+.cam{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
+.cam video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.dock{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:22px}
+#ru-key.dock{bottom:96px}.pill{background:rgba(20,21,24,.96);border:1px solid rgba(242,243,245,.2);border-radius:16px;padding:18px 30px;display:flex;flex-direction:column;gap:6px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.pill b{font-size:30px;font-weight:600}.pill span{font-size:24px;color:#a9aeb7}
+.pill.warn{border-color:rgba(232,168,78,.7)}
+.badge{position:absolute;right:20px;bottom:16px;z-index:3;display:flex;align-items:center;gap:12px;background:#2a2110;border:1px solid #e8a84e;color:#ffd595;font-family:GeistMono;font-size:22px;border-radius:999px;padding:11px 22px}
+.badge i{width:10px;height:10px;border-radius:50%;background:#e8a84e}
+.plate{position:absolute;overflow:hidden;border-radius:18px;background:#f4ede9;box-shadow:0 50px 110px rgba(0,0,0,.65)}
+.plate.rel{position:relative}
+.plate img{display:block}
+.plate .cam{width:960px}
+.ring{position:absolute;display:block;border-radius:50%;border:5px solid #1486a0;opacity:0}
+.ring.red{border-color:#d9482f}
+.ring.wet{border-color:#0d93b3;background:rgba(40,180,214,.28)}
+.ring.fill{background:rgba(40,180,214,.45)}
+.side{position:absolute;left:1120px;top:100px;width:730px;display:flex;flex-direction:column;gap:30px}
+.legend{display:flex;align-items:center;gap:16px;font-size:30px;color:#d5d8de}
+.legend.strong{font-size:36px;font-weight:600;color:#f2f3f5}
+.dot{width:20px;height:20px;border-radius:50%}.dot.blue{background:#4cc2d6}.dot.red{background:#e5735f}
+.card.answer{padding:30px;display:flex;flex-direction:column;gap:20px}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{font-family:GeistMono;font-size:27px;padding:10px 18px;border-radius:10px;background:rgba(76,194,214,.16);border:1px solid rgba(76,194,214,.55);color:#b8eef8}
+.twinbox{position:absolute;top:44px}
+.ttl{font-size:32px;font-weight:600;margin-bottom:18px}.ttl .mono{font-size:26px;color:#9da2ab}
+.reply{position:absolute;top:808px;width:780px;background:rgba(14,15,17,.97);border:1px solid rgba(242,243,245,.2);border-radius:16px;padding:12px 28px;display:flex;flex-direction:column;gap:3px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.reply .mono{font-size:28px}.reply em{font-style:normal;font-size:26px;font-weight:600}
+.bad{color:#ef8a76}.good{color:#74d8ab}
+.stats{position:absolute;left:1300px;top:190px;width:560px;display:flex;flex-direction:column;gap:16px}
+.stat{background:linear-gradient(90deg,#16181c,#0e0f11);border:1px solid rgba(242,243,245,.11);border-left:4px solid #4cc2d6;border-radius:14px;padding:14px 26px;height:122px;display:flex;flex-direction:column;justify-content:center}
+.stat b{font-family:GeistMono;font-size:48px;font-weight:500}.stat span{font-size:25px;color:#a9aeb7}
+.wires{position:absolute;inset:0}
+.link{fill:none;stroke:#4cc2d6;stroke-width:3;stroke-dasharray:80}
+.link.loop{stroke:#e8a84e;stroke-dasharray:1200}
+.link.drop{stroke-dasharray:8 8}
+.looplbl{position:absolute;left:300px;width:600px;top:190px;text-align:center;font-size:21px;color:#e8a84e}
+.node{position:absolute;top:310px;width:292px;height:142px;border-radius:18px;background:linear-gradient(180deg,#17191d,#0f1012);border:1px solid rgba(242,243,245,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.node b{font-size:29px;font-weight:600}.node span{font-size:19px;color:#9da2ab}
+.node.cache{top:540px;width:360px;height:126px}
+.strip{position:absolute;top:540px;width:960px;height:126px;border-radius:18px;border:1px dashed rgba(76,194,214,.55);display:flex;align-items:center;gap:34px;padding:0 38px}
+.strip b{font-family:GeistMono;font-size:30px;font-weight:500;color:#b8eef8}.strip span{font-size:24px;color:#c3c7ce}
+.row{position:absolute;left:90px;display:flex;align-items:center;gap:18px}
+.row label{width:150px;font-family:GeistMono;font-size:20px;color:#7b818b;letter-spacing:.14em;text-transform:uppercase}
+.row span{font-size:25px;padding:14px 26px;border-radius:999px;background:#141518;border:1px solid rgba(242,243,245,.13)}
+.cap{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;opacity:0}
+.cap span{font-size:32px;line-height:1.3;background:rgba(5,6,7,.9);border:1px solid rgba(242,243,245,.12);border-radius:12px;padding:11px 26px;max-width:1700px;text-align:center}
+#sweep{position:absolute;top:0;bottom:0;left:0;width:900px;opacity:0;pointer-events:none;background:linear-gradient(100deg,rgba(76,194,214,0),rgba(76,194,214,.09) 45%,rgba(169,156,242,.12) 55%,rgba(232,168,78,0))}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#progress{position:absolute;left:0;bottom:0;height:4px;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,#4cc2d6,#a99cf2,#e8a84e)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="155.577" data-width="1920" data-height="1080">
+<div class="bg"></div>
+<section class="scene" id="open"><div class="mosaic" id="m1"></div><div class="veil"></div><div class="center"><div class="kicker" id="o-k">PIPE-NETWORK BENCHMARK FOR VISION MODELS</div><h1 class="pixel" id="o-t"><span>P</span><span>o</span><span>i</span><span>n</span><span>t</span><span>b</span><span>r</span><span>e</span><span>a</span><span>k</span></h1><div class="rule" id="o-r"></div><p class="lead" id="o-p">Find the exact point where each AI model breaks.</p></div></section>
+<section class="scene" id="problem"><div class="glow g1"></div><div class="col left"><h2 id="p-h1">Difficulty,<br><span class="dim">set by hand.</span></h2><div class="card" id="p-d"><div class="dial"><label>Size</label><div class="track"><em class="knob" id="k0"></em></div></div><div class="dial"><label>Clutter</label><div class="track"><em class="knob" id="k1"></em></div></div><div class="dial"><label>Image quality</label><div class="track"><em class="knob" id="k2"></em></div></div><p class="note">hand-picked settings</p></div></div><div class="col right"><h2 id="p-h2">One number<br><span class="dim">comes out.</span></h2><div class="card big" id="p-n"><span class="mono" id="p-v">??%</span><p class="note">“accuracy”</p></div></div><div class="center ask" id="p-q"><h2 class="huge">Where does it<br><span class="grad">stop working?</span></h2></div></section>
+<section class="scene" id="solution"><div class="glow g2"></div><div class="win" id="w-home" style="left:200px;top:40px;width:1520px"><div class="bar"><i></i><i></i><i></i><span>pointbreak-five.vercel.app</span></div><div class="screen" style="height:855px"><div class="cam" id="w-home-cam"><video id="v-home" src="assets/video/home.mp4" data-start="17.225" data-duration="12.443" data-media-start="2.3" data-playback-rate="0.868" data-track-index="2" muted playsinline></video></div></div></div></section>
+<section class="scene" id="task"><div class="glow g1"></div><div class="plate" id="t-plate" style="left:80px;top:60px;width:960px;height:853px"><div class="cam" id="t-cam"><img src="assets/img/main.png" style="width:960px"><b class="ring " id="r-src" style="left:36px;top:464px;width:140px;height:140px"></b><b class="ring red" id="r-c0" style="left:70px;top:230px;width:72px;height:72px"></b><b class="ring red" id="r-c1" style="left:337px;top:284px;width:72px;height:72px"></b><b class="ring red" id="r-c2" style="left:817px;top:337px;width:72px;height:72px"></b><b class="ring wet" id="r-w0" style="left:503px;top:610px;width:60px;height:60px"></b><b class="ring wet" id="r-w1" style="left:716px;top:610px;width:60px;height:60px"></b><b class="ring wet" id="r-w2" style="left:396px;top:397px;width:60px;height:60px"></b><b class="ring wet" id="r-w3" style="left:76px;top:717px;width:60px;height:60px"></b><b class="ring wet" id="r-w4" style="left:183px;top:397px;width:60px;height:60px"></b><b class="ring wet" id="r-w5" style="left:76px;top:76px;width:60px;height:60px"></b><b class="ring wet" id="r-w6" style="left:183px;top:290px;width:60px;height:60px"></b><b class="ring wet" id="r-w7" style="left:503px;top:76px;width:60px;height:60px"></b><b class="ring wet" id="r-w8" style="left:822px;top:76px;width:60px;height:60px"></b><b class="ring wet" id="r-w9" style="left:716px;top:183px;width:60px;height:60px"></b></div></div><div class="side"><div class="kicker" id="t-k">REAL BENCHMARK TASK · 52 PIPES</div><h2 id="t-h">Which fixtures<br>receive water?</h2><div class="legend" id="t-l1"><i class="dot blue"></i>Water enters at SOURCE</div><div class="legend" id="t-l2"><i class="dot red"></i>Filled bowtie = closed valve</div><div class="card answer" id="t-a"><p class="note">Stored answer · graph reachability</p><div class="chips"><span class="chip wet">F3</span><span class="chip wet">F4</span><span class="chip wet">F6</span><span class="chip wet">F7</span><span class="chip wet">F8</span><span class="chip wet">F9</span><span class="chip wet">F11</span><span class="chip wet">F13</span><span class="chip wet">F14</span><span class="chip wet">F15</span></div></div><div class="legend strong" id="t-l3">No model writes the answer key.</div></div></section>
+<section class="scene" id="search"><div class="glow g2"></div><div class="win" id="w-chart" style="left:200px;top:40px;width:1520px"><div class="bar"><i></i><i></i><i></i><span>pointbreak-five.vercel.app · fitted accuracy by pipe count</span></div><div class="screen" style="height:855px"><div class="cam" id="w-chart-cam"><video id="v-chart" src="assets/video/chart.mp4" data-start="42.412" data-duration="22.216" data-media-start="0.2" data-playback-rate="1.000" data-track-index="2" muted playsinline></video></div></div><div class="dock" id="s-dials"><div class="pill"><b>Pipe count</b><span class="mono">8 → 80</span></div><div class="pill"><b>Crossing rate</b><span class="mono">0 → 0.6</span></div><div class="pill"><b>Image degradation</b><span class="mono">0 → 1</span></div></div><div class="dock" id="s-method"><div class="pill"><b>168 calls per model</b><span class="mono">48 Sobol · 96 adaptive · 24 held out</span></div></div><div class="dock" id="s-over"><div class="pill warn"><b>95% intervals overlap</b><span class="mono">no model ranking claimed</span></div><div class="pill"><b>Pipe count</b><span class="mono">the dial with a clear effect</span></div></div></div></section>
+<section class="scene" id="bench"><div class="glow g1"></div><div class="win" id="w-bench" style="left:200px;top:40px;width:1520px"><div class="bar"><i></i><i></i><i></i><span>pointbreak-five.vercel.app/benchmark</span></div><div class="screen" style="height:855px"><div class="cam" id="w-bench-cam"><video id="v-bench" src="assets/video/bench.mp4" data-start="64.628" data-duration="12.376" data-media-start="0.0" data-playback-rate="1.285" data-track-index="2" muted playsinline></video></div></div><div class="dock" id="b-tags"><div class="pill"><b>Easy</b><span class="mono">20 tasks</span></div><div class="pill"><b>Frontier</b><span class="mono">20 + 20 twins</span></div><div class="pill"><b>Beyond</b><span class="mono">20 tasks</span></div></div></div></section>
+<section class="scene" id="twin"><div class="glow g2"></div><div class="twinbox" id="tw-a" style="left:130px"><div class="ttl">Original · <span class="mono">V1 closed</span></div><div class="plate rel" style="width:780px;height:693px"><img src="assets/img/main.png" style="width:780px"><b class="ring red" id="r-v1a" style="left:476px;top:520px;width:88px;height:88px"></b></div></div><div class="twinbox" id="tw-b" style="left:1010px"><div class="ttl">Counterfactual twin · <span class="mono">V1 open</span></div><div class="plate rel" style="width:780px;height:693px"><img src="assets/img/twin.png" style="width:780px"><b class="ring wet" id="r-v1b" style="left:476px;top:520px;width:88px;height:88px"></b><b class="ring wet fill" id="r-f10" style="left:397px;top:571px;width:72px;height:72px"></b></div></div><div class="reply" id="re-a" style="left:130px"><p class="note">GPT-6 Luna · parsed answer</p><span class="mono">ANSWER: F15</span><em class="bad">✕ truth has 10 fixtures</em></div><div class="reply" id="re-b" style="left:1010px"><p class="note">GPT-6 Luna · parsed answer</p><span class="mono">ANSWER: F3, F4, F6–F11, F13–F15</span><em class="good">✓ exactly right, 11 fixtures</em></div></section>
+<section class="scene" id="run"><div class="glow g1"></div><div class="win" id="w-run" style="left:200px;top:40px;width:1520px"><div class="bar"><i></i><i></i><i></i><span>localhost · replay of the Pointbreak web app</span></div><div class="screen" style="height:855px"><div class="cam" id="w-run-cam"><video id="v-runs" src="assets/video/runs.mp4" data-start="92.180" data-duration="13.400" data-media-start="0.0" data-playback-rate="1.000" data-track-index="2" muted playsinline></video><video id="v-review" src="assets/video/review.mp4" data-start="105.580" data-duration="3.100" data-media-start="1.3" data-playback-rate="1.000" data-track-index="2" muted playsinline></video><video id="v-report" src="assets/video/report.mp4" data-start="108.680" data-duration="3.220" data-media-start="2.2" data-playback-rate="1.000" data-track-index="2" muted playsinline></video></div></div><div class="dock" id="ru-key"><div class="pill"><b>Your OpenRouter key</b><span class="mono">AES-256-GCM encrypted</span></div><div class="pill"><b>Spend cap</b><span class="mono">run pauses at the limit</span></div></div><div class="badge" id="run-badge"><i></i>LOCAL REPLAY · recorded GPT-6 Luna answers · not a live account</div></div></section>
+<section class="scene" id="proof"><div class="glow g2"></div><h2 class="top" id="pr-h">Evidence you can <span class="grad">check.</span></h2><div class="win" id="w-res" style="left:60px;top:190px;width:1190px"><div class="bar"><i></i><i></i><i></i><span>pointbreak-five.vercel.app/results</span></div><div class="screen" style="height:669px"><div class="cam" id="w-res-cam"><video id="v-results" src="assets/video/results.mp4" data-start="111.900" data-duration="19.187" data-media-start="0.0" data-playback-rate="1.141" data-track-index="2" muted playsinline></video></div></div></div><div class="stats"><div class="stat" id="st0"><b>80 / 80</b><span>answers agree with an independent solver</span></div><div class="stat" id="st1"><b>20 / 20</b><span>scenes rebuild byte for byte</span></div><div class="stat" id="st2"><b>8 / 8</b><span>deliberately wrong solvers caught</span></div><div class="stat" id="st3"><b>0%</b><span>score on a blank image</span></div><div class="stat" id="st4"><b>30 / 30</b><span>Codex writing code over the scene as text</span></div></div></section>
+<section class="scene" id="tech"><div class="glow g1"></div><h2 class="top" id="te-h">Under the hood</h2><svg class="wires" viewBox="0 0 1920 1080"><path class="link" id="l0" d="M382 380 H452"/><path class="link" id="l1" d="M744 380 H814"/><path class="link" id="l2" d="M1106 380 H1176"/><path class="link" id="l3" d="M1468 380 H1538"/><path class="link loop" id="loop" d="M960 308 C960 200 236 200 236 308"/><path class="link drop" id="dr" d="M598 452 V540"/></svg><div class="looplbl mono" id="te-loop">next difficulty settings</div><div class="node" id="n0" style="left:90px"><b>Generator</b><span class="mono">seeded scenes + answers</span></div><div class="node" id="n1" style="left:452px"><b>Harness</b><span class="mono">model calls + cache</span></div><div class="node" id="n2" style="left:814px"><b>Frontier search</b><span class="mono">Sobol → adaptive fit</span></div><div class="node" id="n3" style="left:1176px"><b>Emitter</b><span class="mono">tiers + twins</span></div><div class="node" id="n4" style="left:1538px"><b>Validators</b><span class="mono">checks + report</span></div><div class="node cache" id="te-cache" style="left:420px"><b>SQLite response cache</b><span class="mono">record · replay · live</span></div><div class="strip" id="te-docker" style="left:860px"><b>docker run pointbreak</b><span>replays every model call · no API key</span></div><div class="row" id="te-web" style="top:735px"><label>Web app</label><span>Next.js 16</span><span>Supabase Auth + Postgres + RLS</span><span>Vercel</span></div><div class="row" id="te-models" style="top:830px"><label>Models</label><span>Claude Haiku 5.5</span><span>GPT-6 Luna</span><span>GPT-5.3 Codex</span><span>via OpenRouter</span></div></section>
+<section class="scene" id="close"><div class="mosaic" id="m2"></div><div class="veil"></div><div class="center"><h1 class="pixel" id="c-t">Pointbreak</h1><p class="lead big" id="c-p">Find where the model breaks,<br><span class="grad">then check the proof.</span></p><div class="url mono" id="c-u">pointbreak-five.vercel.app</div></div></section>
+<div id="sweep"></div>
+<div class="cap" id="cap0"><span>Most visual benchmarks set difficulty by hand, then report a single accuracy number.</span></div>
+<div class="cap" id="cap1"><span>That number depends on dials someone picked.</span></div>
+<div class="cap" id="cap2"><span>It never tells you where a model actually stops working.</span></div>
+<div class="cap" id="cap3"><span>Pointbreak searches for that point instead.</span></div>
+<div class="cap" id="cap4"><span>It draws pipe networks, asks vision models which fixtures receive water,</span></div>
+<div class="cap" id="cap5"><span>and raises the difficulty until accuracy falls to fifty percent.</span></div>
+<div class="cap" id="cap6"><span>Here is one task. Water enters at the source.</span></div>
+<div class="cap" id="cap7"><span>Filled valves are closed, and they block it.</span></div>
+<div class="cap" id="cap8"><span>The correct answer is computed from the graph, in code.</span></div>
+<div class="cap" id="cap9"><span>No model ever writes the answer key.</span></div>
+<div class="cap" id="cap10"><span>Three dials set the difficulty: pipe count, crossings, and image damage.</span></div>
+<div class="cap" id="cap11"><span>A logistic fit chooses where to sample next.</span></div>
+<div class="cap" id="cap12"><span>With full image damage, Claude Haiku's fitted pointbreak is about fifty pipes. GPT Luna's is about thirty nine.</span></div>
+<div class="cap" id="cap13"><span>The intervals overlap, so we claim no ranking. Pipe count is the dial with a clear effect.</span></div>
+<div class="cap" id="cap14"><span>The search produces a benchmark of sixty tasks, from Easy, through Frontier, to Beyond.</span></div>
+<div class="cap" id="cap15"><span>Filter them, open any one, and see its image, its dials, and its predicted accuracy.</span></div>
+<div class="cap" id="cap16"><span>Frontier tasks get a counterfactual twin.</span></div>
+<div class="cap" id="cap17"><span>Open a single valve, V one, and the true answer changes.</span></div>
+<div class="cap" id="cap18"><span>On this pair, Luna's recorded reply named just one fixture on the original,</span></div>
+<div class="cap" id="cap19"><span>then got the twin exactly right.</span></div>
+<div class="cap" id="cap20"><span>In the web app, you can run your own model, with your own OpenRouter key, under a spend cap.</span></div>
+<div class="cap" id="cap21"><span>What you see here is a local replay of recorded Luna answers.</span></div>
+<div class="cap" id="cap22"><span>Accuracy with its interval, and consistency across twins.</span></div>
+<div class="cap" id="cap23"><span>Every reply is open to review, and the report exports as Markdown or HTML.</span></div>
+<div class="cap" id="cap24"><span>The evidence is checkable. An independent solver agrees on all eighty answers.</span></div>
+<div class="cap" id="cap25"><span>Twenty scenes rebuild byte for byte. Eight deliberately broken solvers are all caught.</span></div>
+<div class="cap" id="cap26"><span>A blank image scores zero.</span></div>
+<div class="cap" id="cap27"><span>And Codex, writing code over the scene as text, solves all thirty ablation tasks.</span></div>
+<div class="cap" id="cap28"><span>Under the hood, a Python pipeline: generator, harness, frontier search, benchmark, and validators.</span></div>
+<div class="cap" id="cap29"><span>A response cache replays every model call in Docker, with no API key.</span></div>
+<div class="cap" id="cap30"><span>The web app runs on Next.js, Supabase, and Vercel.</span></div>
+<div id="progress"></div>
+<div id="fade"></div>
+<audio id="mix" src="assets/mix.wav" data-start="0" data-duration="155.577" data-track-index="9" data-volume="1"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#m1",{scale:1.22,x:-80,y:30},{scale:1.04,x:70,y:-30,duration:4.697,ease:"none"},0.0);
+tl.fromTo("#o-t span",{y:28,scale:0.92},{y:0,scale:1,duration:0.8,ease:"back.out(1.8)",stagger:0.055},0);
+tl.fromTo("#o-r",{scaleX:0},{scaleX:1,duration:1,ease:"expo.out"},1.1);
+tl.fromTo("#o-p",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},1.5);
+tl.to("#open .center",{scale:1.12,duration:0.6,ease:"power3.in"},4.097);
+tl.set("#open",{opacity:1},0);
+tl.to("#open",{opacity:0,duration:0.3,ease:"power2.inOut"},4.377);
+tl.fromTo("#p-h1",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},5.197);
+tl.fromTo("#p-d",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},5.597);
+tl.fromTo("#p-h2",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},7.997);
+tl.fromTo("#p-n",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},8.397);
+tl.fromTo("#k0",{x:70},{x:360,duration:1.1,ease:"power2.inOut"},10.904);
+tl.to("#k0",{x:215,duration:0.8,ease:"power2.inOut"},12.104);
+tl.fromTo("#k1",{x:400},{x:130,duration:1.1,ease:"power2.inOut"},11.024);
+tl.to("#k1",{x:265,duration:0.8,ease:"power2.inOut"},12.203999999999999);
+tl.fromTo("#k2",{x:210},{x:460,duration:1.1,ease:"power2.inOut"},11.144);
+tl.to("#k2",{x:335,duration:0.8,ease:"power2.inOut"},12.303999999999998);
+tl.set("#p-v",{textContent:"81%"},11.15);
+tl.set("#p-v",{textContent:"47%"},11.55);
+tl.set("#p-v",{textContent:"93%"},11.95);
+tl.set("#p-v",{textContent:"62%"},12.35);
+tl.set("#p-v",{textContent:"??%"},12.75);
+tl.to("#problem .col",{opacity:0.06,duration:0.5,ease:"power2.inOut"},13.06);
+tl.fromTo("#p-q",{opacity:0,y:60,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.9,ease:"power3.out",stagger:0.0},13.26);
+tl.fromTo("#problem",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},4.697);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},4.297);
+tl.to("#problem",{opacity:0,duration:0.3,ease:"power2.inOut"},16.905);
+tl.fromTo("#w-home",{y:90,scale:0.93,opacity:0,rotationX:9},{y:0,scale:1,opacity:1,rotationX:0,duration:1.1,ease:"expo.out"},17.275);
+tl.to("#w-home-cam",{x:-50.7,y:0.0,scale:1.28,duration:2.2,ease:"power3.inOut"},20.317);
+tl.to("#w-home-cam",{x:0.0,y:0.0,scale:1.0,duration:2.0,ease:"power3.inOut"},25.221);
+tl.fromTo("#solution",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},17.225);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},16.825000000000003);
+tl.to("#solution",{opacity:0,duration:0.3,ease:"power2.inOut"},29.348);
+tl.fromTo("#t-plate",{x:-80,opacity:0,scale:0.95},{x:0,opacity:1,scale:1,duration:1,ease:"expo.out"},29.718);
+tl.fromTo("#t-k",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},29.968);
+tl.fromTo("#t-h",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},30.118);
+tl.to("#t-cam",{x:0.0,y:-508.7,scale:1.75,duration:1.2,ease:"power3.inOut"},31.168);
+tl.fromTo("#r-src",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},31.768);
+tl.fromTo("#t-l1",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},31.768);
+tl.to("#t-cam",{x:-152.8,y:0.0,scale:1.35,duration:1.0,ease:"power3.inOut"},33.264);
+tl.fromTo("#r-c0,#r-c1,#r-c2",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.35},33.864);
+tl.fromTo("#t-l2",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},33.764);
+tl.to("#t-cam",{x:0.0,y:0.0,scale:1.0,duration:1.0,ease:"power3.inOut"},35.727);
+tl.to("#r-src,#r-c0,#r-c1,#r-c2",{opacity:0,duration:0.4,ease:"power2.inOut"},35.827);
+tl.fromTo("#t-a",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},36.127);
+tl.fromTo("#task .ring.wet",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.5,ease:"back.out(1.8)",stagger:0.16},36.627);
+tl.fromTo("#task .chip",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.5,ease:"back.out(1.8)",stagger:0.16},36.627);
+tl.fromTo("#t-l3",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},39.357);
+tl.fromTo("#task",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},29.668);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},29.268);
+tl.to("#task",{opacity:0,duration:0.3,ease:"power2.inOut"},42.092);
+tl.fromTo("#w-chart",{y:90,scale:0.93,opacity:0,rotationX:9},{y:0,scale:1,opacity:1,rotationX:0,duration:1.1,ease:"expo.out"},42.462);
+tl.to("#w-chart-cam",{x:-67.6,y:-69.0,scale:1.12,duration:1.6,ease:"power3.inOut"},43.012);
+tl.fromTo("#s-dials .pill",{opacity:0,y:40,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.7,ease:"power3.out",stagger:0.7},43.912);
+tl.to("#s-dials",{opacity:0,duration:0.4,ease:"power2.inOut"},47.757);
+tl.fromTo("#s-method",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},47.957);
+tl.to("#s-method",{opacity:0,duration:0.4,ease:"power2.inOut"},50.54);
+tl.to("#w-chart-cam",{x:-1140.0,y:-200.6,scale:1.75,duration:1.5,ease:"power3.inOut"},50.74);
+tl.to("#w-chart-cam",{x:-64.2,y:-87.6,scale:1.22,duration:1.5,ease:"power3.inOut"},58.052);
+tl.fromTo("#s-over .pill",{opacity:0,y:40,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.7,ease:"power3.out",stagger:2.4},58.552);
+tl.fromTo("#search",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},42.412);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},42.012);
+tl.to("#search",{opacity:0,duration:0.3,ease:"power2.inOut"},64.308);
+tl.fromTo("#w-bench",{y:90,scale:0.93,opacity:0,rotationX:9},{y:0,scale:1,opacity:1,rotationX:0,duration:1.1,ease:"expo.out"},64.678);
+tl.fromTo("#b-tags .pill",{opacity:0,y:40,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.6,ease:"power3.out",stagger:0.5},67.128);
+tl.to("#b-tags",{opacity:0,duration:0.4,ease:"power2.inOut"},71.648);
+tl.to("#w-bench-cam",{x:-106.4,y:-102.0,scale:1.14,duration:3.0,ease:"power3.inOut"},65.828);
+tl.to("#w-bench-cam",{x:-45.6,y:-51.3,scale:1.06,duration:1.6,ease:"power3.inOut"},73.828);
+tl.fromTo("#bench",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},64.628);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},64.228);
+tl.to("#bench",{opacity:0,duration:0.3,ease:"power2.inOut"},76.684);
+tl.fromTo("#tw-a",{opacity:0,y:60,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.9,ease:"power3.out",stagger:0.0},77.104);
+tl.fromTo("#tw-b",{opacity:0,y:60,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.9,ease:"power3.out",stagger:0.0},77.354);
+tl.fromTo("#r-v1a",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},80.459);
+tl.fromTo("#r-v1b",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},80.959);
+tl.fromTo("#r-f10",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},82.559);
+tl.to("#r-v1a",{scale:1.25,duration:0.35,yoyo:true,repeat:3,ease:"sine.inOut"},83.259);
+tl.to("#r-v1b",{scale:1.25,duration:0.35,yoyo:true,repeat:3,ease:"sine.inOut"},83.259);
+tl.to("#r-f10",{scale:1.25,duration:0.35,yoyo:true,repeat:3,ease:"sine.inOut"},83.259);
+tl.fromTo("#re-a",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},84.701);
+tl.fromTo("#re-b",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},89.545);
+tl.fromTo("#twin",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},77.004);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},76.604);
+tl.to("#twin",{opacity:0,duration:0.3,ease:"power2.inOut"},91.86);
+tl.fromTo("#w-run",{y:90,scale:0.93,opacity:0,rotationX:9},{y:0,scale:1,opacity:1,rotationX:0,duration:1.1,ease:"expo.out"},92.23);
+tl.fromTo("#ru-key .pill",{opacity:0,y:40,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.6,ease:"power3.out",stagger:1.2},94.68);
+tl.to("#ru-key",{opacity:0,duration:0.4,ease:"power2.inOut"},97.909);
+tl.fromTo("#run-badge",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},92.78);
+tl.to("#w-run-cam",{x:-152.0,y:0.0,scale:1.2,duration:1.4,ease:"power3.inOut"},99.109);
+tl.to("#w-run-cam",{x:0.0,y:-198.9,scale:1.38,duration:1.4,ease:"power3.inOut"},102.98);
+tl.to("#w-run-cam",{x:-91.2,y:-51.3,scale:1.12,duration:0.4,ease:"power3.inOut"},105.18);
+tl.to("#w-run-cam",{x:0.0,y:0.0,scale:1.0,duration:1.0,ease:"power3.inOut"},108.68);
+tl.fromTo("#run",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},92.18);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},91.78);
+tl.to("#run",{opacity:0,duration:0.3,ease:"power2.inOut"},111.58);
+tl.fromTo("#w-res",{y:90,scale:0.93,opacity:0,rotationX:9},{y:0,scale:1,opacity:1,rotationX:0,duration:1.1,ease:"expo.out"},111.95);
+tl.fromTo("#pr-h",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},112.1);
+tl.fromTo("#st0",{opacity:0,y:30,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.7,ease:"power3.out",stagger:0.0},114.6);
+tl.fromTo("#st1",{opacity:0,y:30,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.7,ease:"power3.out",stagger:0.0},117.631);
+tl.fromTo("#st2",{opacity:0,y:30,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.7,ease:"power3.out",stagger:0.0},120.131);
+tl.fromTo("#st3",{opacity:0,y:30,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.7,ease:"power3.out",stagger:0.0},123.059);
+tl.fromTo("#st4",{opacity:0,y:30,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.7,ease:"power3.out",stagger:0.0},125.424);
+tl.fromTo("#w-res-cam",{scale:1},{scale:1.1,x:-60,duration:19.187,ease:"none"},111.9);
+tl.fromTo("#proof",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},111.9);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},111.5);
+tl.to("#proof",{opacity:0,duration:0.3,ease:"power2.inOut"},130.767);
+tl.fromTo("#te-h",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},131.237);
+tl.fromTo("#n0",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},132.687);
+tl.fromTo("#n1",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},133.537);
+tl.fromTo("#l0",{strokeDashoffset:80,opacity:0},{strokeDashoffset:0,opacity:1,duration:0.4},133.287);
+tl.fromTo("#n2",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},134.387);
+tl.fromTo("#l1",{strokeDashoffset:80,opacity:0},{strokeDashoffset:0,opacity:1,duration:0.4},134.137);
+tl.fromTo("#n3",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},135.237);
+tl.fromTo("#l2",{strokeDashoffset:80,opacity:0},{strokeDashoffset:0,opacity:1,duration:0.4},134.987);
+tl.fromTo("#n4",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.6,ease:"back.out(1.8)",stagger:0.0},136.087);
+tl.fromTo("#l3",{strokeDashoffset:80,opacity:0},{strokeDashoffset:0,opacity:1,duration:0.4},135.837);
+tl.fromTo("#loop",{strokeDashoffset:1200,opacity:0},{strokeDashoffset:0,opacity:1,duration:1.2,ease:"power2.inOut"},136.787);
+tl.fromTo("#te-loop",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},137.387);
+tl.fromTo("#dr",{opacity:0},{opacity:1,duration:0.4},137.848);
+tl.fromTo("#te-cache",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},137.948);
+tl.fromTo("#te-docker",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},139.24800000000002);
+tl.fromTo("#te-web",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},142.615);
+tl.fromTo("#te-models",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},143.915);
+tl.fromTo("#tech",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},131.087);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},130.68699999999998);
+tl.to("#tech",{opacity:0,duration:0.3,ease:"power2.inOut"},146.9);
+tl.fromTo("#m2",{scale:1.22,x:-80,y:30},{scale:1.04,x:70,y:-30,duration:8.357,ease:"none"},147.22);
+tl.fromTo("#c-t",{opacity:0,y:50,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1.1,ease:"power3.out",stagger:0.0},147.42);
+tl.fromTo("#c-p",{opacity:0,y:34,filter:"blur(10px)"},{opacity:1,y:0,filter:"blur(0px)",duration:0.8,ease:"power3.out",stagger:0.0},149.017);
+tl.fromTo("#c-u",{opacity:0,scale:0.6},{opacity:1,scale:1,duration:0.7,ease:"back.out(1.8)",stagger:0.0},150.617);
+tl.fromTo("#close .center",{scale:0.97},{scale:1.04,duration:8.357,ease:"none"},147.22);
+tl.to("#fade",{opacity:1,duration:1.2},154.327);
+tl.fromTo("#close",{opacity:0},{opacity:1,duration:0.4,ease:"power2.out"},147.22);
+tl.fromTo("#sweep",{xPercent:-120,opacity:1},{xPercent:220,opacity:1,duration:0.9,ease:"power2.inOut",immediateRender:false},146.82);
+tl.fromTo("#cap0",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},5.317);
+tl.to("#cap0",{opacity:0,duration:0.16},10.724);
+tl.fromTo("#cap1",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},10.824);
+tl.to("#cap1",{opacity:0,duration:0.16},13.180);
+tl.fromTo("#cap2",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},13.280);
+tl.to("#cap2",{opacity:0,duration:0.16},16.425);
+tl.fromTo("#cap3",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},17.845);
+tl.to("#cap3",{opacity:0,duration:0.16},20.137);
+tl.fromTo("#cap4",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},20.237);
+tl.to("#cap4",{opacity:0,duration:0.16},24.641);
+tl.fromTo("#cap5",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},24.741);
+tl.to("#cap5",{opacity:0,duration:0.16},28.868);
+tl.fromTo("#cap6",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},30.288);
+tl.to("#cap6",{opacity:0,duration:0.16},33.284);
+tl.fromTo("#cap7",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},33.384);
+tl.to("#cap7",{opacity:0,duration:0.16},35.847);
+tl.fromTo("#cap8",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},35.947);
+tl.to("#cap8",{opacity:0,duration:0.16},39.177);
+tl.fromTo("#cap9",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},39.277);
+tl.to("#cap9",{opacity:0,duration:0.16},41.612);
+tl.fromTo("#cap10",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},43.032);
+tl.to("#cap10",{opacity:0,duration:0.16},47.777);
+tl.fromTo("#cap11",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},47.877);
+tl.to("#cap11",{opacity:0,duration:0.16},50.660);
+tl.fromTo("#cap12",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},50.760);
+tl.to("#cap12",{opacity:0,duration:0.16},58.172);
+tl.fromTo("#cap13",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},58.272);
+tl.to("#cap13",{opacity:0,duration:0.16},63.828);
+tl.fromTo("#cap14",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},65.248);
+tl.to("#cap14",{opacity:0,duration:0.16},70.868);
+tl.fromTo("#cap15",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},70.968);
+tl.to("#cap15",{opacity:0,duration:0.16},76.204);
+tl.fromTo("#cap16",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},77.624);
+tl.to("#cap16",{opacity:0,duration:0.16},80.279);
+tl.fromTo("#cap17",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},80.379);
+tl.to("#cap17",{opacity:0,duration:0.16},84.121);
+tl.fromTo("#cap18",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},84.221);
+tl.to("#cap18",{opacity:0,duration:0.16},89.265);
+tl.fromTo("#cap19",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},89.365);
+tl.to("#cap19",{opacity:0,duration:0.16},91.380);
+tl.fromTo("#cap20",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},92.800);
+tl.to("#cap20",{opacity:0,duration:0.16},97.929);
+tl.fromTo("#cap21",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},98.029);
+tl.to("#cap21",{opacity:0,duration:0.16},101.900);
+tl.fromTo("#cap22",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},102.000);
+tl.to("#cap22",{opacity:0,duration:0.16},105.551);
+tl.fromTo("#cap23",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},105.651);
+tl.to("#cap23",{opacity:0,duration:0.16},111.100);
+tl.fromTo("#cap24",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},112.520);
+tl.to("#cap24",{opacity:0,duration:0.16},117.351);
+tl.fromTo("#cap25",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},117.451);
+tl.to("#cap25",{opacity:0,duration:0.16},122.879);
+tl.fromTo("#cap26",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},122.979);
+tl.to("#cap26",{opacity:0,duration:0.16},124.844);
+tl.fromTo("#cap27",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},124.944);
+tl.to("#cap27",{opacity:0,duration:0.16},130.287);
+tl.fromTo("#cap28",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},131.707);
+tl.to("#cap28",{opacity:0,duration:0.16},137.668);
+tl.fromTo("#cap29",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},137.768);
+tl.to("#cap29",{opacity:0,duration:0.16},142.535);
+tl.fromTo("#cap30",{opacity:0,y:14},{opacity:1,y:0,duration:0.22,ease:"power2.out"},142.635);
+tl.to("#cap30",{opacity:0,duration:0.16},146.420);
+tl.fromTo("#progress",{scaleX:0},{scaleX:1,duration:155.577,ease:"none"},0);
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
+</html>

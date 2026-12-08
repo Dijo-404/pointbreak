@@ -1,0 +1,303 @@
+[a] Skip to content
+[span] Pointbreak
+[span] Pointbreak
+[a] Sign in
+[a] Run your model
+[span] Find the exact point
+[span] where a vision model stops reading pipes correctly.
+[p] Pointbreak draws pipe-network images and asks which fixtures get water. It raises the difficulty until each model's accuracy falls to 50 percent. Every answer is computed from the graph in code, never by a model.
+[a] Run your model
+[a] Browse the benchmark
+[span] Fitted accuracy by pipe count
+[span] Benchmark v1
+[button] Full degradation
+[button] Clean render
+[li] Haiku
+[li] Luna
+[text] 100
+[text] pipes in the network
+[text] Haiku
+[tspan] 50.1
+[text] Luna
+[tspan] 38.6
+[text] Haiku
+[text] Luna
+[p] Fitted accuracy with 30% of pipes crossing. Bands are 95% intervals on each pointbreak. Each model's clean and degraded intervals overlap, and the two models overlap under the same condition. Haiku clean and Luna degraded do not.
+[dt] Haiku
+[dt] pointbreak
+[span] 50.1 pipes
+[span] full degradation
+[span] , 95% interval
+[span] 40.7
+[span] 59.4
+[dt] Luna
+[dt] pointbreak
+[span] 38.6 pipes
+[span] full degradation
+[span] , 95% interval
+[span] 31.1
+[span] 47.2
+[p] Each model's clean and degraded intervals overlap, and so do the two models under the same condition. The crossing and degradation coefficients include zero.
+[p] Rebuild hashes
+[span] 20 of 20
+[p] Answer check
+[span] 80 of 80
+[p] Blind baseline
+[p] blank image scores zero
+[p] Mutations caught
+[span] 8 of 8
+[p] Parse failures
+[span] 39 of 336
+[p] fit and holdout calls, counted as wrong
+[span] Answers come from graph reachability in code, not from a model.
+[span] Difficulty is searched, not hand-tuned: each image has its dials turned until a model's accuracy crosses 50 percent, so the breaking point is found rather than picked.
+[dt] Task family
+[dd] Pipe networks
+[dt] Models evaluated
+[dd] 2 (Haiku, Luna)
+[dt] Calls recorded per model
+[dd] 448
+[dt] Fit sample
+[dd] 144 per model
+[dt] Benchmark size
+[dd] 60 tasks + 20 twins
+[dt] Tiering model
+[dd] Luna
+[dt] Pipe range
+[dd] 8 to 80
+[h2] Generate, search, score.
+[p] 9 pipes
+[p] degradation 0.30
+[p] 45 pipes
+[p] degradation 0.12
+[p] 79 pipes
+[p] degradation 0.84
+[p] Dials:
+[p] pipes, crossing rate 0 to 0.6, degradation 0 to 1
+[h3] Generate
+[p] A scene sampler builds a pipe network with valves, fixtures and overpasses at the difficulty you dial in. A crossing can look like a joint, so the picture is ambiguous on purpose.
+[text] 50%
+[text] pipes
+[p] Haiku
+[p] pointbreak
+[p] pipes, 95% interval
+[h3] Search
+[p] Sobol points and a logistic fit find where each model drops to 50 percent along pipe count, crossing rate and image degradation, then narrow the interval around it.
+[figcaption] Frontier task
+[figcaption] Twin, V1 flipped
+[p] Flip V1:
+[p] F9 now receives water
+[dt] Easy
+[dd] 80% or higher
+[dt] Frontier
+[dd] 35 to 65%
+[dt] Beyond
+[dd] 20% or lower
+[h3] Score
+[p] Tasks are binned by the reference model's predicted accuracy. Each Frontier task gets a counterfactual twin that flips one valve, so the answer changes.
+[h2] Every main task, easy to beyond.
+[p] These are the real benchmark tasks, ordered from easy to beyond. Predicted accuracy is a prediction from the reference models, not a score. Open any tile to see that task on the benchmark page.
+[span] predicted
+[h2] A result you can check, task by task.
+[h3] Run your model
+[p] Add an OpenRouter key, pick a model and a spend cap, and run the quick or full benchmark.
+[h3] Review every task
+[p] Open each image with its question, the model's answer and the stored reference, and see why it was right or wrong.
+[h3] Export a research report
+[p] Download a Markdown or HTML report built from your run's results, with intervals and the limits stated.
+[a] Run your model
+[a] See the results
+[span] Run summary
+[span] Example numbers, not a real run
+[h3] Accuracy by tier
+[p] Each bar is a tier. The band is a 95% interval.
+[div] Easy
+[span] 91% (82% to 97%)
+[div] Frontier
+[span] 52% (38% to 66%)
+[div] Beyond
+[span] 18% (8% to 31%)
+[span] 25%
+[span] 50%
+[span] 75%
+[span] 100%
+[h3] Twin consistency,
+[h3] pairs
+[dt] Both right
+[dt] Main only
+[dt] Twin only
+[dt] Both wrong
+[h2] Run your model on the benchmark.
+[p] Your key stays encrypted on the server. Set a spend cap and stop at any point. Results show intervals and the limits, not just a score.
+[a] Run your model
+[a] Read the docs
+[span] Pointbreak
+[p] A benchmark that finds where vision models stop reading pipe networks correctly. Answers come from graph reachability in code.
+[a] Benchmark
+[a] Run your model
+[a] Your runs
+[a] Code on GitHub
+[p] Limits: parse failures count as wrong, the benchmark has one task family and two models, and scenes above 48 pipes are not stable against earlier generator versions. Each model's clean and degraded pointbreak intervals overlap, as do the two models under the same condition, and the crossing and degradation coefficients include zero.
+[span] Search pages, results and tasks
+[span] Esc
+[li] Go to
+[span] Home
+[span] Results
+[span] Benchmark
+[span] Docs
+[span] Sign in
+[span] Create account
+[li] Results
+[span] Results ledger
+[span] Headline pointbreaks
+[span] Fitted coefficients
+[span] Pilot
+[span] Ablation
+[span] Failure attribution
+[span] Phrasing test
+[span] Validators
+[span] Calibration
+[span] Provenance
+[span] Limitations
+[li] Docs
+[span] What a pointbreak is
+[span] The three dials
+[span] How answers are computed
+[span] Scoring
+[span] Tiers and twins
+[span] Reading the evidence labels
+[span] How to cite the benchmark
+[span] How to run your model
+[span] How the report is built
+[span] How API keys are handled
+[span] Limitations
+[span] Reproduce offline
+[li] Tasks
+[span] Task 0d499193048584a9
+[span] Easy, 14 pipes
+[span] Task 11f122db4d2dd370
+[span] Easy, 17 pipes
+[span] Task 1a39275259545703
+[span] Easy, 11 pipes
+[span] Task 32644c5d6897d48c
+[span] Easy, 28 pipes
+[span] Task 326d551bdb54b470
+[span] Easy, 10 pipes
+[span] Task 34485b78f37bf945
+[span] Easy, 13 pipes
+[span] Task 3808b0984848b02d
+[span] Easy, 11 pipes
+[span] Task 39abc5a98f33193b
+[span] Easy, 22 pipes
+[span] Task 51017d0df73d1982
+[span] Easy, 20 pipes
+[span] Task 646142fce8f53adc
+[span] Easy, 16 pipes
+[span] Task 730af8b83f00c041
+[span] Easy, 30 pipes
+[span] Task 824066929cf80433
+[span] Easy, 17 pipes
+[span] Task 845c66db3a8030c9
+[span] Easy, 25 pipes
+[span] Task 97efe25ab7579bc1
+[span] Easy, 19 pipes
+[span] Task 9cab160ac9db31bf
+[span] Easy, 21 pipes
+[span] Task a2b5efe4b7456800
+[span] Easy, 18 pipes
+[span] Task b04aac0c56ae1a63
+[span] Easy, 9 pipes
+[span] Task c77bf0d121a72f17
+[span] Easy, 23 pipes
+[span] Task d25fa52f9ebec647
+[span] Easy, 14 pipes
+[span] Task e3ad0cccb1fff7fd
+[span] Easy, 12 pipes
+[span] Task 01139b521b93856e
+[span] Frontier, 38 pipes
+[span] Task 084e5a03f10b7924
+[span] Frontier, 45 pipes
+[span] Task 27e66caba662e610
+[span] Frontier, 53 pipes
+[span] Task 293e54b6cec836a5
+[span] Frontier, 48 pipes
+[span] Task 44cab126b9c0773e
+[span] Frontier, 46 pipes
+[span] Task 517e4d70cac16c77
+[span] Frontier, 42 pipes
+[span] Task 5ad85956df3b4e4e
+[span] Frontier, 44 pipes
+[span] Task 7bdfb1d010d9d3fe
+[span] Frontier, 43 pipes
+[span] Task 7fbb81435f2b064f
+[span] Frontier, 40 pipes
+[span] Task 8c96b44097dc32c8
+[span] Frontier, 52 pipes
+[span] Task 90da4ac3337b67d1
+[span] Frontier, 49 pipes
+[span] Task 97b717dcdf007f0a
+[span] Frontier, 37 pipes
+[span] Task b535eb4e7807b5f3
+[span] Frontier, 48 pipes
+[span] Task b9f2ddc7cabb816c
+[span] Frontier, 46 pipes
+[span] Task bf027c825d1d085a
+[span] Frontier, 41 pipes
+[span] Task d887c0da0680499b
+[span] Frontier, 34 pipes
+[span] Task de4a1d1d7839aba2
+[span] Frontier, 54 pipes
+[span] Task f20eec256da4a8db
+[span] Frontier, 38 pipes
+[span] Task f23a505cdbe306ba
+[span] Frontier, 49 pipes
+[span] Task fa20e8c80862f58f
+[span] Frontier, 45 pipes
+[span] Task 13cc8eeddd2e7499
+[span] Beyond, 67 pipes
+[span] Task 1c132ebe1d77f37a
+[span] Beyond, 68 pipes
+[span] Task 3f23319eff218530
+[span] Beyond, 79 pipes
+[span] Task 4416e51b26b87e6f
+[span] Beyond, 77 pipes
+[span] Task 55b1cfc29f6c7903
+[span] Beyond, 64 pipes
+[span] Task 5b05dbd52f4f8ebf
+[span] Beyond, 71 pipes
+[span] Task 60367f6766c6814a
+[span] Beyond, 77 pipes
+[span] Task 6777edf621b4c959
+[span] Beyond, 78 pipes
+[span] Task 6f5c885d4ba60cb6
+[span] Beyond, 75 pipes
+[span] Task 734aff1ca70c3bad
+[span] Beyond, 74 pipes
+[span] Task 7f2dd42c42b2c674
+[span] Beyond, 62 pipes
+[span] Task a371d680937d1c01
+[span] Beyond, 68 pipes
+[span] Task ab91741358d5e603
+[span] Beyond, 71 pipes
+[span] Task acc251d9d56507a3
+[span] Beyond, 76 pipes
+[span] Task bf2cbee4f51b7a5f
+[span] Beyond, 74 pipes
+[span] Task c26a1457b96b6fbe
+[span] Beyond, 79 pipes
+[span] Task cf984b690dc367dd
+[span] Beyond, 72 pipes
+[span] Task d8167596ff10c025
+[span] Beyond, 66 pipes
+[span] Task f1b96f6d2f701d61
+[span] Beyond, 73 pipes
+[span] Task f59fc4b3ad5a2fc1
+[span] Beyond, 70 pipes
+[li] Links
+[span] GitHub repository
+[kbd] Down
+[span] move
+[kbd] Enter
+[span] open
+[kbd] Esc
+[span] close
