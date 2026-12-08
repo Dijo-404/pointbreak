@@ -1,0 +1,3678 @@
+{
+ "v1.1": {
+  "meta": {
+   "gitCommit": "5df170e4f85f150aecad0d259c113f0aea1f3b4f",
+   "configSha256": "2b88cadddcc62e9fea8ce72ed307faf8420c2179771912c47b86ba68f5ed6e10",
+   "checks": {
+    "ok": true,
+    "rebuilt": 80,
+    "twins": 20,
+    "twins_answer_differs": 20,
+    "twins_in_band": 20
+   },
+   "mismatches": 0,
+   "tiers": {
+    "beyond": 20,
+    "easy": 20,
+    "frontier": 20
+   },
+   "twins": 20,
+   "questionTypes": {
+    "reach": 80
+   },
+   "tierBasis": [],
+   "twinStrategy": "matched",
+   "twinBand": [
+    0.2,
+    0.8
+   ]
+  },
+  "rows": [
+   {
+    "id": "13cc8eeddd2e7499",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F11",
+     "F14",
+     "F16",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.37237812168896195,
+     "degradation": 0.6768114008009434,
+     "n_pipes": 67
+    },
+    "pHat": {
+     "haiku": 0.27120981086246115,
+     "luna": 0.12205646174553737
+    },
+    "nFixtures": 16,
+    "nValves": 17,
+    "nOverpasses": 25,
+    "image": "/benchmark/v1.1/13cc8eeddd2e7499.png"
+   },
+   {
+    "id": "1c132ebe1d77f37a",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F14",
+     "F16",
+     "F18",
+     "F20",
+     "F21",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.21229271460324525,
+     "degradation": 0.32304181531071663,
+     "n_pipes": 68
+    },
+    "pHat": {
+     "haiku": 0.30857749733107787,
+     "luna": 0.1832905225355803
+    },
+    "nFixtures": 21,
+    "nValves": 18,
+    "nOverpasses": 14,
+    "image": "/benchmark/v1.1/1c132ebe1d77f37a.png"
+   },
+   {
+    "id": "3f23319eff218530",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F14",
+     "F15",
+     "F16",
+     "F17",
+     "F18",
+     "F19",
+     "F20",
+     "F22",
+     "F23",
+     "F25",
+     "F3",
+     "F4",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.3467921957373619,
+     "degradation": 0.16445656400173903,
+     "n_pipes": 79
+    },
+    "pHat": {
+     "haiku": 0.17688337927182216,
+     "luna": 0.08314475722857557
+    },
+    "nFixtures": 26,
+    "nValves": 20,
+    "nOverpasses": 27,
+    "image": "/benchmark/v1.1/3f23319eff218530.png"
+   },
+   {
+    "id": "4416e51b26b87e6f",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F15",
+     "F16",
+     "F17",
+     "F18",
+     "F19",
+     "F20",
+     "F21",
+     "F3",
+     "F4",
+     "F5",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.37544378880411383,
+     "degradation": 0.33023100532591343,
+     "n_pipes": 77
+    },
+    "pHat": {
+     "haiku": 0.18525334707056326,
+     "luna": 0.0816441836428994
+    },
+    "nFixtures": 21,
+    "nValves": 19,
+    "nOverpasses": 29,
+    "image": "/benchmark/v1.1/4416e51b26b87e6f.png"
+   },
+   {
+    "id": "55b1cfc29f6c7903",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F2",
+     "F5",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.5599581431597471,
+     "degradation": 0.8119555413722992,
+     "n_pipes": 64
+    },
+    "pHat": {
+     "haiku": 0.2849978468116388,
+     "luna": 0.10835223307078316
+    },
+    "nFixtures": 13,
+    "nValves": 16,
+    "nOverpasses": 36,
+    "image": "/benchmark/v1.1/55b1cfc29f6c7903.png"
+   },
+   {
+    "id": "5b05dbd52f4f8ebf",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F16",
+     "F17",
+     "F18",
+     "F20",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.4798010431230068,
+     "degradation": 0.46053875610232353,
+     "n_pipes": 71
+    },
+    "pHat": {
+     "haiku": 0.2352520350014771,
+     "luna": 0.09888283688397456
+    },
+    "nFixtures": 20,
+    "nValves": 18,
+    "nOverpasses": 34,
+    "image": "/benchmark/v1.1/5b05dbd52f4f8ebf.png"
+   },
+   {
+    "id": "60367f6766c6814a",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F17",
+     "F18",
+     "F19",
+     "F2",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.23501477055251596,
+     "degradation": 0.6698509249836206,
+     "n_pipes": 77
+    },
+    "pHat": {
+     "haiku": 0.1651223516265318,
+     "luna": 0.07040482717532402
+    },
+    "nFixtures": 19,
+    "nValves": 19,
+    "nOverpasses": 18,
+    "image": "/benchmark/v1.1/60367f6766c6814a.png"
+   },
+   {
+    "id": "6777edf621b4c959",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F14",
+     "F17",
+     "F18",
+     "F19",
+     "F20",
+     "F21",
+     "F3",
+     "F5",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.5681301472708583,
+     "degradation": 0.5475517380982637,
+     "n_pipes": 78
+    },
+    "pHat": {
+     "haiku": 0.1466892708074117,
+     "luna": 0.04779981650028594
+    },
+    "nFixtures": 21,
+    "nValves": 20,
+    "nOverpasses": 44,
+    "image": "/benchmark/v1.1/6777edf621b4c959.png"
+   },
+   {
+    "id": "6f5c885d4ba60cb6",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F14",
+     "F15",
+     "F16",
+     "F17",
+     "F19",
+     "F21",
+     "F22",
+     "F4",
+     "F5",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.3056872894987464,
+     "degradation": 0.9324271287769079,
+     "n_pipes": 75
+    },
+    "pHat": {
+     "haiku": 0.16740644573340693,
+     "luna": 0.061888504822098296
+    },
+    "nFixtures": 22,
+    "nValves": 20,
+    "nOverpasses": 23,
+    "image": "/benchmark/v1.1/6f5c885d4ba60cb6.png"
+   },
+   {
+    "id": "734aff1ca70c3bad",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F11",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F16",
+     "F17",
+     "F18",
+     "F2",
+     "F3",
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.5343494944274425,
+     "degradation": 0.2832947885617614,
+     "n_pipes": 74
+    },
+    "pHat": {
+     "haiku": 0.20853342246967715,
+     "luna": 0.08527059842711081
+    },
+    "nFixtures": 18,
+    "nValves": 14,
+    "nOverpasses": 40,
+    "image": "/benchmark/v1.1/734aff1ca70c3bad.png"
+   },
+   {
+    "id": "7f2dd42c42b2c674",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F16",
+     "F17",
+     "F18",
+     "F19",
+     "F2",
+     "F20",
+     "F21",
+     "F22",
+     "F23",
+     "F4",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.43107166718691586,
+     "degradation": 0.9701475193724036,
+     "n_pipes": 62
+    },
+    "pHat": {
+     "haiku": 0.3091178410595236,
+     "luna": 0.12811496984737603
+    },
+    "nFixtures": 23,
+    "nValves": 16,
+    "nOverpasses": 27,
+    "image": "/benchmark/v1.1/7f2dd42c42b2c674.png"
+   },
+   {
+    "id": "a371d680937d1c01",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F12",
+     "F14",
+     "F15",
+     "F17",
+     "F19",
+     "F2",
+     "F20",
+     "F3",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.1383180309087038,
+     "degradation": 0.9551899926736951,
+     "n_pipes": 68
+    },
+    "pHat": {
+     "haiku": 0.24567495064796963,
+     "luna": 0.11694187621838056
+    },
+    "nFixtures": 20,
+    "nValves": 17,
+    "nOverpasses": 9,
+    "image": "/benchmark/v1.1/a371d680937d1c01.png"
+   },
+   {
+    "id": "ab91741358d5e603",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F11",
+     "F15",
+     "F16",
+     "F17",
+     "F20",
+     "F21",
+     "F3",
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.04759037084877491,
+     "degradation": 0.7886435519903898,
+     "n_pipes": 71
+    },
+    "pHat": {
+     "haiku": 0.22585884635032288,
+     "luna": 0.11827477463642737
+    },
+    "nFixtures": 23,
+    "nValves": 18,
+    "nOverpasses": 3,
+    "image": "/benchmark/v1.1/ab91741358d5e603.png"
+   },
+   {
+    "id": "acc251d9d56507a3",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F11",
+     "F2",
+     "F20",
+     "F22",
+     "F23",
+     "F6",
+     "F7",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.013676967658102512,
+     "degradation": 0.05198402237147093,
+     "n_pipes": 76
+    },
+    "pHat": {
+     "haiku": 0.24306773658984415,
+     "luna": 0.16770719820876057
+    },
+    "nFixtures": 23,
+    "nValves": 10,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1.1/acc251d9d56507a3.png"
+   },
+   {
+    "id": "bf2cbee4f51b7a5f",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F13",
+     "F15",
+     "F17",
+     "F4",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.09265761282294989,
+     "degradation": 0.7166650658473372,
+     "n_pipes": 74
+    },
+    "pHat": {
+     "haiku": 0.2036915017780614,
+     "luna": 0.10205128323186935
+    },
+    "nFixtures": 19,
+    "nValves": 10,
+    "nOverpasses": 7,
+    "image": "/benchmark/v1.1/bf2cbee4f51b7a5f.png"
+   },
+   {
+    "id": "c26a1457b96b6fbe",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F16",
+     "F17",
+     "F18",
+     "F19",
+     "F21",
+     "F22",
+     "F3",
+     "F5",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.2051094828173518,
+     "degradation": 0.8355797557160258,
+     "n_pipes": 79
+    },
+    "pHat": {
+     "haiku": 0.13670298898259822,
+     "luna": 0.053599904512394506
+    },
+    "nFixtures": 22,
+    "nValves": 20,
+    "nOverpasses": 16,
+    "image": "/benchmark/v1.1/c26a1457b96b6fbe.png"
+   },
+   {
+    "id": "cf984b690dc367dd",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F13",
+     "F14",
+     "F15",
+     "F16",
+     "F17",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.48804685939103365,
+     "degradation": 0.21127071790397167,
+     "n_pipes": 72
+    },
+    "pHat": {
+     "haiku": 0.2432568790556634,
+     "luna": 0.11144668664225853
+    },
+    "nFixtures": 18,
+    "nValves": 18,
+    "nOverpasses": 35,
+    "image": "/benchmark/v1.1/cf984b690dc367dd.png"
+   },
+   {
+    "id": "d8167596ff10c025",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F13",
+     "F15",
+     "F17",
+     "F18",
+     "F19",
+     "F2",
+     "F21",
+     "F3",
+     "F4",
+     "F5",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.5183790592476726,
+     "degradation": 0.6926196897402406,
+     "n_pipes": 66
+    },
+    "pHat": {
+     "haiku": 0.2696324013223526,
+     "luna": 0.10749184102122683
+    },
+    "nFixtures": 21,
+    "nValves": 16,
+    "nOverpasses": 34,
+    "image": "/benchmark/v1.1/d8167596ff10c025.png"
+   },
+   {
+    "id": "f1b96f6d2f701d61",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F14",
+     "F15",
+     "F17",
+     "F20",
+     "F6",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.2762524293735623,
+     "degradation": 0.4367829402908683,
+     "n_pipes": 73
+    },
+    "pHat": {
+     "haiku": 0.22217742984629502,
+     "luna": 0.10836125429202952
+    },
+    "nFixtures": 20,
+    "nValves": 23,
+    "nOverpasses": 20,
+    "image": "/benchmark/v1.1/f1b96f6d2f701d61.png"
+   },
+   {
+    "id": "f59fc4b3ad5a2fc1",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F15",
+     "F16",
+     "F17",
+     "F19",
+     "F2",
+     "F20",
+     "F21",
+     "F3",
+     "F5",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.24684945568442343,
+     "degradation": 0.17237913329154253,
+     "n_pipes": 70
+    },
+    "pHat": {
+     "haiku": 0.28921527305268674,
+     "luna": 0.17121108605536406
+    },
+    "nFixtures": 21,
+    "nValves": 20,
+    "nOverpasses": 17,
+    "image": "/benchmark/v1.1/f59fc4b3ad5a2fc1.png"
+   },
+   {
+    "id": "0d499193048584a9",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2"
+    ],
+    "params": {
+     "crossing_rate": 0.15865586344152688,
+     "degradation": 0.5596756534650922,
+     "n_pipes": 14
+    },
+    "pHat": {
+     "haiku": 0.9359587117967307,
+     "luna": 0.9242422707847848
+    },
+    "nFixtures": 3,
+    "nValves": 4,
+    "nOverpasses": 2,
+    "image": "/benchmark/v1.1/0d499193048584a9.png"
+   },
+   {
+    "id": "11f122db4d2dd370",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2",
+     "F3",
+     "F4",
+     "F5"
+    ],
+    "params": {
+     "crossing_rate": 0.03145146779716015,
+     "degradation": 0.07837976422160864,
+     "n_pipes": 17
+    },
+    "pHat": {
+     "haiku": 0.9370907225393845,
+     "luna": 0.9431791573107965
+    },
+    "nFixtures": 5,
+    "nValves": 4,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1.1/11f122db4d2dd370.png"
+   },
+   {
+    "id": "1a39275259545703",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2"
+    ],
+    "params": {
+     "crossing_rate": 0.3881254456937313,
+     "degradation": 0.7912324452772737,
+     "n_pipes": 11
+    },
+    "pHat": {
+     "haiku": 0.9369433019034159,
+     "luna": 0.9033345901009007
+    },
+    "nFixtures": 3,
+    "nValves": 3,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1.1/1a39275259545703.png"
+   },
+   {
+    "id": "32644c5d6897d48c",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F6",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.05537799037992954,
+     "degradation": 0.2484655948355794,
+     "n_pipes": 28
+    },
+    "pHat": {
+     "haiku": 0.873337406401615,
+     "luna": 0.8624979636238814
+    },
+    "nFixtures": 8,
+    "nValves": 7,
+    "nOverpasses": 2,
+    "image": "/benchmark/v1.1/32644c5d6897d48c.png"
+   },
+   {
+    "id": "326d551bdb54b470",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2"
+    ],
+    "params": {
+     "crossing_rate": 0.5808028746396303,
+     "degradation": 0.0709290811792016,
+     "n_pipes": 10
+    },
+    "pHat": {
+     "haiku": 0.9533596507357753,
+     "luna": 0.9366819376661937
+    },
+    "nFixtures": 3,
+    "nValves": 2,
+    "nOverpasses": 3,
+    "image": "/benchmark/v1.1/326d551bdb54b470.png"
+   },
+   {
+    "id": "34485b78f37bf945",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F3",
+     "F4"
+    ],
+    "params": {
+     "crossing_rate": 0.3182090889662504,
+     "degradation": 0.4403034495189786,
+     "n_pipes": 13
+    },
+    "pHat": {
+     "haiku": 0.9390435945152255,
+     "luna": 0.9216477327670254
+    },
+    "nFixtures": 5,
+    "nValves": 3,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1.1/34485b78f37bf945.png"
+   },
+   {
+    "id": "3808b0984848b02d",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2",
+     "F3"
+    ],
+    "params": {
+     "crossing_rate": 0.0011374197900295257,
+     "degradation": 0.575361393392086,
+     "n_pipes": 11
+    },
+    "pHat": {
+     "haiku": 0.946420433847414,
+     "luna": 0.9455021145569863
+    },
+    "nFixtures": 3,
+    "nValves": 3,
+    "nOverpasses": 0,
+    "image": "/benchmark/v1.1/3808b0984848b02d.png"
+   },
+   {
+    "id": "39abc5a98f33193b",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F4",
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.06782764066010713,
+     "degradation": 0.8153520915657282,
+     "n_pipes": 22
+    },
+    "pHat": {
+     "haiku": 0.8871836361992222,
+     "luna": 0.8547635287231834
+    },
+    "nFixtures": 7,
+    "nValves": 6,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1.1/39abc5a98f33193b.png"
+   },
+   {
+    "id": "51017d0df73d1982",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2",
+     "F3"
+    ],
+    "params": {
+     "crossing_rate": 0.14690420608967542,
+     "degradation": 0.41606745682656765,
+     "n_pipes": 20
+    },
+    "pHat": {
+     "haiku": 0.9129953240259544,
+     "luna": 0.8984969183928003
+    },
+    "nFixtures": 6,
+    "nValves": 5,
+    "nOverpasses": 3,
+    "image": "/benchmark/v1.1/51017d0df73d1982.png"
+   },
+   {
+    "id": "646142fce8f53adc",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2"
+    ],
+    "params": {
+     "crossing_rate": 0.26359859257936474,
+     "degradation": 0.9446592889726162,
+     "n_pipes": 16
+    },
+    "pHat": {
+     "haiku": 0.910106479286792,
+     "luna": 0.8635942370861948
+    },
+    "nFixtures": 3,
+    "nValves": 4,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1.1/646142fce8f53adc.png"
+   },
+   {
+    "id": "730af8b83f00c041",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F6"
+    ],
+    "params": {
+     "crossing_rate": 0.08531160112470389,
+     "degradation": 0.254038292914629,
+     "n_pipes": 30
+    },
+    "pHat": {
+     "haiku": 0.8541041055432154,
+     "luna": 0.8346047543391814
+    },
+    "nFixtures": 8,
+    "nValves": 8,
+    "nOverpasses": 3,
+    "image": "/benchmark/v1.1/730af8b83f00c041.png"
+   },
+   {
+    "id": "824066929cf80433",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2",
+     "F3",
+     "F4",
+     "F5"
+    ],
+    "params": {
+     "crossing_rate": 0.5005590096116066,
+     "degradation": 0.6565231801941991,
+     "n_pipes": 17
+    },
+    "pHat": {
+     "haiku": 0.9091698810464207,
+     "luna": 0.8491218537418314
+    },
+    "nFixtures": 5,
+    "nValves": 4,
+    "nOverpasses": 6,
+    "image": "/benchmark/v1.1/824066929cf80433.png"
+   },
+   {
+    "id": "845c66db3a8030c9",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F4",
+     "F5"
+    ],
+    "params": {
+     "crossing_rate": 0.18433317448943853,
+     "degradation": 0.031688155606389046,
+     "n_pipes": 25
+    },
+    "pHat": {
+     "haiku": 0.8948727189115921,
+     "luna": 0.8854001360229249
+    },
+    "nFixtures": 5,
+    "nValves": 6,
+    "nOverpasses": 5,
+    "image": "/benchmark/v1.1/845c66db3a8030c9.png"
+   },
+   {
+    "id": "97efe25ab7579bc1",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F4"
+    ],
+    "params": {
+     "crossing_rate": 0.25542598608881234,
+     "degradation": 0.6958804558962584,
+     "n_pipes": 19
+    },
+    "pHat": {
+     "haiku": 0.9016772463844435,
+     "luna": 0.8615417543978152
+    },
+    "nFixtures": 4,
+    "nValves": 5,
+    "nOverpasses": 5,
+    "image": "/benchmark/v1.1/97efe25ab7579bc1.png"
+   },
+   {
+    "id": "9cab160ac9db31bf",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F4",
+     "F5"
+    ],
+    "params": {
+     "crossing_rate": 0.3639427838847041,
+     "degradation": 0.20031275507062674,
+     "n_pipes": 21
+    },
+    "pHat": {
+     "haiku": 0.910040489680126,
+     "luna": 0.8834071916974554
+    },
+    "nFixtures": 5,
+    "nValves": 5,
+    "nOverpasses": 7,
+    "image": "/benchmark/v1.1/9cab160ac9db31bf.png"
+   },
+   {
+    "id": "a2b5efe4b7456800",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F3",
+     "F4",
+     "F5"
+    ],
+    "params": {
+     "crossing_rate": 0.47137580160051584,
+     "degradation": 0.9214162519201636,
+     "n_pipes": 18
+    },
+    "pHat": {
+     "haiku": 0.8926339010172941,
+     "luna": 0.8089369824905814
+    },
+    "nFixtures": 5,
+    "nValves": 4,
+    "nOverpasses": 8,
+    "image": "/benchmark/v1.1/a2b5efe4b7456800.png"
+   },
+   {
+    "id": "b04aac0c56ae1a63",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2",
+     "F3"
+    ],
+    "params": {
+     "crossing_rate": 0.19257845766842366,
+     "degradation": 0.2965812236070633,
+     "n_pipes": 9
+    },
+    "pHat": {
+     "haiku": 0.9579103218016487,
+     "luna": 0.9560064666008035
+    },
+    "nFixtures": 3,
+    "nValves": 2,
+    "nOverpasses": 2,
+    "image": "/benchmark/v1.1/b04aac0c56ae1a63.png"
+   },
+   {
+    "id": "c77bf0d121a72f17",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2",
+     "F3",
+     "F4",
+     "F6"
+    ],
+    "params": {
+     "crossing_rate": 0.4337864683941007,
+     "degradation": 0.5370825482532382,
+     "n_pipes": 23
+    },
+    "pHat": {
+     "haiku": 0.8797964526877672,
+     "luna": 0.8127131098704712
+    },
+    "nFixtures": 6,
+    "nValves": 6,
+    "nOverpasses": 9,
+    "image": "/benchmark/v1.1/c77bf0d121a72f17.png"
+   },
+   {
+    "id": "d25fa52f9ebec647",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2",
+     "F3"
+    ],
+    "params": {
+     "crossing_rate": 0.07999368421733379,
+     "degradation": 0.1619175560772419,
+     "n_pipes": 14
+    },
+    "pHat": {
+     "haiku": 0.946000914298413,
+     "luna": 0.9490180580588252
+    },
+    "nFixtures": 3,
+    "nValves": 4,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1.1/d25fa52f9ebec647.png"
+   },
+   {
+    "id": "e3ad0cccb1fff7fd",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2",
+     "F3",
+     "F4",
+     "F5"
+    ],
+    "params": {
+     "crossing_rate": 0.4594632944092154,
+     "degradation": 0.4247397854924202,
+     "n_pipes": 12
+    },
+    "pHat": {
+     "haiku": 0.9392601431073145,
+     "luna": 0.9129792155708769
+    },
+    "nFixtures": 5,
+    "nValves": 3,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1.1/e3ad0cccb1fff7fd.png"
+   },
+   {
+    "id": "084e5a03f10b7924",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F3",
+     "F4",
+     "F5",
+     "F6",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.40166186057031156,
+     "degradation": 0.7330874325707555,
+     "n_pipes": 45
+    },
+    "pHat": {
+     "haiku": 0.6103080605348218,
+     "luna": 0.41154358903921207
+    },
+    "nFixtures": 12,
+    "nValves": 11,
+    "nOverpasses": 18,
+    "image": "/benchmark/v1.1/084e5a03f10b7924.png"
+   },
+   {
+    "id": "0bfc5e9ac9efadef",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.35777557622641326,
+     "degradation": 0.7703901268541813,
+     "n_pipes": 47
+    },
+    "pHat": {
+     "haiku": 0.573235943194571,
+     "luna": 0.3752053899008976
+    },
+    "nFixtures": 14,
+    "nValves": 12,
+    "nOverpasses": 17,
+    "image": "/benchmark/v1.1/0bfc5e9ac9efadef.png"
+   },
+   {
+    "id": "27e66caba662e610",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F11",
+     "F14",
+     "F3",
+     "F4",
+     "F5",
+     "F6"
+    ],
+    "params": {
+     "crossing_rate": 0.10511141493916511,
+     "degradation": 0.3450740724802017,
+     "n_pipes": 53
+    },
+    "pHat": {
+     "haiku": 0.5487428677788758,
+     "luna": 0.4381163977686138
+    },
+    "nFixtures": 16,
+    "nValves": 13,
+    "nOverpasses": 6,
+    "image": "/benchmark/v1.1/27e66caba662e610.png"
+   },
+   {
+    "id": "293e54b6cec836a5",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F11",
+     "F3",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.5840938836336136,
+     "degradation": 0.3869287418201566,
+     "n_pipes": 48
+    },
+    "pHat": {
+     "haiku": 0.5899183356935144,
+     "luna": 0.3795571130323315
+    },
+    "nFixtures": 12,
+    "nValves": 12,
+    "nOverpasses": 26,
+    "image": "/benchmark/v1.1/293e54b6cec836a5.png"
+   },
+   {
+    "id": "3aefee17ae2c236f",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F3",
+     "F5",
+     "F6",
+     "F7",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.2603550860658288,
+     "degradation": 0.26700994092971087,
+     "n_pipes": 44
+    },
+    "pHat": {
+     "haiku": 0.6828201046881897,
+     "luna": 0.5751991594737264
+    },
+    "nFixtures": 9,
+    "nValves": 11,
+    "nOverpasses": 11,
+    "image": "/benchmark/v1.1/3aefee17ae2c236f.png"
+   },
+   {
+    "id": "44cab126b9c0773e",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F12",
+     "F13",
+     "F2",
+     "F3",
+     "F4",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.03403663001954555,
+     "degradation": 0.8845106326043606,
+     "n_pipes": 46
+    },
+    "pHat": {
+     "haiku": 0.6070073781287736,
+     "luna": 0.4738758391294435
+    },
+    "nFixtures": 13,
+    "nValves": 12,
+    "nOverpasses": 2,
+    "image": "/benchmark/v1.1/44cab126b9c0773e.png"
+   },
+   {
+    "id": "47c8c04441df80ea",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F14",
+     "F15",
+     "F2",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.3681105528026819,
+     "degradation": 0.35639148112386465,
+     "n_pipes": 41
+    },
+    "pHat": {
+     "haiku": 0.702253614989834,
+     "luna": 0.5699062341217208
+    },
+    "nFixtures": 15,
+    "nValves": 10,
+    "nOverpasses": 15,
+    "image": "/benchmark/v1.1/47c8c04441df80ea.png"
+   },
+   {
+    "id": "517e4d70cac16c77",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F4",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.02618787344545126,
+     "degradation": 0.48601488675922155,
+     "n_pipes": 42
+    },
+    "pHat": {
+     "haiku": 0.7002516779080377,
+     "luna": 0.6282416000736394
+    },
+    "nFixtures": 9,
+    "nValves": 10,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1.1/517e4d70cac16c77.png"
+   },
+   {
+    "id": "5ad85956df3b4e4e",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F2",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.40966131146997214,
+     "degradation": 0.14721199683845043,
+     "n_pipes": 44
+    },
+    "pHat": {
+     "haiku": 0.6896213906370492,
+     "luna": 0.5625267641989715
+    },
+    "nFixtures": 15,
+    "nValves": 11,
+    "nOverpasses": 18,
+    "image": "/benchmark/v1.1/5ad85956df3b4e4e.png"
+   },
+   {
+    "id": "7bdfb1d010d9d3fe",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F2",
+     "F3",
+     "F4",
+     "F6",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.25016244426369666,
+     "degradation": 0.8530112635344267,
+     "n_pipes": 43
+    },
+    "pHat": {
+     "haiku": 0.6357461642192407,
+     "luna": 0.4645001590737346
+    },
+    "nFixtures": 10,
+    "nValves": 11,
+    "nOverpasses": 11,
+    "image": "/benchmark/v1.1/7bdfb1d010d9d3fe.png"
+   },
+   {
+    "id": "8c96b44097dc32c8",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F11",
+     "F13",
+     "F14",
+     "F15",
+     "F3",
+     "F4",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.3216557510197163,
+     "degradation": 0.006135077215731144,
+     "n_pipes": 52
+    },
+    "pHat": {
+     "haiku": 0.590358483693921,
+     "luna": 0.4698743333397962
+    },
+    "nFixtures": 15,
+    "nValves": 15,
+    "nOverpasses": 17,
+    "image": "/benchmark/v1.1/8c96b44097dc32c8.png"
+   },
+   {
+    "id": "97b717dcdf007f0a",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F6",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.32948676142841576,
+     "degradation": 0.6233845222741365,
+     "n_pipes": 37
+    },
+    "pHat": {
+     "haiku": 0.7376322219217101,
+     "luna": 0.6039872558719022
+    },
+    "nFixtures": 9,
+    "nValves": 9,
+    "nOverpasses": 12,
+    "image": "/benchmark/v1.1/97b717dcdf007f0a.png"
+   },
+   {
+    "id": "b444a6b1958dcaf3",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F13",
+     "F15",
+     "F2",
+     "F6"
+    ],
+    "params": {
+     "crossing_rate": 0.07293511647731066,
+     "degradation": 0.15144454780966043,
+     "n_pipes": 51
+    },
+    "pHat": {
+     "haiku": 0.6096098906554683,
+     "luna": 0.5346025730391721
+    },
+    "nFixtures": 15,
+    "nValves": 10,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1.1/b444a6b1958dcaf3.png"
+   },
+   {
+    "id": "b535eb4e7807b5f3",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F4",
+     "F5",
+     "F6",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.14358418118208646,
+     "degradation": 0.6132296519353986,
+     "n_pipes": 48
+    },
+    "pHat": {
+     "haiku": 0.5936871542767738,
+     "luna": 0.45828648127683813
+    },
+    "nFixtures": 15,
+    "nValves": 12,
+    "nOverpasses": 7,
+    "image": "/benchmark/v1.1/b535eb4e7807b5f3.png"
+   },
+   {
+    "id": "b9f2ddc7cabb816c",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F14",
+     "F15",
+     "F2",
+     "F3",
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.2175588458776474,
+     "degradation": 0.2296307571232319,
+     "n_pipes": 46
+    },
+    "pHat": {
+     "haiku": 0.6572622373972486,
+     "luna": 0.5549208631899575
+    },
+    "nFixtures": 15,
+    "nValves": 12,
+    "nOverpasses": 10,
+    "image": "/benchmark/v1.1/b9f2ddc7cabb816c.png"
+   },
+   {
+    "id": "bf027c825d1d085a",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F3",
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.20971889812499284,
+     "degradation": 0.6437552934512496,
+     "n_pipes": 41
+    },
+    "pHat": {
+     "haiku": 0.695181889402002,
+     "luna": 0.5691249805778958
+    },
+    "nFixtures": 10,
+    "nValves": 10,
+    "nOverpasses": 9,
+    "image": "/benchmark/v1.1/bf027c825d1d085a.png"
+   },
+   {
+    "id": "f20eec256da4a8db",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F3",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.06261901259422302,
+     "degradation": 0.7216968927532434,
+     "n_pipes": 38
+    },
+    "pHat": {
+     "haiku": 0.7300213485657466,
+     "luna": 0.6402690957726607
+    },
+    "nFixtures": 9,
+    "nValves": 10,
+    "nOverpasses": 2,
+    "image": "/benchmark/v1.1/f20eec256da4a8db.png"
+   },
+   {
+    "id": "f23a505cdbe306ba",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.29661681689321995,
+     "degradation": 0.503671370446682,
+     "n_pipes": 49
+    },
+    "pHat": {
+     "haiku": 0.577445070880898,
+     "luna": 0.41585512135778685
+    },
+    "nFixtures": 15,
+    "nValves": 13,
+    "nOverpasses": 15,
+    "image": "/benchmark/v1.1/f23a505cdbe306ba.png"
+   },
+   {
+    "id": "fa20e8c80862f58f",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F3",
+     "F4",
+     "F5",
+     "F6",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.47563638780266043,
+     "degradation": 0.11569337174296379,
+     "n_pipes": 45
+    },
+    "pHat": {
+     "haiku": 0.6641707441834364,
+     "luna": 0.5175208606883036
+    },
+    "nFixtures": 9,
+    "nValves": 11,
+    "nOverpasses": 21,
+    "image": "/benchmark/v1.1/fa20e8c80862f58f.png"
+   },
+   {
+    "id": "fb599150d5187f97",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.0083759106695652,
+     "degradation": 0.3953414959833026,
+     "n_pipes": 56
+    },
+    "pHat": {
+     "haiku": 0.49380010526298757,
+     "luna": 0.3925479864076123
+    },
+    "nFixtures": 15,
+    "nValves": 14,
+    "nOverpasses": 0,
+    "image": "/benchmark/v1.1/fb599150d5187f97.png"
+   },
+   {
+    "id": "e2039e9ba911894a",
+    "tier": "frontier",
+    "twinOf": "084e5a03f10b7924",
+    "flip": "V2",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F3",
+     "F4",
+     "F5",
+     "F6",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.40166186057031156,
+     "degradation": 0.7330874325707555,
+     "n_pipes": 45
+    },
+    "pHat": {
+     "haiku": 0.6103080605348218,
+     "luna": 0.41154358903921207
+    },
+    "nFixtures": 12,
+    "nValves": 11,
+    "nOverpasses": 18,
+    "image": "/benchmark/v1.1/e2039e9ba911894a.png"
+   },
+   {
+    "id": "c87a30162d475ca7",
+    "tier": "frontier",
+    "twinOf": "0bfc5e9ac9efadef",
+    "flip": "V5",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F2",
+     "F3",
+     "F4",
+     "F5",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.35777557622641326,
+     "degradation": 0.7703901268541813,
+     "n_pipes": 47
+    },
+    "pHat": {
+     "haiku": 0.573235943194571,
+     "luna": 0.3752053899008976
+    },
+    "nFixtures": 14,
+    "nValves": 12,
+    "nOverpasses": 17,
+    "image": "/benchmark/v1.1/c87a30162d475ca7.png"
+   },
+   {
+    "id": "55fb66f8bea1d991",
+    "tier": "frontier",
+    "twinOf": "27e66caba662e610",
+    "flip": "V9",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F11",
+     "F14",
+     "F3",
+     "F4",
+     "F6"
+    ],
+    "params": {
+     "crossing_rate": 0.10511141493916511,
+     "degradation": 0.3450740724802017,
+     "n_pipes": 53
+    },
+    "pHat": {
+     "haiku": 0.5487428677788758,
+     "luna": 0.4381163977686138
+    },
+    "nFixtures": 16,
+    "nValves": 13,
+    "nOverpasses": 6,
+    "image": "/benchmark/v1.1/55fb66f8bea1d991.png"
+   },
+   {
+    "id": "fabc46f44cd17cb3",
+    "tier": "frontier",
+    "twinOf": "293e54b6cec836a5",
+    "flip": "V6",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F11",
+     "F3",
+     "F4",
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.5840938836336136,
+     "degradation": 0.3869287418201566,
+     "n_pipes": 48
+    },
+    "pHat": {
+     "haiku": 0.5899183356935144,
+     "luna": 0.3795571130323315
+    },
+    "nFixtures": 12,
+    "nValves": 12,
+    "nOverpasses": 26,
+    "image": "/benchmark/v1.1/fabc46f44cd17cb3.png"
+   },
+   {
+    "id": "1953f125200de5ea",
+    "tier": "frontier",
+    "twinOf": "3aefee17ae2c236f",
+    "flip": "V4",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F3",
+     "F5",
+     "F7",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.2603550860658288,
+     "degradation": 0.26700994092971087,
+     "n_pipes": 44
+    },
+    "pHat": {
+     "haiku": 0.6828201046881897,
+     "luna": 0.5751991594737264
+    },
+    "nFixtures": 9,
+    "nValves": 11,
+    "nOverpasses": 11,
+    "image": "/benchmark/v1.1/1953f125200de5ea.png"
+   },
+   {
+    "id": "02745bdfa82614dc",
+    "tier": "frontier",
+    "twinOf": "44cab126b9c0773e",
+    "flip": "V3",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F12",
+     "F2",
+     "F3",
+     "F4",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.03403663001954555,
+     "degradation": 0.8845106326043606,
+     "n_pipes": 46
+    },
+    "pHat": {
+     "haiku": 0.6070073781287736,
+     "luna": 0.4738758391294435
+    },
+    "nFixtures": 13,
+    "nValves": 12,
+    "nOverpasses": 2,
+    "image": "/benchmark/v1.1/02745bdfa82614dc.png"
+   },
+   {
+    "id": "27b5c26537234af9",
+    "tier": "frontier",
+    "twinOf": "47c8c04441df80ea",
+    "flip": "V10",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F14",
+     "F15",
+     "F2",
+     "F4",
+     "F5",
+     "F6",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.3681105528026819,
+     "degradation": 0.35639148112386465,
+     "n_pipes": 41
+    },
+    "pHat": {
+     "haiku": 0.702253614989834,
+     "luna": 0.5699062341217208
+    },
+    "nFixtures": 15,
+    "nValves": 10,
+    "nOverpasses": 15,
+    "image": "/benchmark/v1.1/27b5c26537234af9.png"
+   },
+   {
+    "id": "ccfe9f2944688f4c",
+    "tier": "frontier",
+    "twinOf": "517e4d70cac16c77",
+    "flip": "V3",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F4",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.02618787344545126,
+     "degradation": 0.48601488675922155,
+     "n_pipes": 42
+    },
+    "pHat": {
+     "haiku": 0.7002516779080377,
+     "luna": 0.6282416000736394
+    },
+    "nFixtures": 9,
+    "nValves": 10,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1.1/ccfe9f2944688f4c.png"
+   },
+   {
+    "id": "0ce78ada88e53836",
+    "tier": "frontier",
+    "twinOf": "5ad85956df3b4e4e",
+    "flip": "V9",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F2",
+     "F4",
+     "F5",
+     "F7",
+     "F8"
+    ],
+    "params": {
+     "crossing_rate": 0.40966131146997214,
+     "degradation": 0.14721199683845043,
+     "n_pipes": 44
+    },
+    "pHat": {
+     "haiku": 0.6896213906370492,
+     "luna": 0.5625267641989715
+    },
+    "nFixtures": 15,
+    "nValves": 11,
+    "nOverpasses": 18,
+    "image": "/benchmark/v1.1/0ce78ada88e53836.png"
+   },
+   {
+    "id": "2c9b3b0f9e46fa78",
+    "tier": "frontier",
+    "twinOf": "7bdfb1d010d9d3fe",
+    "flip": "V8",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F2",
+     "F3",
+     "F6",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.25016244426369666,
+     "degradation": 0.8530112635344267,
+     "n_pipes": 43
+    },
+    "pHat": {
+     "haiku": 0.6357461642192407,
+     "luna": 0.4645001590737346
+    },
+    "nFixtures": 10,
+    "nValves": 11,
+    "nOverpasses": 11,
+    "image": "/benchmark/v1.1/2c9b3b0f9e46fa78.png"
+   },
+   {
+    "id": "7ba141de9051f655",
+    "tier": "frontier",
+    "twinOf": "8c96b44097dc32c8",
+    "flip": "V1",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F11",
+     "F13",
+     "F14",
+     "F15",
+     "F3",
+     "F4",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.3216557510197163,
+     "degradation": 0.006135077215731144,
+     "n_pipes": 52
+    },
+    "pHat": {
+     "haiku": 0.590358483693921,
+     "luna": 0.4698743333397962
+    },
+    "nFixtures": 15,
+    "nValves": 15,
+    "nOverpasses": 17,
+    "image": "/benchmark/v1.1/7ba141de9051f655.png"
+   },
+   {
+    "id": "5e3136b4ccf0aa95",
+    "tier": "frontier",
+    "twinOf": "97b717dcdf007f0a",
+    "flip": "V6",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F2",
+     "F3",
+     "F4",
+     "F6",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.32948676142841576,
+     "degradation": 0.6233845222741365,
+     "n_pipes": 37
+    },
+    "pHat": {
+     "haiku": 0.7376322219217101,
+     "luna": 0.6039872558719022
+    },
+    "nFixtures": 9,
+    "nValves": 9,
+    "nOverpasses": 12,
+    "image": "/benchmark/v1.1/5e3136b4ccf0aa95.png"
+   },
+   {
+    "id": "c357e7528e263737",
+    "tier": "frontier",
+    "twinOf": "b444a6b1958dcaf3",
+    "flip": "V5",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F13",
+     "F15",
+     "F6"
+    ],
+    "params": {
+     "crossing_rate": 0.07293511647731066,
+     "degradation": 0.15144454780966043,
+     "n_pipes": 51
+    },
+    "pHat": {
+     "haiku": 0.6096098906554683,
+     "luna": 0.5346025730391721
+    },
+    "nFixtures": 15,
+    "nValves": 10,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1.1/c357e7528e263737.png"
+   },
+   {
+    "id": "8adf2afc6af80839",
+    "tier": "frontier",
+    "twinOf": "b535eb4e7807b5f3",
+    "flip": "V3",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F13",
+     "F14",
+     "F15",
+     "F4",
+     "F5",
+     "F6",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.14358418118208646,
+     "degradation": 0.6132296519353986,
+     "n_pipes": 48
+    },
+    "pHat": {
+     "haiku": 0.5936871542767738,
+     "luna": 0.45828648127683813
+    },
+    "nFixtures": 15,
+    "nValves": 12,
+    "nOverpasses": 7,
+    "image": "/benchmark/v1.1/8adf2afc6af80839.png"
+   },
+   {
+    "id": "2ba2c57b1bc65e5c",
+    "tier": "frontier",
+    "twinOf": "b9f2ddc7cabb816c",
+    "flip": "V6",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F12",
+     "F14",
+     "F15",
+     "F2",
+     "F3",
+     "F5",
+     "F6",
+     "F7",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.2175588458776474,
+     "degradation": 0.2296307571232319,
+     "n_pipes": 46
+    },
+    "pHat": {
+     "haiku": 0.6572622373972486,
+     "luna": 0.5549208631899575
+    },
+    "nFixtures": 15,
+    "nValves": 12,
+    "nOverpasses": 10,
+    "image": "/benchmark/v1.1/2ba2c57b1bc65e5c.png"
+   },
+   {
+    "id": "9eca4a2b5695bfb7",
+    "tier": "frontier",
+    "twinOf": "bf027c825d1d085a",
+    "flip": "V3",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.20971889812499284,
+     "degradation": 0.6437552934512496,
+     "n_pipes": 41
+    },
+    "pHat": {
+     "haiku": 0.695181889402002,
+     "luna": 0.5691249805778958
+    },
+    "nFixtures": 10,
+    "nValves": 10,
+    "nOverpasses": 9,
+    "image": "/benchmark/v1.1/9eca4a2b5695bfb7.png"
+   },
+   {
+    "id": "dd4ea3f935fa0b4a",
+    "tier": "frontier",
+    "twinOf": "f20eec256da4a8db",
+    "flip": "V1",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F3",
+     "F6",
+     "F7",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.06261901259422302,
+     "degradation": 0.7216968927532434,
+     "n_pipes": 38
+    },
+    "pHat": {
+     "haiku": 0.7300213485657466,
+     "luna": 0.6402690957726607
+    },
+    "nFixtures": 9,
+    "nValves": 10,
+    "nOverpasses": 2,
+    "image": "/benchmark/v1.1/dd4ea3f935fa0b4a.png"
+   },
+   {
+    "id": "17374c830e03fff4",
+    "tier": "frontier",
+    "twinOf": "f23a505cdbe306ba",
+    "flip": "V1",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F14",
+     "F15",
+     "F5",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.29661681689321995,
+     "degradation": 0.503671370446682,
+     "n_pipes": 49
+    },
+    "pHat": {
+     "haiku": 0.577445070880898,
+     "luna": 0.41585512135778685
+    },
+    "nFixtures": 15,
+    "nValves": 13,
+    "nOverpasses": 15,
+    "image": "/benchmark/v1.1/17374c830e03fff4.png"
+   },
+   {
+    "id": "be5e747f755e8856",
+    "tier": "frontier",
+    "twinOf": "fa20e8c80862f58f",
+    "flip": "V1",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1",
+     "F4",
+     "F5",
+     "F6",
+     "F8",
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.47563638780266043,
+     "degradation": 0.11569337174296379,
+     "n_pipes": 45
+    },
+    "pHat": {
+     "haiku": 0.6641707441834364,
+     "luna": 0.5175208606883036
+    },
+    "nFixtures": 9,
+    "nValves": 11,
+    "nOverpasses": 21,
+    "image": "/benchmark/v1.1/be5e747f755e8856.png"
+   },
+   {
+    "id": "96d147169022bf64",
+    "tier": "frontier",
+    "twinOf": "fb599150d5187f97",
+    "flip": "V1",
+    "questionType": "reach",
+    "question": "Water enters at SOURCE. Closed valves block flow. Which fixtures receive water? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F10",
+     "F6",
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.0083759106695652,
+     "degradation": 0.3953414959833026,
+     "n_pipes": 56
+    },
+    "pHat": {
+     "haiku": 0.49380010526298757,
+     "luna": 0.3925479864076123
+    },
+    "nFixtures": 15,
+    "nValves": 14,
+    "nOverpasses": 0,
+    "image": "/benchmark/v1.1/96d147169022bf64.png"
+   }
+  ],
+  "twinReaches": [
+   {
+    "task_id": "084e5a03f10b7924",
+    "twin_id": "e2039e9ba911894a",
+    "flipped_valve": "V2",
+    "reach_base": 0.75,
+    "reach_twin": 0.6666666666666666,
+    "answer_change": 1
+   },
+   {
+    "task_id": "0bfc5e9ac9efadef",
+    "twin_id": "c87a30162d475ca7",
+    "flipped_valve": "V5",
+    "reach_base": 0.7857142857142857,
+    "reach_twin": 0.7142857142857143,
+    "answer_change": 1
+   },
+   {
+    "task_id": "27e66caba662e610",
+    "twin_id": "55fb66f8bea1d991",
+    "flipped_valve": "V9",
+    "reach_base": 0.375,
+    "reach_twin": 0.3125,
+    "answer_change": 1
+   },
+   {
+    "task_id": "293e54b6cec836a5",
+    "twin_id": "fabc46f44cd17cb3",
+    "flipped_valve": "V6",
+    "reach_base": 0.75,
+    "reach_twin": 0.6666666666666666,
+    "answer_change": 1
+   },
+   {
+    "task_id": "3aefee17ae2c236f",
+    "twin_id": "1953f125200de5ea",
+    "flipped_valve": "V4",
+    "reach_base": 0.7777777777777778,
+    "reach_twin": 0.6666666666666666,
+    "answer_change": 1
+   },
+   {
+    "task_id": "44cab126b9c0773e",
+    "twin_id": "02745bdfa82614dc",
+    "flipped_valve": "V3",
+    "reach_base": 0.7692307692307693,
+    "reach_twin": 0.6923076923076923,
+    "answer_change": 1
+   },
+   {
+    "task_id": "47c8c04441df80ea",
+    "twin_id": "27b5c26537234af9",
+    "flipped_valve": "V10",
+    "reach_base": 0.7333333333333333,
+    "reach_twin": 0.6666666666666666,
+    "answer_change": 1
+   },
+   {
+    "task_id": "517e4d70cac16c77",
+    "twin_id": "ccfe9f2944688f4c",
+    "flipped_valve": "V3",
+    "reach_base": 0.3333333333333333,
+    "reach_twin": 0.2222222222222222,
+    "answer_change": 1
+   },
+   {
+    "task_id": "5ad85956df3b4e4e",
+    "twin_id": "0ce78ada88e53836",
+    "flipped_valve": "V9",
+    "reach_base": 0.8,
+    "reach_twin": 0.7333333333333333,
+    "answer_change": 1
+   },
+   {
+    "task_id": "7bdfb1d010d9d3fe",
+    "twin_id": "2c9b3b0f9e46fa78",
+    "flipped_valve": "V8",
+    "reach_base": 0.8,
+    "reach_twin": 0.7,
+    "answer_change": 1
+   },
+   {
+    "task_id": "8c96b44097dc32c8",
+    "twin_id": "7ba141de9051f655",
+    "flipped_valve": "V1",
+    "reach_base": 0.6666666666666666,
+    "reach_twin": 0.7333333333333333,
+    "answer_change": 1
+   },
+   {
+    "task_id": "97b717dcdf007f0a",
+    "twin_id": "5e3136b4ccf0aa95",
+    "flipped_valve": "V6",
+    "reach_base": 0.7777777777777778,
+    "reach_twin": 0.6666666666666666,
+    "answer_change": 1
+   },
+   {
+    "task_id": "b444a6b1958dcaf3",
+    "twin_id": "c357e7528e263737",
+    "flipped_valve": "V5",
+    "reach_base": 0.26666666666666666,
+    "reach_twin": 0.2,
+    "answer_change": 1
+   },
+   {
+    "task_id": "b535eb4e7807b5f3",
+    "twin_id": "8adf2afc6af80839",
+    "flipped_valve": "V3",
+    "reach_base": 0.8,
+    "reach_twin": 0.7333333333333333,
+    "answer_change": 1
+   },
+   {
+    "task_id": "b9f2ddc7cabb816c",
+    "twin_id": "2ba2c57b1bc65e5c",
+    "flipped_valve": "V6",
+    "reach_base": 0.8,
+    "reach_twin": 0.7333333333333333,
+    "answer_change": 1
+   },
+   {
+    "task_id": "bf027c825d1d085a",
+    "twin_id": "9eca4a2b5695bfb7",
+    "flipped_valve": "V3",
+    "reach_base": 0.8,
+    "reach_twin": 0.7,
+    "answer_change": 1
+   },
+   {
+    "task_id": "f20eec256da4a8db",
+    "twin_id": "dd4ea3f935fa0b4a",
+    "flipped_valve": "V1",
+    "reach_base": 0.6666666666666666,
+    "reach_twin": 0.5555555555555556,
+    "answer_change": 1
+   },
+   {
+    "task_id": "f23a505cdbe306ba",
+    "twin_id": "17374c830e03fff4",
+    "flipped_valve": "V1",
+    "reach_base": 0.7333333333333333,
+    "reach_twin": 0.8,
+    "answer_change": 1
+   },
+   {
+    "task_id": "fa20e8c80862f58f",
+    "twin_id": "be5e747f755e8856",
+    "flipped_valve": "V1",
+    "reach_base": 0.7777777777777778,
+    "reach_twin": 0.6666666666666666,
+    "answer_change": 1
+   },
+   {
+    "task_id": "fb599150d5187f97",
+    "twin_id": "96d147169022bf64",
+    "flipped_valve": "V1",
+    "reach_base": 0.26666666666666666,
+    "reach_twin": 0.2,
+    "answer_change": 1
+   }
+  ]
+ },
+ "v1-extra": {
+  "meta": {
+   "gitCommit": "5df170e4f85f150aecad0d259c113f0aea1f3b4f",
+   "configSha256": "2b88cadddcc62e9fea8ce72ed307faf8420c2179771912c47b86ba68f5ed6e10",
+   "checks": {
+    "answers_checked": 40,
+    "ok": true,
+    "rebuilt": 40
+   },
+   "mismatches": 0,
+   "tiers": {
+    "beyond": 12,
+    "easy": 14,
+    "frontier": 14
+   },
+   "twins": 0,
+   "questionTypes": {
+    "leak": 20,
+    "pressure": 20
+   },
+   "tierBasis": [
+    "proxy: luna reachability fit"
+   ]
+  },
+  "rows": [
+   {
+    "id": "172e69c476d04f44",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F12? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V1"
+    ],
+    "params": {
+     "crossing_rate": 0.09363079871982335,
+     "degradation": 0.30410643108189106,
+     "n_pipes": 72
+    },
+    "pHat": {
+     "haiku": 0.2643407905039367,
+     "luna": 0.16335254925774653
+    },
+    "nFixtures": 17,
+    "nValves": 23,
+    "nOverpasses": 7,
+    "image": "/benchmark/v1-extra/172e69c476d04f44.png"
+   },
+   {
+    "id": "4acc1eb91f6f731e",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F3"
+    ],
+    "params": {
+     "crossing_rate": 0.5724599719047546,
+     "degradation": 0.10918473917990923,
+     "n_pipes": 63
+    },
+    "pHat": {
+     "haiku": 0.37503368353507943,
+     "luna": 0.1991288797969339
+    },
+    "nFixtures": 15,
+    "nValves": 16,
+    "nOverpasses": 36,
+    "image": "/benchmark/v1-extra/4acc1eb91f6f731e.png"
+   },
+   {
+    "id": "62b25d09128b2c49",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F16"
+    ],
+    "params": {
+     "crossing_rate": 0.5420495387166738,
+     "degradation": 0.5281890127807856,
+     "n_pipes": 68
+    },
+    "pHat": {
+     "haiku": 0.2642364161778392,
+     "luna": 0.10813422205286288
+    },
+    "nFixtures": 20,
+    "nValves": 17,
+    "nOverpasses": 37,
+    "image": "/benchmark/v1-extra/62b25d09128b2c49.png"
+   },
+   {
+    "id": "6542f83e79b8438c",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F6? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V1",
+     "V2",
+     "V9"
+    ],
+    "params": {
+     "crossing_rate": 0.17460596468299627,
+     "degradation": 0.9254681216552854,
+     "n_pipes": 67
+    },
+    "pHat": {
+     "haiku": 0.2575067827707955,
+     "luna": 0.1223604096601887
+    },
+    "nFixtures": 21,
+    "nValves": 20,
+    "nOverpasses": 12,
+    "image": "/benchmark/v1-extra/6542f83e79b8438c.png"
+   },
+   {
+    "id": "6e4503e6b35c1114",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F14"
+    ],
+    "params": {
+     "crossing_rate": 0.1755705278366804,
+     "degradation": 0.29464443773031235,
+     "n_pipes": 75
+    },
+    "pHat": {
+     "haiku": 0.2135493619060446,
+     "luna": 0.11648661609108599
+    },
+    "nFixtures": 18,
+    "nValves": 19,
+    "nOverpasses": 13,
+    "image": "/benchmark/v1-extra/6e4503e6b35c1114.png"
+   },
+   {
+    "id": "961358679780f727",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F11? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V7"
+    ],
+    "params": {
+     "crossing_rate": 0.1379528347402811,
+     "degradation": 0.14356115460395813,
+     "n_pipes": 70
+    },
+    "pHat": {
+     "haiku": 0.29932814870709384,
+     "luna": 0.19553216300183432
+    },
+    "nFixtures": 20,
+    "nValves": 18,
+    "nOverpasses": 10,
+    "image": "/benchmark/v1-extra/961358679780f727.png"
+   },
+   {
+    "id": "98cbb3af17775b47",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F18? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V7"
+    ],
+    "params": {
+     "crossing_rate": 0.03338583558797836,
+     "degradation": 0.8675046805292368,
+     "n_pipes": 76
+    },
+    "pHat": {
+     "haiku": 0.16997896637521637,
+     "luna": 0.08061034371025083
+    },
+    "nFixtures": 21,
+    "nValves": 19,
+    "nOverpasses": 3,
+    "image": "/benchmark/v1-extra/98cbb3af17775b47.png"
+   },
+   {
+    "id": "acd547459a6365c4",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F7"
+    ],
+    "params": {
+     "crossing_rate": 0.4438749739900231,
+     "degradation": 0.8136999234557152,
+     "n_pipes": 64
+    },
+    "pHat": {
+     "haiku": 0.2933394851208082,
+     "luna": 0.1235571250610165
+    },
+    "nFixtures": 20,
+    "nValves": 16,
+    "nOverpasses": 28,
+    "image": "/benchmark/v1-extra/acd547459a6365c4.png"
+   },
+   {
+    "id": "b34e2150d21a1b18",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F8? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V5"
+    ],
+    "params": {
+     "crossing_rate": 0.5202343471348285,
+     "degradation": 0.5334214940667152,
+     "n_pipes": 62
+    },
+    "pHat": {
+     "haiku": 0.3463244642707786,
+     "luna": 0.16205138322096088
+    },
+    "nFixtures": 15,
+    "nValves": 16,
+    "nOverpasses": 32,
+    "image": "/benchmark/v1-extra/b34e2150d21a1b18.png"
+   },
+   {
+    "id": "bc6191e4b17119a3",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F17"
+    ],
+    "params": {
+     "crossing_rate": 0.4926224615424871,
+     "degradation": 0.5809177337214351,
+     "n_pipes": 62
+    },
+    "pHat": {
+     "haiku": 0.3427384932088415,
+     "luna": 0.16053555942903097
+    },
+    "nFixtures": 20,
+    "nValves": 16,
+    "nOverpasses": 31,
+    "image": "/benchmark/v1-extra/bc6191e4b17119a3.png"
+   },
+   {
+    "id": "cdadccb0615a9080",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F14"
+    ],
+    "params": {
+     "crossing_rate": 0.3034150119870901,
+     "degradation": 0.43584124837070704,
+     "n_pipes": 78
+    },
+    "pHat": {
+     "haiku": 0.16548729945216611,
+     "luna": 0.0722173921818015
+    },
+    "nFixtures": 23,
+    "nValves": 20,
+    "nOverpasses": 24,
+    "image": "/benchmark/v1-extra/cdadccb0615a9080.png"
+   },
+   {
+    "id": "f75d3832bcc0a9ce",
+    "tier": "beyond",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F5? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V16"
+    ],
+    "params": {
+     "crossing_rate": 0.531571284122765,
+     "degradation": 0.5872863689437509,
+     "n_pipes": 68
+    },
+    "pHat": {
+     "haiku": 0.2517217293588741,
+     "luna": 0.09996006418391466
+    },
+    "nFixtures": 16,
+    "nValves": 17,
+    "nOverpasses": 36,
+    "image": "/benchmark/v1-extra/f75d3832bcc0a9ce.png"
+   },
+   {
+    "id": "017265d8b1b98fb8",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F3"
+    ],
+    "params": {
+     "crossing_rate": 0.4406199837103486,
+     "degradation": 0.23590373154729605,
+     "n_pipes": 16
+    },
+    "pHat": {
+     "haiku": 0.9287733972225933,
+     "luna": 0.9036323485835067
+    },
+    "nFixtures": 4,
+    "nValves": 4,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1-extra/017265d8b1b98fb8.png"
+   },
+   {
+    "id": "02cf0216ac4552c4",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F1? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V3"
+    ],
+    "params": {
+     "crossing_rate": 0.5600944329053164,
+     "degradation": 0.8286326322704554,
+     "n_pipes": 17
+    },
+    "pHat": {
+     "haiku": 0.8982501598474704,
+     "luna": 0.8127362179109343
+    },
+    "nFixtures": 4,
+    "nValves": 4,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1-extra/02cf0216ac4552c4.png"
+   },
+   {
+    "id": "0afdfa615c9ae03c",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F3"
+    ],
+    "params": {
+     "crossing_rate": 0.12366733308881521,
+     "degradation": 0.1390700852498412,
+     "n_pipes": 24
+    },
+    "pHat": {
+     "haiku": 0.9017627656908213,
+     "luna": 0.8953379206035534
+    },
+    "nFixtures": 5,
+    "nValves": 6,
+    "nOverpasses": 3,
+    "image": "/benchmark/v1-extra/0afdfa615c9ae03c.png"
+   },
+   {
+    "id": "404777f74c7d9858",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F2? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V2"
+    ],
+    "params": {
+     "crossing_rate": 0.5266534421592951,
+     "degradation": 0.38289589900523424,
+     "n_pipes": 10
+    },
+    "pHat": {
+     "haiku": 0.9475921052893924,
+     "luna": 0.9232483361898777
+    },
+    "nFixtures": 3,
+    "nValves": 2,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1-extra/404777f74c7d9858.png"
+   },
+   {
+    "id": "428019961fa81e2f",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1"
+    ],
+    "params": {
+     "crossing_rate": 0.09908018074929714,
+     "degradation": 0.3120643012225628,
+     "n_pipes": 15
+    },
+    "pHat": {
+     "haiku": 0.9369495980311688,
+     "luna": 0.9347838170228305
+    },
+    "nFixtures": 3,
+    "nValves": 4,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1-extra/428019961fa81e2f.png"
+   },
+   {
+    "id": "42cbf99128f4d632",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F1? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V2"
+    ],
+    "params": {
+     "crossing_rate": 0.02302011474967003,
+     "degradation": 0.4704498965293169,
+     "n_pipes": 27
+    },
+    "pHat": {
+     "haiku": 0.8685847937812127,
+     "luna": 0.8501258320039241
+    },
+    "nFixtures": 9,
+    "nValves": 7,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1-extra/42cbf99128f4d632.png"
+   },
+   {
+    "id": "5d826a97040616c0",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F5"
+    ],
+    "params": {
+     "crossing_rate": 0.1792003031820059,
+     "degradation": 0.6534327184781432,
+     "n_pipes": 23
+    },
+    "pHat": {
+     "haiku": 0.8836359733168884,
+     "luna": 0.8445468293599037
+    },
+    "nFixtures": 9,
+    "nValves": 6,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1-extra/5d826a97040616c0.png"
+   },
+   {
+    "id": "64292f30380a181b",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F3? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V1"
+    ],
+    "params": {
+     "crossing_rate": 0.16475249603390693,
+     "degradation": 0.6819205563515425,
+     "n_pipes": 18
+    },
+    "pHat": {
+     "haiku": 0.9097911063842359,
+     "luna": 0.8831894026520677
+    },
+    "nFixtures": 4,
+    "nValves": 4,
+    "nOverpasses": 3,
+    "image": "/benchmark/v1-extra/64292f30380a181b.png"
+   },
+   {
+    "id": "68a067dbd0bab946",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F1"
+    ],
+    "params": {
+     "crossing_rate": 0.052311367727816104,
+     "degradation": 0.9384553181007504,
+     "n_pipes": 19
+    },
+    "pHat": {
+     "haiku": 0.8987252008910506,
+     "luna": 0.8677695038218682
+    },
+    "nFixtures": 5,
+    "nValves": 5,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1-extra/68a067dbd0bab946.png"
+   },
+   {
+    "id": "86b0f96fa01719f8",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F5"
+    ],
+    "params": {
+     "crossing_rate": 0.003900307975709438,
+     "degradation": 0.1879041027277708,
+     "n_pipes": 32
+    },
+    "pHat": {
+     "haiku": 0.8480019717158026,
+     "luna": 0.8400415242751795
+    },
+    "nFixtures": 8,
+    "nValves": 8,
+    "nOverpasses": 0,
+    "image": "/benchmark/v1-extra/86b0f96fa01719f8.png"
+   },
+   {
+    "id": "9f0e60d6d58cc6f8",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F3? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V3"
+    ],
+    "params": {
+     "crossing_rate": 0.3711433058604598,
+     "degradation": 0.10953251924365759,
+     "n_pipes": 21
+    },
+    "pHat": {
+     "haiku": 0.9108813775000786,
+     "luna": 0.8873028601909283
+    },
+    "nFixtures": 5,
+    "nValves": 5,
+    "nOverpasses": 6,
+    "image": "/benchmark/v1-extra/9f0e60d6d58cc6f8.png"
+   },
+   {
+    "id": "a3b6c606cd58469c",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F1? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V4",
+     "V5"
+    ],
+    "params": {
+     "crossing_rate": 0.4668947065249085,
+     "degradation": 0.2809509355574846,
+     "n_pipes": 22
+    },
+    "pHat": {
+     "haiku": 0.8982082814840026,
+     "luna": 0.8516119297248189
+    },
+    "nFixtures": 5,
+    "nValves": 6,
+    "nOverpasses": 9,
+    "image": "/benchmark/v1-extra/a3b6c606cd58469c.png"
+   },
+   {
+    "id": "c87462c78006a5c5",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F5? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V1"
+    ],
+    "params": {
+     "crossing_rate": 0.07299243919551372,
+     "degradation": 0.9588077245280147,
+     "n_pipes": 24
+    },
+    "pHat": {
+     "haiku": 0.858968155506933,
+     "luna": 0.8054347581486574
+    },
+    "nFixtures": 6,
+    "nValves": 6,
+    "nOverpasses": 2,
+    "image": "/benchmark/v1-extra/c87462c78006a5c5.png"
+   },
+   {
+    "id": "fe4da7aa77e7f095",
+    "tier": "easy",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2"
+    ],
+    "params": {
+     "crossing_rate": 0.3878404252231121,
+     "degradation": 0.3129466287791729,
+     "n_pipes": 26
+    },
+    "pHat": {
+     "haiku": 0.8700744095583957,
+     "luna": 0.8155371585053094
+    },
+    "nFixtures": 5,
+    "nValves": 6,
+    "nOverpasses": 10,
+    "image": "/benchmark/v1-extra/fe4da7aa77e7f095.png"
+   },
+   {
+    "id": "0156e6afdf2aa37b",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F2"
+    ],
+    "params": {
+     "crossing_rate": 0.35286991372704507,
+     "degradation": 0.6863962952047586,
+     "n_pipes": 48
+    },
+    "pHat": {
+     "haiku": 0.5605340930599997,
+     "luna": 0.36932751717300344
+    },
+    "nFixtures": 15,
+    "nValves": 12,
+    "nOverpasses": 17,
+    "image": "/benchmark/v1-extra/0156e6afdf2aa37b.png"
+   },
+   {
+    "id": "03737e9fd4668191",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.14470817819237708,
+     "degradation": 0.5616389578208327,
+     "n_pipes": 39
+    },
+    "pHat": {
+     "haiku": 0.7262176192790034,
+     "luna": 0.6317789101471732
+    },
+    "nFixtures": 9,
+    "nValves": 10,
+    "nOverpasses": 6,
+    "image": "/benchmark/v1-extra/03737e9fd4668191.png"
+   },
+   {
+    "id": "056c876f41b06c72",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F13? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V8"
+    ],
+    "params": {
+     "crossing_rate": 0.15387879610061644,
+     "degradation": 0.03481999598443508,
+     "n_pipes": 50
+    },
+    "pHat": {
+     "haiku": 0.6264983226813898,
+     "luna": 0.5479073110811191
+    },
+    "nFixtures": 15,
+    "nValves": 12,
+    "nOverpasses": 8,
+    "image": "/benchmark/v1-extra/056c876f41b06c72.png"
+   },
+   {
+    "id": "0db09b575577b79a",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F7? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V5"
+    ],
+    "params": {
+     "crossing_rate": 0.41361855044960977,
+     "degradation": 0.16303816344588995,
+     "n_pipes": 48
+    },
+    "pHat": {
+     "haiku": 0.6153000357340043,
+     "luna": 0.4655947858407875
+    },
+    "nFixtures": 14,
+    "nValves": 12,
+    "nOverpasses": 20,
+    "image": "/benchmark/v1-extra/0db09b575577b79a.png"
+   },
+   {
+    "id": "31b6b918b4cc2259",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F5? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V4"
+    ],
+    "params": {
+     "crossing_rate": 0.5370227644219995,
+     "degradation": 0.18804601673036814,
+     "n_pipes": 37
+    },
+    "pHat": {
+     "haiku": 0.7624240165903813,
+     "luna": 0.634048863451
+    },
+    "nFixtures": 10,
+    "nValves": 9,
+    "nOverpasses": 20,
+    "image": "/benchmark/v1-extra/31b6b918b4cc2259.png"
+   },
+   {
+    "id": "4a9be785b78f2ec7",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F12"
+    ],
+    "params": {
+     "crossing_rate": 0.33419217411428687,
+     "degradation": 0.18707732670009136,
+     "n_pipes": 41
+    },
+    "pHat": {
+     "haiku": 0.7230680992174717,
+     "luna": 0.6201236743125579
+    },
+    "nFixtures": 13,
+    "nValves": 10,
+    "nOverpasses": 14,
+    "image": "/benchmark/v1-extra/4a9be785b78f2ec7.png"
+   },
+   {
+    "id": "53d0474fe911d12b",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F7? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V5"
+    ],
+    "params": {
+     "crossing_rate": 0.244736990891397,
+     "degradation": 0.6060307454317808,
+     "n_pipes": 46
+    },
+    "pHat": {
+     "haiku": 0.6235976747723504,
+     "luna": 0.47290861984141713
+    },
+    "nFixtures": 13,
+    "nValves": 12,
+    "nOverpasses": 11,
+    "image": "/benchmark/v1-extra/53d0474fe911d12b.png"
+   },
+   {
+    "id": "81341d3fbdbf601f",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F16? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V9"
+    ],
+    "params": {
+     "crossing_rate": 0.013829756341874598,
+     "degradation": 0.22690232936292887,
+     "n_pipes": 59
+    },
+    "pHat": {
+     "haiku": 0.4669185727774916,
+     "luna": 0.3763405537174501
+    },
+    "nFixtures": 19,
+    "nValves": 15,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1-extra/81341d3fbdbf601f.png"
+   },
+   {
+    "id": "8632ecf321078fdf",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F3"
+    ],
+    "params": {
+     "crossing_rate": 0.08823403660207986,
+     "degradation": 0.06085898261517286,
+     "n_pipes": 50
+    },
+    "pHat": {
+     "haiku": 0.6233781985429614,
+     "luna": 0.5560696053128081
+    },
+    "nFixtures": 10,
+    "nValves": 12,
+    "nOverpasses": 4,
+    "image": "/benchmark/v1-extra/8632ecf321078fdf.png"
+   },
+   {
+    "id": "92e1679f88dd48e2",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F9"
+    ],
+    "params": {
+     "crossing_rate": 0.016914828680455685,
+     "degradation": 0.8601221451535821,
+     "n_pipes": 46
+    },
+    "pHat": {
+     "haiku": 0.6025888496926524,
+     "luna": 0.47450262843556695
+    },
+    "nFixtures": 12,
+    "nValves": 12,
+    "nOverpasses": 1,
+    "image": "/benchmark/v1-extra/92e1679f88dd48e2.png"
+   },
+   {
+    "id": "c2b000db5f87ed8c",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F6"
+    ],
+    "params": {
+     "crossing_rate": 0.5452693277969957,
+     "degradation": 0.7783262329176068,
+     "n_pipes": 33
+    },
+    "pHat": {
+     "haiku": 0.7629968610068975,
+     "luna": 0.5824314609026375
+    },
+    "nFixtures": 9,
+    "nValves": 8,
+    "nOverpasses": 13,
+    "image": "/benchmark/v1-extra/c2b000db5f87ed8c.png"
+   },
+   {
+    "id": "c983786da3bb877a",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F9? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V2"
+    ],
+    "params": {
+     "crossing_rate": 0.2352465860545635,
+     "degradation": 0.8490899996832013,
+     "n_pipes": 40
+    },
+    "pHat": {
+     "haiku": 0.675950517969701,
+     "luna": 0.5196002589380653
+    },
+    "nFixtures": 10,
+    "nValves": 10,
+    "nOverpasses": 9,
+    "image": "/benchmark/v1-extra/c983786da3bb877a.png"
+   },
+   {
+    "id": "cfe2c7f429ae7051",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "pressure",
+    "question": "Water enters at SOURCE at fixed pressure and every fixture draws the same flow. Closed valves block flow. Treat every pipe as identical. Only fixtures that receive water count. Which fixture has the lowest pressure? Reply with your reasoning, then a final line in the form `ANSWER: F2, F5` or `ANSWER: NONE`.",
+    "answer": [
+     "F11"
+    ],
+    "params": {
+     "crossing_rate": 0.24280949290841816,
+     "degradation": 0.8466541962698102,
+     "n_pipes": 43
+    },
+    "pHat": {
+     "haiku": 0.6332759246308904,
+     "luna": 0.46361861788954145
+    },
+    "nFixtures": 11,
+    "nValves": 11,
+    "nOverpasses": 10,
+    "image": "/benchmark/v1-extra/cfe2c7f429ae7051.png"
+   },
+   {
+    "id": "e025305149f51d93",
+    "tier": "frontier",
+    "twinOf": null,
+    "flip": null,
+    "questionType": "leak",
+    "question": "Water enters at SOURCE. Closed valves block flow. To isolate a pipe, close open valves until no water can reach either end of it. Which smallest set of valves isolates a leak on the pipe that feeds F1? Reply with your reasoning, then a final line in the form `ANSWER: V2, V5` or `ANSWER: NONE`.",
+    "answer": [
+     "V5"
+    ],
+    "params": {
+     "crossing_rate": 0.11488192621618509,
+     "degradation": 0.7529735891148448,
+     "n_pipes": 52
+    },
+    "pHat": {
+     "haiku": 0.5200247407083308,
+     "luna": 0.3685897172840071
+    },
+    "nFixtures": 11,
+    "nValves": 10,
+    "nOverpasses": 6,
+    "image": "/benchmark/v1-extra/e025305149f51d93.png"
+   }
+  ],
+  "twinReaches": []
+ }
+}

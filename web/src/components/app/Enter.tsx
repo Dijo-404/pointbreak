@@ -3,28 +3,22 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from "react";
 import { animate, stagger, utils } from "animejs";
 import { prefersReducedMotion } from "@/lib/motion";
+import { whenEntered } from "@/components/data/useEnter";
 import { cx } from "@/components/ui";
 
 type Playable = { pause: () => unknown };
 
 export function whenVisible(el: Element, play: () => Playable): () => void {
   let anim: Playable | undefined;
-  let io: IntersectionObserver | undefined;
   if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
     anim = play();
-  } else {
-    io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io?.disconnect();
-        anim = play();
-      },
-      { threshold: 0, rootMargin: "0px 0px -10% 0px" },
-    );
-    io.observe(el);
+    return () => anim?.pause();
   }
+  const stop = whenEntered(el, () => {
+    anim = play();
+  });
   return () => {
-    io?.disconnect();
+    stop();
     anim?.pause();
   };
 }

@@ -24,7 +24,7 @@ export function initScroll() {
   };
 }
 
-export const getScroll = () => (lenis ? lenis.scroll : window.scrollY);
+const getScroll =() => (lenis ? lenis.scroll : window.scrollY);
 
 export function stopScroll(stop: boolean) {
   if (!lenis) return;

@@ -186,10 +186,13 @@ export function Pointer() {
     document.addEventListener("close", recheck, true);
     document.addEventListener("mouseout", onLeave);
     observer.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener("blur", () => onLeave({ relatedTarget: null } as MouseEvent));
+    const onBlur = () => onLeave({ relatedTarget: null } as MouseEvent);
+    window.addEventListener("blur", onBlur);
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      window.removeEventListener("blur", onBlur);
+      [lensEl, tagEl].forEach((el) => el.hidePopover?.());
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("pointerup", onUp);

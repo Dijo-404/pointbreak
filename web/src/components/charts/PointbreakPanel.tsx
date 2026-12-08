@@ -39,11 +39,9 @@ function frame(W: number) {
 }
 
 function at(f: ChartFit, m: number): Pb {
-  return {
-    value: lerp(f.clean.value, f.full.value, m),
-    lo: lerp(f.clean.lo, f.full.lo, m),
-    hi: lerp(f.clean.hi, f.full.hi, m),
-  };
+  const lo = lerp(f.clean.lo, f.full.lo, m);
+  const hi = lerp(f.clean.hi, f.full.hi, m);
+  return { value: lerp(f.clean.value, f.full.value, m), lo: Math.min(lo, hi), hi: Math.max(lo, hi) };
 }
 
 // Curve height under the left edge of an end label, so the falling line stays below the text.

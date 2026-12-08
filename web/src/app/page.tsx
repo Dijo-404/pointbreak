@@ -12,6 +12,7 @@ import { type MosaicTask, TaskMosaic } from "@/components/site/TaskMosaic";
 import { Reel } from "@/components/ui/Reel";
 import { getUser } from "@/lib/supabase/server";
 import bench from "@/data/benchmark.server.json";
+import benchVersions from "@/data/benchmark.versions.json";
 import results from "@/data/results.json";
 
 const main = bench.filter((t) => t.twinOf === null);
@@ -23,23 +24,31 @@ const parseFails = metrics.haiku.parse_fail + metrics.luna.parse_fail;
 const searchCalls = results.fits.haiku.n + results.calibration.haiku.n + results.fits.luna.n + results.calibration.luna.n;
 const blindMax = Math.max(validators.blindBaseline.haiku.accuracy, validators.blindBaseline.luna.accuracy);
 const rebuildOk = validators.rebuild.ok ? validators.rebuild.n : 0;
-const answersOk = validators.answerCheck.checked - validators.answerCheck.mismatches.length;
+const answerVersions = Object.values(validators.answerCheck.versions);
+const answersChecked = answerVersions.reduce((s, b) => s + b.checked, 0);
+const answersOk = answerVersions.reduce((s, b) => s + b.checked - b.mismatches.length, 0);
 
 const evidence = [
   { label: "Rebuild hashes", value: `${rebuildOk} of ${validators.rebuild.n}` },
-  { label: "Answer check", value: `${answersOk} of ${validators.answerCheck.checked}` },
+  { label: "Answer check", value: `${answersOk} of ${answersChecked}`, sub: `${answerVersions.length} benchmark versions` },
   { label: "Blind baseline", value: `${Math.round(blindMax * 100)}%`, sub: "blank image scores zero" },
   { label: "Mutations caught", value: `${validators.mutation.killed} of ${validators.mutation.total}` },
   { label: "Parse failures", value: `${parseFails} of ${searchCalls}`, sub: "fit and holdout calls, counted as wrong" },
 ];
 
+const models = results.comparison.rows;
+const fitSizes = [...Object.values(results.envelope.runs.main), ...Object.values(results.envelope.runs.extra)].map((m) => m.nFit);
+const versionSizes = [
+  `v1 ${main.length} + ${twinCount} twins`,
+  ...Object.entries(benchVersions).map(([name, v]) => `${name} ${v.rows.length} tasks`),
+];
 const facts = [
-  { label: "Task family", value: "Pipe networks" },
-  { label: "Models evaluated", value: `${Object.keys(results.fits).length} (Haiku, Luna)` },
-  { label: "Calls recorded per model", value: `${metrics.haiku.calls}` },
-  { label: "Fit sample", value: `${results.fits.haiku.n} per model` },
-  { label: "Benchmark size", value: `${main.length} tasks + ${twinCount} twins` },
-  { label: "Tiering model", value: "Luna" },
+  { label: "Task family", value: results.circuit.searched ? "Pipe networks, circuit" : "Pipe networks; circuit pilot only" },
+  { label: "Models evaluated", value: `${models.length} (${models.map((m) => m.label).join(", ")})` },
+  { label: "Shared holdout", value: `${results.sharedHoldout.points} points per model, same for every model` },
+  { label: "Calls recorded", value: `${models.reduce((s, m) => s + m.cache.calls, 0)} across all models` },
+  { label: "Fit sample", value: `${Math.min(...fitSizes)} to ${Math.max(...fitSizes)} search calls per model` },
+  { label: "Benchmark versions", value: versionSizes.join(", ") },
   { label: "Pipe range", value: `${range.nPipes[0]} to ${range.nPipes[1]}` },
 ];
 

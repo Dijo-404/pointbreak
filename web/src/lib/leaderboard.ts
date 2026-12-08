@@ -1,9 +1,8 @@
 import "server-only";
 import results from "@/data/results.json";
-import { allTasks, referenceFor } from "@/lib/bench";
 import { interval, TIERS } from "@/lib/summary";
 import { adminClient } from "@/lib/supabase/admin";
-import type { Interval, ModelAlias, RunScope, Tier } from "@/lib/types";
+import type { Interval, RunScope, Tier } from "@/lib/types";
 
 export interface BoardRun {
   name: string;
@@ -16,11 +15,11 @@ export interface BoardRun {
 }
 
 export interface BoardRef {
-  alias: ModelAlias;
+  alias: string;
   label: string;
   modelId: string;
-  overall: number;
-  frontier: number;
+  pointbreak: { value: number; lo: number; hi: number };
+  holdout: { p: number; lo: number; hi: number; n: number };
 }
 
 interface Row {
@@ -66,13 +65,11 @@ export async function getBoard(sort: "overall" | "frontier"): Promise<BoardRun[]
 }
 
 export function getRefs(): BoardRef[] {
-  const main = allTasks().filter((t) => t.twinOf === null);
-  const frontier = referenceFor("frontier");
-  return (["haiku", "luna"] as const).map((alias) => ({
-    alias,
-    label: alias === "haiku" ? "Haiku" : "Luna",
-    modelId: results.models[alias].id,
-    overall: main.reduce((s, t) => s + t.pHat[alias], 0) / main.length,
-    frontier: frontier[alias],
+  return results.comparison.rows.map((r) => ({
+    alias: r.alias,
+    label: r.label,
+    modelId: r.pinned_id,
+    pointbreak: { value: r.primary_pointbreak.natural, lo: r.primary_pointbreak.natural_ci95[0], hi: r.primary_pointbreak.natural_ci95[1] },
+    holdout: { p: r.shared_holdout.accuracy, lo: r.shared_holdout.wilson95[0], hi: r.shared_holdout.wilson95[1], n: r.shared_holdout.n },
   }));
 }

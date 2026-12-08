@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { animate } from "animejs";
+import { animate, utils } from "animejs";
 import { Card, Notice } from "@/components/ui";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { BenchTask } from "@/lib/types";
+import { useEnter } from "./useEnter";
 
 function Question({ text }: { text: string }) {
   return (
@@ -34,7 +35,44 @@ function Answer({ task }: { task: BenchTask }) {
   );
 }
 
-export function TaskDetail({ main, twin }: { main: BenchTask; twin: BenchTask | undefined }) {
+export type TwinPair = { reachBase: number; reachTwin: number; answerChange: number };
+
+const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
+
+const hideReach = (el: HTMLElement) => {
+  const bar = el.querySelector<HTMLElement>("[data-reach]")!;
+  bar.style.width = bar.dataset.from!;
+  utils.set(el.querySelector("[data-flip]")!, { opacity: 0 });
+};
+
+const playReach = (el: HTMLElement) => {
+  const bar = el.querySelector<HTMLElement>("[data-reach]")!;
+  return [
+    animate(bar, { width: [bar.dataset.from!, bar.dataset.to!], duration: 800, ease: "outExpo" }),
+    animate(el.querySelector("[data-flip]")!, { opacity: [0, 1], scale: [0.8, 1], duration: 400, ease: "outBack" }),
+  ];
+};
+
+function Reach({ base, twin, flip }: { base: number; twin: number; flip: string }) {
+  const root = useRef<HTMLDivElement>(null);
+  useEnter(root, hideReach, playReach);
+  return (
+    <div ref={root} className="space-y-2 text-xs text-mute">
+      <p>
+        Flipping valve <span data-flip className="inline-block rounded bg-ink/10 px-1 font-mono text-ink">{flip}</span> moves
+        the reach from {pct(base)} to {pct(twin)}.
+      </p>
+      <div className="h-1.5 rounded-full bg-surface-3">
+        <div className="h-full rounded-full bg-mute" style={{ width: pct(base) }} />
+      </div>
+      <div className="h-1.5 rounded-full bg-surface-3">
+        <div data-reach data-from={pct(base)} data-to={pct(twin)} className="h-full rounded-full bg-ink" style={{ width: pct(twin) }} />
+      </div>
+    </div>
+  );
+}
+
+export function TaskDetail({ main, twin, pair }: { main: BenchTask; twin: BenchTask | undefined; pair?: TwinPair }) {
   const root = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
@@ -75,6 +113,17 @@ export function TaskDetail({ main, twin }: { main: BenchTask; twin: BenchTask | 
           <p className="text-sm">
             The twin flips valve <span className="font-mono">{twin.flip}</span>. Everything else is the same.
           </p>
+          {pair ? (
+            <dl className="tabnum grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-mute">Share of fixtures with water, main</dt>
+              <dd>{pct(pair.reachBase)}</dd>
+              <dt className="text-mute">Share of fixtures with water, twin</dt>
+              <dd>{pct(pair.reachTwin)}</dd>
+              <dt className="text-mute">Fixtures whose answer changes</dt>
+              <dd>{pair.answerChange}</dd>
+            </dl>
+          ) : null}
+          {pair ? <Reach key={`${main.id}-${twin.id}`} base={pair.reachBase} twin={pair.reachTwin} flip={twin.flip ?? ""} /> : null}
           <Answer task={twin} />
         </Card>
       ) : (

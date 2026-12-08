@@ -19,18 +19,22 @@ const whiskersOf = (row: Element) => svg.createDrawable(row.querySelectorAll("[d
 function hidePlot(el: HTMLElement) {
   for (const row of rowsOf(el)) utils.set(whiskersOf(row), { draw: "0 0" });
   const bars = el.querySelectorAll("[data-bar]");
+  const bands = el.querySelectorAll("[data-band]");
   const dots = el.querySelectorAll("[data-dot]");
   if (bars.length) utils.set(bars, { scaleX: 0 });
+  if (bands.length) utils.set(bands, { scaleX: 0 });
   if (dots.length) utils.set(dots, { scale: 0 });
 }
 
 function playPlot(el: HTMLElement) {
   const bars = el.querySelectorAll("[data-bar]");
+  const bands = el.querySelectorAll("[data-band]");
   const dots = el.querySelectorAll("[data-dot]");
   return [
     ...rowsOf(el).map((row, i) =>
-      animate(whiskersOf(row), { draw: ["0 0", "0 1"], duration: 700, ease: "inOutQuad", delay: i * 70 }),
+      animate(whiskersOf(row), { draw: ["0 0", "0 1"], duration: 700, ease: "inOutQuad", delay: i * 70 + 150 }),
     ),
+    ...(bands.length ? [animate(bands, { scaleX: [0, 1], duration: 700, ease: "outExpo", delay: stagger(70) })] : []),
     ...(bars.length ? [animate(bars, { scaleX: [0, 1], duration: 700, ease: "outExpo", delay: stagger(70) })] : []),
     ...(dots.length ? [animate(dots, { scale: [0, 1], duration: 500, ease: "outExpo", delay: stagger(70, { start: 250 }) })] : []),
   ];
@@ -43,6 +47,7 @@ export function IntervalPlot({
   ticks,
   zero = false,
   bars = false,
+  grow = false,
 }: {
   rows: PlotRow[];
   min: number;
@@ -50,6 +55,7 @@ export function IntervalPlot({
   ticks: Array<{ value: number; label: string }>;
   zero?: boolean;
   bars?: boolean;
+  grow?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const x = (v: number) => `${((v - min) / (max - min)) * 100}%`;
@@ -77,6 +83,17 @@ export function IntervalPlot({
                   height={16}
                   fillOpacity={0.25}
                   style={{ fill: r.color, transformBox: "fill-box", transformOrigin: "left center" }}
+                />
+              ) : null}
+              {grow ? (
+                <rect
+                  data-band
+                  x={x(r.lo)}
+                  y={6}
+                  width={`${((r.hi - r.lo) / (max - min)) * 100}%`}
+                  height={16}
+                  fillOpacity={0.2}
+                  style={{ fill: r.color, transformBox: "view-box", transformOrigin: `${x(r.value)} 50%` }}
                 />
               ) : null}
               <g strokeWidth={2} style={{ stroke: r.color }}>

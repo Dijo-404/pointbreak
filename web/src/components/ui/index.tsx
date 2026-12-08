@@ -159,10 +159,6 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded border border-line-strong bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-mute">{children}</kbd>;
-}
-
 export function Segmented<T extends string>({
   value,
   options,

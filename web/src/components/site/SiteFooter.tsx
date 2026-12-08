@@ -57,10 +57,10 @@ export function SiteFooter() {
         </div>
         <div className="mt-10 border-t border-line pt-5">
           <p className="max-w-3xl text-xs leading-relaxed text-faint">
-            Limits: parse failures count as wrong, the benchmark has one task family and two models, and scenes above 48
-            pipes are not stable against earlier generator versions. Each model&apos;s clean and degraded pointbreak intervals
-            overlap, as do the two models under the same condition, and the crossing and degradation coefficients include
-            zero.
+            Limits: parse failures count as wrong, only the pipe-network family has full results (circuit has a pilot
+            only), and scenes above 48 pipes are not stable against earlier generator versions. Haiku&apos;s and
+            Luna&apos;s clean and degraded pointbreak intervals overlap, and their crossing and degradation coefficients
+            include zero.
           </p>
         </div>
       </div>

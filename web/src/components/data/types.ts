@@ -1,6 +1,6 @@
 import type { Tier } from "@/lib/types";
 
-export type Evidence = "measured" | "predicted" | "estimated";
+type Evidence = "measured" | "predicted" | "estimated";
 export type Unit = "pipes" | "share" | "points" | "score" | "count";
 
 export type LedgerRow = {
@@ -20,6 +20,7 @@ export type LedgerRow = {
 export type PublicTask = {
   id: string;
   tier: Tier;
+  questionType: string;
   hasTwin: boolean;
   pipes: number;
   crossing: number;

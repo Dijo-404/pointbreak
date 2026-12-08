@@ -51,6 +51,7 @@ const numeric: Record<Exclude<SortKey, "id">, (t: PublicTask) => number> = {
 
 const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
 const label = (tier: Tier) => tier[0].toUpperCase() + tier.slice(1);
+const QUESTION: Record<string, string> = { leak: "Leak", pressure: "Pressure" };
 
 function PredictedBar({ value, color, name }: { value: number; color: string; name: string }) {
   return (
@@ -225,8 +226,8 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
     saveText(
       "pointbreak-benchmark-tasks.csv",
       toCsv([
-        ["id", "tier", "has_twin", "pipes", "crossing_rate", "degradation", "valves", "fixtures", "overpasses", "predicted_haiku", "predicted_luna"],
-        ...shown.map((t) => [t.id, t.tier, t.hasTwin ? "yes" : "no", t.pipes, t.crossing, t.degradation, t.valves, t.fixtures, t.overpasses, t.haiku, t.luna]),
+        ["id", "tier", "question_type", "has_twin", "pipes", "crossing_rate", "degradation", "valves", "fixtures", "overpasses", "predicted_haiku", "predicted_luna"],
+        ...shown.map((t) => [t.id, t.tier, t.questionType, t.hasTwin ? "yes" : "no", t.pipes, t.crossing, t.degradation, t.valves, t.fixtures, t.overpasses, t.haiku, t.luna]),
       ]),
       "text/csv",
     );
@@ -300,6 +301,7 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm">{t.id}</span>
                     <Badge tone="accent">{label(t.tier)}</Badge>
+                    {QUESTION[t.questionType] ? <Badge>{QUESTION[t.questionType]}</Badge> : null}
                     {t.hasTwin ? <Badge>Has twin</Badge> : null}
                   </div>
                   <dl className="tabnum grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
@@ -364,7 +366,10 @@ export function BenchExplorer({ tasks }: { tasks: PublicTask[] }) {
                     </Link>
                     {t.hasTwin ? <span className="ml-2 text-xs text-mute">twin</span> : null}
                   </td>
-                  <td className="px-3 py-2">{label(t.tier)}</td>
+                  <td className="px-3 py-2">
+                    {label(t.tier)}
+                    {QUESTION[t.questionType] ? <span className="ml-2 text-xs text-mute">{QUESTION[t.questionType]}</span> : null}
+                  </td>
                   <td className="px-3 py-2 text-right">{t.pipes}</td>
                   <td className="px-3 py-2 text-right">{t.crossing.toFixed(2)}</td>
                   <td className="px-3 py-2 text-right">{t.degradation.toFixed(2)}</td>

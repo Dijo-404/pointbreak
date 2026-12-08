@@ -66,15 +66,6 @@ export interface ApiKeyRow {
   created_at: string;
 }
 
-export interface ReportRow {
-  id: string;
-  run_id: string;
-  title: string;
-  markdown: string;
-  share_token: string | null;
-  created_at: string;
-}
-
 export interface Interval {
   p: number;
   lo: number;
@@ -127,8 +118,3 @@ export interface ReviewRow extends RunResult {
   nFixtures: number;
 }
 
-export interface StepResponse {
-  done: Array<{ taskId: string; correct: boolean; parseFail: boolean; costUsd: number | null }>;
-  failed: Array<{ taskId: string; error: string }>;
-  run: Run;
-}

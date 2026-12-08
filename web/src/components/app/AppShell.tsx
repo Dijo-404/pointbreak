@@ -26,7 +26,7 @@ export function AppShell({ email, children }: { email: string; children: ReactNo
           >
             <Logo />
           </Link>
-          <div className="col-span-2 row-start-2 flex justify-center md:col-span-1 md:col-start-2 md:row-start-auto">
+          <div className="col-span-2 row-start-2 flex min-w-0 overflow-x-auto md:col-span-1 md:col-start-2 md:row-start-auto md:justify-center">
             <NavLinks items={navItems(true)} />
           </div>
           <div className="relative flex items-center justify-self-end gap-2">

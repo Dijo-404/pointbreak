@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ChartDownload } from "@/components/data/ChartDownload";
 import { Contents } from "@/components/data/Contents";
+import { EnvelopeCurves, RegionStrip, type Curve, type EnvelopeSeries, type RegionRow } from "@/components/data/EnvelopePlot";
 import { IntervalPlot, type PlotRow } from "@/components/data/IntervalPlot";
 import { LedgerExport } from "@/components/data/LedgerExport";
 import { LedgerTable } from "@/components/data/LedgerTable";
 import { MetaBar } from "@/components/data/MetaBar";
 import { ReliabilityPlot } from "@/components/data/ReliabilityPlot";
 import { ScrollBox } from "@/components/data/ScrollBox";
+import { SweepLines, type SweepSeries } from "@/components/data/SweepLines";
 import { citation, ledger, meta } from "@/components/data/ledger";
 import { PointbreakPanel } from "@/components/charts/PointbreakPanel";
 import { chartFits } from "@/components/charts/fits";
@@ -16,12 +18,14 @@ import { Reel } from "@/components/ui/Reel";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ScrambleTitle } from "@/components/site/ScrambleTitle";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { modelColor } from "@/lib/palette";
+import { ticksBetween } from "@/lib/ticks";
 import { getUser } from "@/lib/supabase/server";
 import results from "@/data/results.json";
 
 export const metadata: Metadata = {
   title: "Results | Pointbreak",
-  description: "Pointbreaks, fitted coefficients, ablation, failure attribution, validators and limits for the Pointbreak benchmark.",
+  description: "Pointbreaks, model comparison, reliability envelope, model forms, validators and limits for the Pointbreak benchmark.",
 };
 
 const COLOR = { haiku: "var(--haiku)", luna: "var(--luna)", codex: "var(--mute)" } as const;
@@ -30,6 +34,10 @@ const sections = [
   { id: "ledger", label: "Results ledger" },
   { id: "headline", label: "Headline pointbreaks" },
   { id: "coefficients", label: "Fitted coefficients" },
+  { id: "comparison", label: "Model comparison" },
+  { id: "forms", label: "Model forms" },
+  { id: "envelope", label: "Reliability envelope" },
+  { id: "sweeps", label: "Dial sweeps" },
   { id: "pilot", label: "Pilot" },
   { id: "ablation", label: "Ablation" },
   { id: "attribution", label: "Failure attribution" },
@@ -43,6 +51,7 @@ const sections = [
 const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
 const range = (lo: number, hi: number, digits = 2) => `${lo.toFixed(digits)} to ${hi.toFixed(digits)}`;
 const pctRange = (lo: number, hi: number) => `${pct(lo)} to ${pct(hi)}`;
+const label = (alias: string) => results.comparison.rows.find((r) => r.alias === alias)?.label ?? alias;
 
 const coefNames = ["Intercept", "Pipe count (full 8 to 80 range)", "Crossing rate (0 to 0.6 scale)", "Degradation (0 to 1)"];
 const coefRows = (key: "haiku" | "luna"): PlotRow[] =>
@@ -111,6 +120,8 @@ const classNames: Record<string, string> = {
   crossing_as_joint: "Crossing read as joint",
 };
 
+const PARSE_FAIL_NOTE = "Parse failures count as wrong.";
+
 function ClassCounts({ model, data }: { model: string; data: Record<string, number> }) {
   return (
     <div className="rounded-lg border border-line p-4">
@@ -127,17 +138,276 @@ function ClassCounts({ model, data }: { model: string; data: Record<string, numb
   );
 }
 
+const CI = (lo: number, hi: number, digits = 1) => `${lo.toFixed(digits)} to ${hi.toFixed(digits)}`;
+const sign = (v: number, digits = 4) => `${v >= 0 ? "+" : ""}${v.toFixed(digits)}`;
+const TH = "px-3 py-2.5 font-medium";
+
+function ComparisonTable() {
+  const rows = results.comparison.rows;
+  return (
+    <ScrollBox>
+      <table className="tabnum w-full min-w-[44rem] text-left text-sm">
+        <caption className="sr-only">Six models: pointbreak, holdout accuracy, Brier score, envelope points, cost and parse failures</caption>
+        <thead className="bg-surface-2 text-xs font-medium text-mute">
+          <tr>
+            <th scope="col" className={TH}>Model</th>
+            <th scope="col" className={TH}>Pinned model</th>
+            <th scope="col" className={TH}>Pointbreak, 95% CI</th>
+            <th scope="col" className={TH}>Holdout accuracy, 95% CI (n={results.sharedHoldout.points})</th>
+            <th scope="col" className={TH}>Brier, own fit</th>
+            <th scope="col" className={TH}>90 / 75 / 50% points</th>
+            <th scope="col" className={TH}>Cache calls, USD</th>
+            <th scope="col" className={TH}>Parse fail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const t = r.envelope.targets;
+            return (
+              <tr key={r.alias} className="border-t border-line align-top">
+                <th scope="row" className="px-3 py-2.5 font-medium" style={{ color: modelColor(r.alias) }}>
+                  {r.label}
+                  <span className="block text-xs font-normal text-mute">{r.family}</span>
+                </th>
+                <td className="break-all px-3 py-2.5 font-mono text-xs">{r.pinned_id}</td>
+                <td className="px-3 py-2.5">
+                  {r.primary_pointbreak.natural.toFixed(1)} pipes
+                  <span className="block text-xs text-mute">
+                    {CI(r.primary_pointbreak.natural_ci95[0], r.primary_pointbreak.natural_ci95[1])}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5">
+                  {pct(r.shared_holdout.accuracy)}
+                  <span className="block text-xs text-mute">
+                    {pctRange(r.shared_holdout.wilson95[0], r.shared_holdout.wilson95[1])}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5">{r.shared_holdout.brier.toFixed(3)}</td>
+                <td className="px-3 py-2.5 text-xs">
+                  {[t["0.9"], t["0.75"], t["0.5"]].map((x) => x.natural.toFixed(1)).join(" / ")}
+                  {t["0.9"].flags.lower ? <span className="block text-mute">90% point below range</span> : null}
+                </td>
+                <td className="px-3 py-2.5">
+                  {r.cache.calls}
+                  <span className="block text-xs text-mute">${r.cache.usd.toFixed(2)}</span>
+                </td>
+                <td className="px-3 py-2.5">{pct(r.parse_fail_rate)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </ScrollBox>
+  );
+}
+
+function FormsTable() {
+  const models = Object.entries(results.forms.models);
+  return (
+    <ScrollBox>
+      <table className="tabnum w-full min-w-[44rem] text-left text-sm">
+        <caption className="sr-only">Held-out Brier score by model form, with the paired difference from the additive form</caption>
+        <thead className="bg-surface-2 text-xs font-medium text-mute">
+          <tr>
+            <th scope="col" className={TH}>Model</th>
+            <th scope="col" className={TH}>Held-out n</th>
+            <th scope="col" className={TH}>Additive</th>
+            <th scope="col" className={TH}>Interaction</th>
+            <th scope="col" className={TH}>Spline</th>
+            <th scope="col" className={TH}>Interaction minus additive, 95% CI</th>
+            <th scope="col" className={TH}>Spline minus additive, 95% CI</th>
+            <th scope="col" className={TH}>Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          {models.map(([alias, m]) => {
+            const i = m.pairedVsAdditive.interaction;
+            const s = m.pairedVsAdditive.spline;
+            return (
+              <tr key={m.label} className="border-t border-line">
+                <th scope="row" className="px-3 py-2.5 font-medium" style={{ color: modelColor(alias) }}>
+                  {m.label}
+                  <span className="block text-xs font-normal text-mute">run: {m.run}</span>
+                </th>
+                <td className="px-3 py-2.5">{m.nHeldout}</td>
+                <td className="px-3 py-2.5">{m.brier.additive.toFixed(3)}</td>
+                <td className="px-3 py-2.5">{m.brier.interaction.toFixed(3)}</td>
+                <td className="px-3 py-2.5">{m.brier.spline.toFixed(3)}</td>
+                <td className="px-3 py-2.5">
+                  {sign(i.mean_brier_diff)} <span className="text-xs text-mute">[{sign(i.ci95[0])}, {sign(i.ci95[1])}]</span>
+                </td>
+                <td className="px-3 py-2.5">
+                  {sign(s.mean_brier_diff)} <span className="text-xs text-mute">[{sign(s.ci95[0])}, {sign(s.ci95[1])}]</span>
+                </td>
+                <td className="px-3 py-2.5">
+                  <Badge tone={m.differs.length ? "warn" : "neutral"}>{m.differs.length ? "Forms differ" : "Cannot tell apart"}</Badge>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </ScrollBox>
+  );
+}
+
+type Target = { natural: number; natural_ci95: number[]; flags: { lower: string | null } };
+type EnvelopeModel = {
+  label: string;
+  nFit: number;
+  settings: Array<{
+    automateCertified: boolean;
+    automateMaxPipes: number;
+    regions: { high_reliability: number[] | null };
+    escalation: { review: number[]; escalate: number[] };
+    targets: Record<"0.5" | "0.75" | "0.9", Target>;
+    curve: Curve;
+  }>;
+};
+const envelopeRuns = results.envelope.runs as Record<string, Record<string, EnvelopeModel>>;
+const mainEnvelope = Object.entries(envelopeRuns.main);
+const extraEnvelope = Object.entries(envelopeRuns.extra);
+const curveSeries = (entries: Array<[string, EnvelopeModel]>, dashed: boolean): EnvelopeSeries[] =>
+  entries.map(([alias, m]) => ({
+    name: m.label,
+    color: modelColor(alias),
+    dashed,
+    curve: m.settings[0].curve as Curve,
+  }));
+const regionRows = (entries: Array<[string, EnvelopeModel]>): RegionRow[] =>
+  entries.map(([alias, m]) => {
+    const s = m.settings[0];
+    return {
+      name: m.label,
+      color: modelColor(alias),
+      automate: (s.regions.high_reliability as [number, number] | null) ?? null,
+      review: s.escalation.review as [number, number],
+      escalate: s.escalation.escalate as [number, number],
+    };
+  });
+
+function EnvelopeTable() {
+  const rows: Array<[string, EnvelopeModel]> = [...mainEnvelope, ...extraEnvelope];
+  return (
+    <ScrollBox>
+      <table className="tabnum w-full min-w-[52rem] text-left text-sm">
+        <caption className="sr-only">Pipe count at each accuracy target, clean render, with 95% intervals and range flags</caption>
+        <thead className="bg-surface-2 text-xs font-medium text-mute">
+          <tr>
+            <th scope="col" className={TH}>Model</th>
+            <th scope="col" className={TH}>50% point (research frontier)</th>
+            <th scope="col" className={TH}>75% point</th>
+            <th scope="col" className={TH}>90% point (policy example)</th>
+            <th scope="col" className={TH}>Automate</th>
+            <th scope="col" className={TH}>Fit n</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([alias, m]) => {
+            const s = m.settings[0];
+            const cell = (k: "0.5" | "0.75" | "0.9") => {
+              const t = s.targets[k];
+              return (
+                <>
+                  {t.natural.toFixed(1)}
+                  <span className="block text-xs text-mute">
+                    {CI(t.natural_ci95[0], t.natural_ci95[1])}
+                    {t.flags.lower ? ", lower bound below range" : ""}
+                  </span>
+                </>
+              );
+            };
+            return (
+              <tr key={alias} className="border-t border-line align-top">
+                <th scope="row" className="px-3 py-2.5 font-medium" style={{ color: modelColor(alias) }}>
+                  {m.label}
+                </th>
+                <td className="px-3 py-2.5">{cell("0.5")}</td>
+                <td className="px-3 py-2.5">{cell("0.75")}</td>
+                <td className="px-3 py-2.5">{cell("0.9")}</td>
+                <td className="px-3 py-2.5 text-xs">
+                  {s.automateCertified ? (
+                    <Badge tone="warn">Certified to {s.automateMaxPipes.toFixed(1)} pipes</Badge>
+                  ) : (
+                    <Badge>Not certified</Badge>
+                  )}
+                </td>
+                <td className="px-3 py-2.5">{m.nFit}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </ScrollBox>
+  );
+}
+
+const sweepSeries = (dial: "crossing_rate" | "degradation"): SweepSeries[] =>
+  Object.entries(results.sweeps.models).map(([alias, dials]) => ({
+    name: label(alias),
+    color: modelColor(alias),
+    points: dials[dial].levels.map((l) => ({ value: l.value, acc: l.accuracy })),
+  }));
+
+const formRows: PlotRow[] = Object.entries(results.forms.models).flatMap(([alias, m]) =>
+  (["interaction", "spline"] as const).map((form) => {
+    const d = m.pairedVsAdditive[form];
+    return {
+      label: `${m.label}, ${form}`,
+      value: d.mean_brier_diff,
+      lo: d.ci95[0],
+      hi: d.ci95[1],
+      color: modelColor(alias),
+      text: `${sign(d.mean_brier_diff)} [${sign(d.ci95[0])}, ${sign(d.ci95[1])}]`,
+    };
+  }),
+);
+const formMin = Math.floor(Math.min(...formRows.map((r) => r.lo)) * 100) / 100;
+const formMax = Math.ceil(Math.max(...formRows.map((r) => r.hi)) * 100) / 100;
+const formTicks = ticksBetween(formMin, formMax, 0.02).map((value) => ({ value, label: value.toFixed(2) }));
+
+const sweepRows: PlotRow[] = Object.entries(results.sweeps.models).flatMap(([alias, dials]) =>
+  (["crossing_rate", "degradation"] as const).map((dial) => {
+    const d = dials[dial];
+    return {
+      label: `${label(alias)}, ${dial === "crossing_rate" ? "crossing rate" : "degradation"}`,
+      value: d.slope_per_range,
+      lo: d.slope_ci95[0],
+      hi: d.slope_ci95[1],
+      color: modelColor(alias),
+      text: `${d.slope_per_range.toFixed(2)}, 95% ${range(d.slope_ci95[0], d.slope_ci95[1])}${d.ci_includes_zero ? ", includes zero" : ""}`,
+    };
+  }),
+);
+
+const v = results.validators;
+const versions = Object.entries(v.answerCheck.versions);
+const answersChecked = versions.reduce((s, [, b]) => s + b.checked, 0);
+const answerMismatches = versions.reduce((s, [, b]) => s + b.mismatches.length, 0);
+const blindMax = Math.max(v.blindBaseline.haiku.accuracy, v.blindBaseline.luna.accuracy);
+const killedCategories = v.mutation.categories.length;
+const truncated = results.truncation.models;
+
 export default async function ResultsPage() {
   const signedIn = Boolean(await getUser());
   const fits = chartFits();
-  const v = results.validators;
   const models = results.models;
   const m = results.metrics;
+  const comparison = results.comparison.rows;
+  const forms = results.forms;
 
   const evidenceCells = [
-    { label: "Answer check", value: v.answerCheck.ok ? "Pass" : "Fail", sub: `${v.answerCheck.checked} answers, ${v.answerCheck.mismatches.length} mismatches` },
+    {
+      label: "Answer check",
+      value: answerMismatches === 0 ? "Pass" : "Fail",
+      sub: `${answersChecked} answers across ${versions.length} benchmark versions, ${answerMismatches} mismatches`,
+    },
     { label: "Rebuild hashes", value: v.rebuild.ok ? "Pass" : "Fail", sub: `${v.rebuild.n} scenes rebuilt from seeds` },
-    { label: "Mutation test", value: `${v.mutation.killed} of ${v.mutation.total}`, sub: "Deliberate bugs caught" },
+    {
+      label: "Mutation test",
+      value: `${v.mutation.killed} of ${v.mutation.total}`,
+      sub: `Deliberate bugs caught, in ${killedCategories} categories`,
+    },
     {
       label: "Blind baseline",
       value: `${pct(v.blindBaseline.haiku.accuracy)} / ${pct(v.blindBaseline.luna.accuracy)}`,
@@ -152,7 +422,7 @@ export default async function ResultsPage() {
         <header className="space-y-4">
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Results</h1>
           <p className="max-w-2xl text-base leading-relaxed">
-            <span className="text-ink">Every number on this page comes from the published results file.</span>{" "}
+            <span className="text-ink">Every number on this page comes from the published results files.</span>{" "}
             <span className="text-mute">
               Intervals are 95% unless stated. Where intervals overlap, the difference is not confirmed.
             </span>
@@ -165,6 +435,7 @@ export default async function ResultsPage() {
             { label: "Config hash", value: meta.configSha256.slice(0, 12), title: meta.configSha256 },
             { label: "Global seed", value: meta.seed },
             { label: "Python", value: meta.python },
+            { label: "Models compared", value: `${comparison.length} (${comparison.map((r) => r.label).join(", ")})` },
             { label: "Haiku model", value: models.haiku.id },
             { label: "Luna model", value: models.luna.id },
             { label: "Evidence date", value: `${results.evidence.date} (${results.evidence.commit})` },
@@ -241,6 +512,135 @@ export default async function ResultsPage() {
               </div>
             </section>
 
+            <section id="comparison" aria-labelledby="comparison-title" className="space-y-5">
+              <ScrambleTitle id="comparison-title" className="font-display text-2xl">Model comparison</ScrambleTitle>
+              <p className="max-w-3xl text-sm text-mute">
+                {comparison.length} models on the same benchmark design. Pointbreak is the clean-render pipe count at 50%
+                with a 95% bootstrap interval. Holdout accuracy is measured on the same {results.sharedHoldout.points} shared
+                points for every model, with a Wilson interval.
+              </p>
+              <Fig>Pointbreak with 95% intervals, clean render, all models</Fig>
+              <Card>
+                <IntervalPlot
+                  rows={comparison.map((r) => ({
+                    label: r.label,
+                    value: r.primary_pointbreak.natural,
+                    lo: r.primary_pointbreak.natural_ci95[0],
+                    hi: r.primary_pointbreak.natural_ci95[1],
+                    color: modelColor(r.alias),
+                    text: `${r.primary_pointbreak.natural.toFixed(1)} pipes, 95% ${CI(r.primary_pointbreak.natural_ci95[0], r.primary_pointbreak.natural_ci95[1])}`,
+                  }))}
+                  min={0}
+                  max={80}
+                  ticks={[0, 20, 40, 60, 80].map((value) => ({ value, label: String(value) }))}
+                  grow
+                />
+              </Card>
+              <Fig>Holdout accuracy with 95% Wilson intervals, shared holdout</Fig>
+              <Card>
+                <IntervalPlot
+                  rows={comparison.map((r) => ({
+                    label: r.label,
+                    value: r.shared_holdout.accuracy,
+                    lo: r.shared_holdout.wilson95[0],
+                    hi: r.shared_holdout.wilson95[1],
+                    color: modelColor(r.alias),
+                    text: `${pct(r.shared_holdout.accuracy)} of ${r.shared_holdout.n}, 95% ${pctRange(r.shared_holdout.wilson95[0], r.shared_holdout.wilson95[1])}`,
+                  }))}
+                  min={0}
+                  max={1}
+                  ticks={pctTicks}
+                  grow
+                />
+              </Card>
+              <ComparisonTable />
+              <Notice>
+                Run calls on disk: {comparison.map((r) => `${r.label} ${r.calls_on_disk.run}`).join(", ")}. Parse failures
+                count as wrong, so they lower accuracy and can lower the pointbreak. Holdout Brier is each model&apos;s own
+                fit scored on the shared points.
+              </Notice>
+            </section>
+
+            <section id="forms" aria-labelledby="forms-title" className="space-y-5">
+              <ScrambleTitle id="forms-title" className="font-display text-2xl">Model forms: additive, interaction, spline</ScrambleTitle>
+              <p className="max-w-3xl text-sm text-mute">
+                Each model is refitted in three forms and scored on held-out calls. Additive is the current fit. The
+                interaction form adds the pairwise products of the dials. The spline form bends each dial. A form counts
+                as different only when its paired Brier difference from additive has a 95% interval that excludes zero.
+              </p>
+              <FormsTable />
+              <Fig>Held-out Brier difference from additive, 95% interval. Each band grows from its estimate; the zero line is no difference.</Fig>
+              <Card>
+                <IntervalPlot rows={formRows} min={formMin} max={formMax} ticks={formTicks} zero grow />
+              </Card>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Stat
+                  label="Interaction test, Haiku"
+                  value={<Reel value={`p = ${results.interaction.haiku.p_value.toFixed(2)}`} />}
+                  sub={results.interaction.haiku.keep ? "Kept" : "Not kept, in-sample likelihood ratio"}
+                />
+                <Stat
+                  label="Interaction test, Luna"
+                  value={<Reel value={`p = ${results.interaction.luna.p_value.toFixed(2)}`} />}
+                  sub={results.interaction.luna.keep ? "Kept" : "Not kept, in-sample likelihood ratio"}
+                />
+              </div>
+              <Notice tone="warn">
+                Verdict: {forms.verdict} Each model has two uncorrected paired comparisons, so a single flag is weak
+                evidence.
+              </Notice>
+            </section>
+
+            <section id="envelope" aria-labelledby="envelope-title" className="space-y-5">
+              <ScrambleTitle id="envelope-title" className="font-display text-2xl">Reliability envelope</ScrambleTitle>
+              <p className="max-w-3xl text-sm text-mute">
+                The envelope is the pipe count at which each fitted curve falls to a target accuracy, with a 95% interval.
+                The 50% point is the research frontier. The 90% point is a policy example, not a guarantee. {results.envelope.disclaimer}
+              </p>
+              <Fig>Fitted accuracy against pipes, clean render, shaded 95% band. Dashed lines are targets.</Fig>
+              <Card>
+                <EnvelopeCurves series={curveSeries(mainEnvelope, false)} label="Fitted accuracy against pipe count for Haiku and Luna, clean render, with 95% bands and target lines" />
+              </Card>
+              <Fig>Extra models, same axes. Dashed lines show the fitted curve for each model.</Fig>
+              <Card>
+                <EnvelopeCurves series={curveSeries(extraEnvelope, true)} label="Fitted accuracy against pipe count for Gemini, Gemma, Llama 4 and Qwen, clean render" />
+              </Card>
+              <Fig>Regions from the 50% point and the automate rule. Escalation is illustrative.</Fig>
+              <Card>
+                <RegionStrip rows={[...regionRows(mainEnvelope), ...regionRows(extraEnvelope)]} lo={results.range.nPipes[0]} hi={results.range.nPipes[1]} />
+              </Card>
+              <EnvelopeTable />
+              <Notice tone="warn">{results.envelope.escalationNote}</Notice>
+              <Notice>
+                Qwen is certified for the automate band. That certificate rests on a fit of {results.envelope.runs.extra.qwen.nFit} search
+                calls and a held-out accuracy of {pct(comparison.find((r) => r.alias === "qwen")?.shared_holdout.accuracy ?? 0)}, so
+                treat it as unconfirmed until more calls land.
+              </Notice>
+            </section>
+
+            <section id="sweeps" aria-labelledby="sweeps-title" className="space-y-5">
+              <ScrambleTitle id="sweeps-title" className="font-display text-2xl">Dial sweeps</ScrambleTitle>
+              <p className="max-w-3xl text-sm text-mute">
+                Each dial is swept with the other held fixed (crossing rate at 0.3 for degradation, degradation at 0 for
+                crossing rate). The value is the logit change across the full dial range, from a fit on {results.sweeps.n_pipes} pipe
+                count tasks at {results.sweeps.per_level} tasks per level. A band that includes zero is no measured effect.
+              </p>
+              <Fig>Accuracy at each dial level, other dial fixed. Lines draw in dial order.</Fig>
+              <Card className="grid gap-6 md:grid-cols-2">
+                <SweepLines series={sweepSeries("crossing_rate")} xMin={0} xMax={0.6} xTicks={[0, 0.15, 0.3, 0.45, 0.6]} xLabel="Crossing rate (degradation 0)" label="Accuracy against crossing rate, degradation fixed at 0, Haiku and Luna" />
+                <SweepLines series={sweepSeries("degradation")} xMin={0} xMax={1} xTicks={[0, 0.25, 0.5, 0.75, 1]} xLabel="Degradation (crossing rate 0.3)" label="Accuracy against degradation, crossing rate fixed at 0.3, Haiku and Luna" />
+              </Card>
+              <div className="flex gap-5 text-xs">
+                {sweepSeries("crossing_rate").map((s) => (
+                  <span key={s.name} style={{ color: s.color }}>{s.name}</span>
+                ))}
+              </div>
+              <Fig>Logit slope per full dial range, with 95% intervals, dashed line at zero</Fig>
+              <Card>
+                <IntervalPlot rows={sweepRows} min={-6} max={4} ticks={[-6, -4, -2, 0, 2, 4].map((value) => ({ value, label: String(value) }))} zero />
+              </Card>
+            </section>
+
             <section id="pilot" aria-labelledby="pilot-title" className="space-y-5">
               <ScrambleTitle id="pilot-title" className="font-display text-2xl">Pilot</ScrambleTitle>
               <p className="max-w-3xl text-sm text-mute">
@@ -252,10 +652,10 @@ export default async function ResultsPage() {
                   <caption className="sr-only">Pilot accuracy by model and difficulty</caption>
                   <thead className="bg-surface-2 text-xs font-medium text-mute">
                     <tr>
-                      <th scope="col" className="px-3 py-2.5 font-medium">Model</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">Easy</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">Hard</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">Flat across tiers</th>
+                      <th scope="col" className={TH}>Model</th>
+                      <th scope="col" className={TH}>Easy</th>
+                      <th scope="col" className={TH}>Hard</th>
+                      <th scope="col" className={TH}>Flat across tiers</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -324,7 +724,9 @@ export default async function ResultsPage() {
               <div className="space-y-4">
                 <h3 className="font-medium">Summaries of failure classes</h3>
                 <Notice tone="warn">
-                  These summaries were written by a model. They have not yet been checked by a person.
+                  These summaries were written by a model. They have not yet been checked by a person. The summary audit
+                  on the <Link href="/handcheck" className="underline decoration-line-strong underline-offset-4 hover:decoration-ink">hand check page</Link>{" "}
+                  is the place to check them.
                 </Notice>
                 <p className="text-sm text-mute">
                   Summaries are written for three classes only. Crossing read as joint and Valve ignored have counts but no summary.
@@ -359,12 +761,12 @@ export default async function ResultsPage() {
                   <caption className="sr-only">Formal and casual accuracy with the gap, interval and p-value</caption>
                   <thead className="bg-surface-2 text-xs font-medium text-mute">
                     <tr>
-                      <th scope="col" className="px-3 py-2.5 font-medium">Model</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">Formal</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">Casual</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">Gap</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">95% interval on gap</th>
-                      <th scope="col" className="px-3 py-2.5 font-medium">p-value</th>
+                      <th scope="col" className={TH}>Model</th>
+                      <th scope="col" className={TH}>Formal</th>
+                      <th scope="col" className={TH}>Casual</th>
+                      <th scope="col" className={TH}>Gap</th>
+                      <th scope="col" className={TH}>95% interval on gap</th>
+                      <th scope="col" className={TH}>p-value</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -392,13 +794,43 @@ export default async function ResultsPage() {
 
             <section id="validators" aria-labelledby="validators-title" className="space-y-5">
               <ScrambleTitle id="validators-title" className="font-display text-2xl">Validators</ScrambleTitle>
-              <p className="max-w-3xl text-sm text-mute">Checks run on the benchmark before and during the main run.</p>
+              <p className="max-w-3xl text-sm text-mute">
+                Checks run on the benchmark before and during the main run. Any failed stage stops the pipeline: rebuild,
+                answer, independent solver, blind baseline and validate. Each benchmark version is checked on its own.
+              </p>
+              <ScrollBox>
+                <table className="tabnum w-full min-w-[40rem] text-left text-sm">
+                  <caption className="sr-only">Answer check and independent solver result for each benchmark version</caption>
+                  <thead className="bg-surface-2 text-xs font-medium text-mute">
+                    <tr>
+                      <th scope="col" className={TH}>Benchmark</th>
+                      <th scope="col" className={TH}>Family answers checked</th>
+                      <th scope="col" className={TH}>Family mismatches</th>
+                      <th scope="col" className={TH}>Independent solver agrees</th>
+                      <th scope="col" className={TH}>Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {versions.map(([name, b]) => {
+                      const ind = b.independent as { checked: number; mismatches: unknown[]; note?: string; partial?: unknown[] };
+                      return (
+                        <tr key={name} className="border-t border-line align-top">
+                          <th scope="row" className="px-3 py-2.5 font-mono text-xs font-medium">{name}</th>
+                          <td className="px-3 py-2.5">{b.checked}</td>
+                          <td className="px-3 py-2.5">{b.mismatches.length}</td>
+                          <td className="px-3 py-2.5">
+                            {ind.checked - ind.mismatches.length} of {ind.checked}
+                          </td>
+                          <td className="px-3 py-2.5 text-xs text-mute">
+                            {ind.note ?? (ind.partial?.length ? `${ind.partial.length} records checked by reachability only` : "Exact")}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </ScrollBox>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <Stat
-                  label="Answer check"
-                  value={<Reel value={v.answerCheck.ok ? "Pass" : "Fail"} />}
-                  sub={`${v.answerCheck.checked} answers checked, ${v.answerCheck.mismatches.length} mismatches`}
-                />
                 <Stat
                   label="Rebuild hashes"
                   value={<Reel value={v.rebuild.ok ? "Pass" : "Fail"} />}
@@ -407,14 +839,78 @@ export default async function ResultsPage() {
                 <Stat
                   label="Blind baseline"
                   value={<Reel value={`${pct(v.blindBaseline.haiku.accuracy)} / ${pct(v.blindBaseline.luna.accuracy)}`} />}
-                  sub={`Answers without the image, n=${v.blindBaseline.haiku.n} each`}
+                  sub={`Answers without the image, n=${v.blindBaseline.haiku.n} each; highest ${pct(blindMax)}`}
                 />
-                <Stat label="Mutation test" value={<Reel value={`${v.mutation.killed} of ${v.mutation.total}`} />} sub="Deliberate bugs caught" />
+                <Stat label="Mutation test" value={<Reel value={`${v.mutation.killed} of ${v.mutation.total}`} />} sub={`Deliberate bugs caught in ${killedCategories} categories`} />
                 <Stat
                   label="Rejected scenes"
                   value={<Reel value={(v.rejections.trivial_answer + v.rejections.overpass_short + v.rejections.render_clash).toLocaleString("en-US")} />}
                   sub={`${v.rejections.trivial_answer.toLocaleString("en-US")} trivial answer, ${v.rejections.overpass_short} overpass too short, ${v.rejections.render_clash} render clash`}
                 />
+                <Stat
+                  label="Label legibility (OCR)"
+                  value={<Reel value={`${v.ocr.flagged} of ${v.ocr.checked} flagged`} />}
+                  sub={`Tesseract ${v.ocr.tesseract} on benchmark v1`}
+                />
+                <Stat label="Hand check" value={<Reel value="Open" />} sub="Trace 10 images and audit 30 summaries in your browser" />
+              </div>
+              <div className="space-y-3">
+                <h3 className="font-medium">Mutation categories</h3>
+                <ScrollBox>
+                  <table className="tabnum w-full min-w-[28rem] text-left text-sm">
+                    <caption className="sr-only">Deliberate bugs caught, grouped by category</caption>
+                    <thead className="bg-surface-2 text-xs font-medium text-mute">
+                      <tr>
+                        <th scope="col" className={TH}>Category</th>
+                        <th scope="col" className={TH}>Caught</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {v.mutation.categories.map((c) => (
+                        <tr key={c.name} className="border-t border-line">
+                          <th scope="row" className="px-3 py-2.5 font-medium">{c.name}</th>
+                          <td className="px-3 py-2.5">
+                            {c.killed} of {c.total}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </ScrollBox>
+              </div>
+              <div className="space-y-3">
+                <h3 className="font-medium">Truncation rerun</h3>
+                <p className="max-w-3xl text-sm text-mute">
+                  Calls that hit the token cap were rerun with a higher cap. The rerun is informational: the pointbreaks
+                  above still use the original calls.
+                </p>
+                <ScrollBox>
+                  <table className="tabnum w-full min-w-[34rem] text-left text-sm">
+                    <caption className="sr-only">Truncated calls rerun with a higher token cap, by model</caption>
+                    <thead className="bg-surface-2 text-xs font-medium text-mute">
+                      <tr>
+                        <th scope="col" className={TH}>Model</th>
+                        <th scope="col" className={TH}>Calls rerun</th>
+                        <th scope="col" className={TH}>Parsed</th>
+                        <th scope="col" className={TH}>Correct</th>
+                        <th scope="col" className={TH}>Cost, USD</th>
+                        <th scope="col" className={TH}>Refit matches main fit</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(["haiku", "luna"] as const).map((k) => (
+                        <tr key={k} className="border-t border-line">
+                          <th scope="row" className="px-3 py-2.5 font-medium" style={{ color: COLOR[k] }}>{k === "haiku" ? "Haiku" : "Luna"}</th>
+                          <td className="px-3 py-2.5">{truncated[k].n}</td>
+                          <td className="px-3 py-2.5">{truncated[k].parsed}</td>
+                          <td className="px-3 py-2.5">{truncated[k].correct}</td>
+                          <td className="px-3 py-2.5">{truncated[k].cost_usd.toFixed(2)}</td>
+                          <td className="px-3 py-2.5">{truncated[k].refit_matches_main_fits_json ? "Yes" : "No"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </ScrollBox>
               </div>
             </section>
 
@@ -453,6 +949,15 @@ export default async function ResultsPage() {
                   <dd className="font-mono text-xs">{models.haiku.id}</dd>
                   <dt className="text-mute">Luna model</dt>
                   <dd className="font-mono text-xs">{models.luna.id}</dd>
+                  <dt className="text-mute">Shared holdout</dt>
+                  <dd className="tabnum">
+                    {results.sharedHoldout.points} points, design {results.sharedHoldout.design}, seed {results.sharedHoldout.seed}
+                  </dd>
+                  <dt className="text-mute">Spend, last paid batch</dt>
+                  <dd className="tabnum">
+                    ${results.spend.usage_delta_account_usd.toFixed(2)} on the account for the shared holdout and Llama 4
+                    search (task cap ${results.spend.cap_usd_for_this_task.toFixed(2)})
+                  </dd>
                 </dl>
               </Card>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -464,12 +969,27 @@ export default async function ResultsPage() {
             <section id="limitations" aria-labelledby="lim-title" className="space-y-5">
               <ScrambleTitle id="lim-title" className="font-display text-2xl">Limitations</ScrambleTitle>
               <ul className="list-disc space-y-2 pl-5 text-sm">
-                <li>Parse failures count as wrong: {m.haiku.parse_fail} for Haiku and {m.luna.parse_fail} for Luna.</li>
-                <li>One task family and two models. The results do not generalise to other models or diagrams.</li>
+                <li>
+                  {PARSE_FAIL_NOTE} Haiku {m.haiku.parse_fail}, Luna {m.luna.parse_fail}, Llama 4{" "}
+                  {pct(comparison.find((r) => r.alias === "llama4")?.parse_fail_rate ?? 0)}, Qwen{" "}
+                  {pct(comparison.find((r) => r.alias === "qwen")?.parse_fail_rate ?? 0)}.
+                </li>
+                <li>One task family (pipe networks). The circuit family has a pilot only, with no search, so it has no results.</li>
+                <li>
+                  {comparison.length} models. The shared holdout has {results.sharedHoldout.points} points per model. Run calls on
+                  disk range from {Math.min(...comparison.map((r) => r.calls_on_disk.run))} to {Math.max(...comparison.map((r) => r.calls_on_disk.run))} per model.
+                </li>
                 <li>Scenes above 48 pipes are not stable against earlier generator versions.</li>
-                <li>The OCR legibility check was not used, so label legibility is not measured.</li>
-                <li>The hand check and the summary check have not yet been done by a person.</li>
+                <li>
+                  The OCR check covers benchmark v1 only and uses Tesseract on the host, not in the repository image. It
+                  measures legibility of labels, not whether a model reads them.
+                </li>
+                <li>
+                  Qwen is certified for the automate band from a fit of {results.envelope.runs.extra.qwen.nFit} calls. Treat it as unconfirmed.
+                </li>
                 <li>Some intervals overlap, so pointbreaks are estimates, not measured thresholds.</li>
+                <li>Model forms: two uncorrected comparisons per model, so the forms verdict is weak evidence.</li>
+                <li>Model-written text, such as failure summaries, has not yet been checked by a person. No hand check results are recorded here.</li>
               </ul>
             </section>
           </div>

@@ -12,6 +12,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { allTasks } from "@/lib/bench";
 import { getUser } from "@/lib/supabase/server";
 import results from "@/data/results.json";
+import versions from "@/data/benchmark.versions.json";
 
 export const metadata: Metadata = {
   title: "Docs | Pointbreak",
@@ -29,11 +30,34 @@ const toc = [
   { id: "run", label: "How to run your model" },
   { id: "report", label: "How the report is built" },
   { id: "keys", label: "How API keys are handled" },
+  { id: "versions", label: "Benchmark versions" },
+  { id: "extra", label: "Leak and pressure questions" },
+  { id: "circuit", label: "Circuit family" },
+  { id: "envelope", label: "Reliability envelope" },
+  { id: "forms", label: "Model forms" },
+  { id: "mcp", label: "MCP server" },
+  { id: "handcheck", label: "Hand check protocol" },
   { id: "limits", label: "Limitations" },
   { id: "offline", label: "Reproduce offline" },
 ];
 
 const h2 = "font-display text-2xl tracking-tight";
+
+const v1Tasks = allTasks();
+const v1Mains = v1Tasks.filter((t) => t.twinOf === null).length;
+const v1Twins = v1Tasks.length - v1Mains;
+const v11Meta = versions["v1.1"].meta;
+const v11Mains = Object.values(v11Meta.tiers).reduce((a, b) => a + b, 0);
+const v11Twins = v11Meta.twins;
+const v11Band = v11Meta.twinBand as [number, number];
+const extraMeta = versions["v1-extra"].meta;
+const extraCount = versions["v1-extra"].rows.length;
+const extraLeak = extraMeta.questionTypes.leak;
+const extraPressure = extraMeta.questionTypes.pressure;
+const pressureNote = results.validators.answerCheck.versions["v1-extra"].independent.note;
+const circuitStatus = results.circuit.searched
+  ? "a circuit search exists, but its results are not published here."
+  : "no search, fit or emit has been run, so there are no circuit results.";
 
 function Section({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -246,11 +270,123 @@ export default async function DocsPage() {
               </ul>
             </Section>
 
+            <Section id="versions">
+              <ScrambleTitle className={h2}>Benchmark versions</ScrambleTitle>
+              <p className={p}>
+                v1 is the original set: {v1Mains} main tasks and {v1Twins} twins, where each Frontier task has a twin
+                that flips one valve. v1.1 has {v11Mains} main tasks and {v11Twins} matched twins. A matched twin flips
+                one valve and keeps the share of fixtures with water between {v11Band[0]} and {v11Band[1]}, so the pair
+                tests the flipped valve rather than a change in scene size. v1-extra adds {extraCount} questions on the same
+                kind of network, described below.
+              </p>
+              <p className={p}>
+                Each version has its own image folder and checks. The benchmark page switches between them and shows both
+                shares and the flipped valve for each v1.1 pair.
+              </p>
+            </Section>
+
+            <Section id="extra">
+              <ScrambleTitle className={h2}>Leak and pressure questions</ScrambleTitle>
+              <p className={p}>
+                Leak asks which smallest set of valves isolates a leak on one pipe. Its answer is a list of valves, not
+                fixtures. Pressure asks which fixture has the lowest pressure when every pipe is identical and every
+                fixture draws the same flow. Only fixtures that receive water count. Leak has {extraLeak} tasks and pressure has{" "}
+                {extraPressure}.
+              </p>
+              <p className={p}>
+                Checking differs by question. The independent solver recomputes leak answers exactly. For pressure, it
+                checks only the reachable set, because the lowest-pressure fixture needs a hydraulic solver:{" "}
+                {pressureNote}.
+              </p>
+            </Section>
+
+            <Section id="circuit">
+              <ScrambleTitle className={h2}>Circuit family</ScrambleTitle>
+              <p className={p}>
+                The circuit family uses its own config ({results.circuit.config}) and has its own generator, validator
+                and MCP make_task. It is at pilot stage only: {circuitStatus} There is no circuit pointbreak, no envelope
+                and no model form for it yet.
+              </p>
+            </Section>
+
+            <Section id="envelope">
+              <ScrambleTitle className={h2}>Reliability envelope</ScrambleTitle>
+              <p className={p}>
+                The envelope is the pipe count at which a fitted curve falls to 50%, 75% and 90% accuracy, with a 95%
+                interval. The 50% point is the research frontier. The 90% point is a policy example, not a guarantee.
+                Automate is used only where the envelope rule certifies it. Review covers pipe counts between the
+                automate limit and the 50% point, and escalate covers pipe counts above it.
+              </p>
+              <p className={p}>{results.envelope.escalationNote}</p>
+            </Section>
+
+            <Section id="forms">
+              <ScrambleTitle className={h2}>Model forms</ScrambleTitle>
+              <p className={p}>{results.forms.method}</p>
+              <p className={p}>{results.forms.verdict}</p>
+            </Section>
+
+            <Section id="mcp">
+              <ScrambleTitle className={h2}>MCP server</ScrambleTitle>
+              <p className={p}>
+                <span className="font-mono text-sm">pointbreak-mcp</span> serves the benchmark to any MCP client over
+                stdio. An agent can read the task, make new tasks at chosen dial values and score an answer with the
+                same graph-reachability code. Benchmark ids never return their answer when scored.
+              </p>
+              <ul className={list}>
+                <li>
+                  <span className="font-mono text-sm">info</span>, <span className="font-mono text-sm">list_tasks</span>,{" "}
+                  <span className="font-mono text-sm">get_task</span>: the dials, tiers and task images, never answers.
+                </li>
+                <li>
+                  <span className="font-mono text-sm">make_task</span> and <span className="font-mono text-sm">score</span>:
+                  generated tasks come with a handle that scores against the reference.
+                </li>
+                <li>
+                  <span className="font-mono text-sm">results_summary</span>: the published pointbreaks for the main and
+                  extra runs, pilot, ablation and Brier scores.
+                </li>
+                <li>
+                  <span className="font-mono text-sm">list_tasks</span>, <span className="font-mono text-sm">get_task</span> and{" "}
+                  <span className="font-mono text-sm">score</span> take a benchmark: v1, v1.1 or v1-extra. <span className="font-mono text-sm">make_task</span>{" "}
+                  serves the circuit family when <span className="font-mono text-sm">POINTBREAK_CONFIG</span> points at its
+                  config; the benchmark tools still serve the pipe-network set.
+                </li>
+              </ul>
+              <pre className="mt-3 overflow-x-auto rounded-lg border border-line bg-card p-4 font-mono text-xs">
+                {`uv --directory /path/to/pointbreak run --extra mcp pointbreak-mcp`}
+              </pre>
+              <p className="mt-3 text-sm text-mute">The full tool reference is in docs/mcp.md in the repository.</p>
+            </Section>
+
+            <Section id="handcheck">
+              <ScrambleTitle className={h2}>Hand check protocol</ScrambleTitle>
+              <p className={p}>
+                A person traces ten benchmark images by hand, from the image alone. They list the fixtures that receive
+                water, then give a final line such as <code className="font-mono text-sm">ANSWER: F1, F3</code> or{" "}
+                <code className="font-mono text-sm">ANSWER: NONE</code>. The answers are compared with the key once the
+                trace is finished.
+              </p>
+              <p className={p}>
+                The summary audit asks whether each of 30 task images matches the model-written summary of its failure
+                class, in three classes of ten. Results stay in the browser, and both checks download as Markdown in the
+                repository format. The{" "}
+                <Link href="/handcheck" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                  hand check page
+                </Link>{" "}
+                runs both. The command <span className="font-mono text-sm">pointbreak handcheck-score</span> scores a sheet
+                from the terminal.
+              </p>
+            </Section>
+
             <Section id="limits">
               <ScrambleTitle className={h2}>Limitations</ScrambleTitle>
               <ul className={list}>
                 <li>Parse failures count as wrong.</li>
-                <li>The benchmark has one task family, two evaluated models and one reference model for tiering.</li>
+                <li>
+                  The benchmark has one task family, {results.comparison.rows.length} evaluated models and one reference
+                  model for tiering. The circuit family has a pilot only.
+                </li>
                 <li>Scenes above 48 pipes are not stable against earlier generator versions.</li>
                 <li>Some pointbreak intervals overlap, so they are estimates, not measured thresholds.</li>
                 <li>Model-written text, such as failure summaries, has not yet been checked by a person.</li>

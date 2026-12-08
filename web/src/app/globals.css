@@ -14,6 +14,10 @@
   --haiku: #4cc2d6;
   --luna: #e8a84e;
   --yours: #a99cf2;
+  --gemini: #dfe2e7;
+  --gemma: #b9bec7;
+  --llama4: #959ba5;
+  --qwen: #7b818b;
   --accent: #f2f3f5;
   --accent-ink: #08090a;
   --good: #5fbf94;
@@ -34,6 +38,10 @@
   --color-haiku: var(--haiku);
   --color-luna: var(--luna);
   --color-yours: var(--yours);
+  --color-gemini: var(--gemini);
+  --color-gemma: var(--gemma);
+  --color-llama4: var(--llama4);
+  --color-qwen: var(--qwen);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-good: var(--good);

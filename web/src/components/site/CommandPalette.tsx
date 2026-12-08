@@ -19,6 +19,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
+  const closing = useRef(false);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -32,6 +33,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
   const show = useCallback(() => {
     const el = dialog.current;
     if (!el || el.open) return;
+    closing.current = false;
     setQuery("");
     setIndex(0);
     setOpen(true);
@@ -45,8 +47,10 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
 
   const hide = useCallback((then?: () => void) => {
     const el = dialog.current;
-    if (!el?.open) return;
+    if (!el?.open || closing.current) return;
+    closing.current = true;
     const done = () => {
+      closing.current = false;
       el.close();
       setOpen(false);
       stopScroll(false);

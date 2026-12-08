@@ -13,7 +13,6 @@ function Digit({ d }: { d: number }) {
       <span
         data-strip
         data-d={d}
-        data-cur={first}
         className="flex flex-col will-change-transform"
         style={{ transform: `translateY(${-first * 10}%)`, "--d": d } as CSSProperties}
       >
@@ -27,6 +26,13 @@ function Digit({ d }: { d: number }) {
   );
 }
 
+// Reads the live position so a restart mid-roll continues from where the strip is, not the last settled digit.
+const offset = (s: HTMLElement) => {
+  const t = getComputedStyle(s).transform;
+  const px = t === "none" ? 0 : new DOMMatrix(t).m42;
+  return `${(px / s.offsetHeight) * 100}%`;
+};
+
 export function Reel({ value, className, gap = 70 }: { value: string; className?: string; gap?: number }) {
   const root = useRef<HTMLSpanElement>(null);
   const shown = useRef(false);
@@ -37,20 +43,19 @@ export function Reel({ value, className, gap = 70 }: { value: string; className?
     const strips = Array.from(el.querySelectorAll<HTMLElement>("[data-strip]"));
     if (!strips.length) return;
     const to = (s: HTMLElement) => Number(s.dataset.d);
-    const settle = () => strips.forEach((s) => ((s.style.transform = `translateY(${-to(s) * 10}%)`), (s.dataset.cur = String(to(s)))));
+    const settle = () => strips.forEach((s) => (s.style.transform = `translateY(${-to(s) * 10}%)`));
     if (prefersReducedMotion()) return settle();
 
     const run = () => {
       shown.current = true;
       return animate(strips, {
         translateY: {
-          from: (t?: unknown) => `${-Number((t as HTMLElement).dataset.cur) * 10}%`,
+          from: (t?: unknown) => offset(t as HTMLElement),
           to: (t?: unknown) => `${-to(t as HTMLElement) * 10}%`,
         },
         duration: 1100,
         delay: stagger(gap),
         ease: "outExpo",
-        onComplete: () => strips.forEach((s) => (s.dataset.cur = String(to(s)))),
       });
     };
 
@@ -62,7 +67,7 @@ export function Reel({ value, className, gap = 70 }: { value: string; className?
       shown.current = true;
       return settle();
     }
-    strips.forEach((s) => ((s.dataset.cur = "0"), (s.style.transform = "translateY(0%)")));
+    strips.forEach((s) => (s.style.transform = "translateY(0%)"));
     let anim: ReturnType<typeof run> | undefined;
     const io = new IntersectionObserver(
       ([entry]) => {

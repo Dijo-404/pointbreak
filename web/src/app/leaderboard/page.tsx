@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { buttonClass, Card, EvidenceTag, Notice } from "@/components/ui";
+import { buttonClass, EvidenceTag, Notice } from "@/components/ui";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { formatDate, formatInterval, formatPct, scopeLabel } from "@/components/app/format";
+import { modelColor } from "@/lib/palette";
 import { getBoard, getRefs } from "@/lib/leaderboard";
 import { getUser } from "@/lib/supabase/server";
 import type { Interval } from "@/lib/types";
@@ -50,27 +51,55 @@ export default async function LeaderboardPage({
           </p>
         </header>
 
-        <Card className="p-6">
+        <section aria-labelledby="refs-title" className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-display text-xl">Reference models</h2>
-            <EvidenceTag kind="predicted" />
+            <h2 id="refs-title" className="font-display text-xl">
+              Reference models
+            </h2>
+            <EvidenceTag kind="measured" />
           </div>
-          <dl className="tabnum mt-4 divide-y divide-line text-sm">
-            {refs.map((ref) => (
-              <div key={ref.alias} className="flex flex-wrap justify-between gap-x-6 gap-y-1 py-2">
-                <dt>
-                  {ref.label} <span className="font-mono text-xs text-mute">{ref.modelId}</span>
-                </dt>
-                <dd className="text-mute">
-                  Overall {formatPct(ref.overall)}, Frontier {formatPct(ref.frontier)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-xs text-mute">
-            Mean predicted accuracy from the benchmark fits, not measured on these runs.
+          <p className="max-w-3xl text-sm text-mute">
+            Published reference runs, measured on the shared holdout of {refs[0]?.holdout.n ?? 0} points. They are kept
+            apart from the public runs below, which were chosen by their owners.
           </p>
-        </Card>
+          <div className="overflow-x-auto rounded-xl border border-line bg-card">
+            <table className="tabnum w-full min-w-[40rem] text-left text-sm">
+              <caption className="sr-only">Reference models with pointbreak and shared holdout accuracy</caption>
+              <thead className="border-b border-line">
+                <tr>
+                  <th scope="col" className="eyebrow px-4 py-3 font-normal">Reference model</th>
+                  <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Pointbreak, 95% CI</th>
+                  <th scope="col" className="eyebrow px-4 py-3 text-right font-normal">Holdout accuracy, 95% CI</th>
+                </tr>
+              </thead>
+              <tbody>
+                {refs.map((ref) => (
+                  <tr key={ref.alias} className="border-b border-line last:border-0 align-top">
+                    <td className="px-4 py-3">
+                      <span className="block font-medium" style={{ color: modelColor(ref.alias) }}>{ref.label}</span>
+                      <span className="block break-all font-mono text-xs text-mute">{ref.modelId}</span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {ref.pointbreak.value.toFixed(1)} pipes
+                      <span className="block text-xs text-mute">
+                        {ref.pointbreak.lo.toFixed(1)} to {ref.pointbreak.hi.toFixed(1)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {formatPct(ref.holdout.p)}
+                      <span className="block text-xs text-mute">
+                        {formatPct(ref.holdout.lo)} to {formatPct(ref.holdout.hi)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-mute">
+            Full comparison, with forms, envelope and cost, on the <Link href="/results#comparison" className="underline decoration-line-strong underline-offset-4 hover:decoration-ink">results page</Link>.
+          </p>
+        </section>
 
         <section aria-labelledby="board-title" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-4">

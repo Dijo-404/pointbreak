@@ -8,6 +8,10 @@ const RESULTS: Array<{ id: string; label: string; keywords?: string }> = [
   { id: "ledger", label: "Results ledger", keywords: MODELS },
   { id: "headline", label: "Headline pointbreaks", keywords: MODELS },
   { id: "coefficients", label: "Fitted coefficients", keywords: MODELS },
+  { id: "comparison", label: "Model comparison", keywords: "gemini gemma llama qwen holdout brier cost" },
+  { id: "forms", label: "Model forms", keywords: "additive interaction spline brier" },
+  { id: "envelope", label: "Reliability envelope", keywords: "automate review escalate frontier 50 90" },
+  { id: "sweeps", label: "Dial sweeps", keywords: "crossing degradation slope" },
   { id: "pilot", label: "Pilot" },
   { id: "ablation", label: "Ablation", keywords: MODELS },
   { id: "attribution", label: "Failure attribution", keywords: MODELS },
@@ -31,6 +35,13 @@ const DOCS = [
   { id: "keys", label: "How API keys are handled" },
   { id: "limits", label: "Limitations" },
   { id: "offline", label: "Reproduce offline" },
+  { id: "versions", label: "Benchmark versions" },
+  { id: "extra", label: "Leak and pressure questions" },
+  { id: "circuit", label: "Circuit family" },
+  { id: "envelope", label: "Reliability envelope" },
+  { id: "forms", label: "Model forms" },
+  { id: "mcp", label: "MCP server" },
+  { id: "handcheck", label: "Hand check protocol" },
 ];
 
 const TIER = { easy: "Easy", frontier: "Frontier", beyond: "Beyond" } as const;
@@ -62,6 +73,7 @@ export function buildCommands(signedIn: boolean): Command[] {
     { id: "home", group: "Go to", label: "Home", href: "/" },
     { id: "results", group: "Go to", label: "Results", href: "/results", keywords: "haiku luna models pointbreak" },
     { id: "benchmark", group: "Go to", label: "Benchmark", href: "/benchmark" },
+    { id: "handcheck", group: "Go to", label: "Hand check", href: "/handcheck", keywords: "trace audit blind key" },
     { id: "leaderboard", group: "Go to", label: "Leaderboard", href: "/leaderboard", keywords: "ranking public runs" },
     { id: "docs", group: "Go to", label: "Docs", href: "/docs" },
     ...account,
