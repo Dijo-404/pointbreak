@@ -46,6 +46,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["videos"]
 src = ["src", "tests"]
 
 [tool.ruff.lint]
